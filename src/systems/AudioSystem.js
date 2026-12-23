@@ -11,6 +11,9 @@ export class AudioSystem {
     this.htmlAudioFallback = new Map();
     this.lastCueTimes = new Map();
     this.triggeredCount = 0;
+    this.unlocked = false;
+    this._unlockHandler = null;
+    this._noiseBuffer = null;
 
     this.#bindAutoUnlock();
   }
@@ -22,6 +25,13 @@ export class AudioSystem {
         this.enabled ? this.masterVolume : 0,
         this.ctx.currentTime
       );
+    }
+    if (this.enabled) {
+      if (this.ctx?.state === 'suspended') {
+        this.unlock();
+      } else if (!this.unlocked && !this._unlockHandler) {
+        this.#bindAutoUnlock();
+      }
     }
   }
 
@@ -67,6 +77,10 @@ export class AudioSystem {
         }
       })
     );
+
+    if (this.ctx && this.ctx.state === 'running') {
+      this.#decodePendingBuffers(this.ctx);
+    }
   }
 
   #normalizeLayers(cueEntry) {
@@ -104,18 +118,60 @@ export class AudioSystem {
   }
 
   #bindAutoUnlock() {
-    if (typeof window === 'undefined') return;
-    const unlock = () => {
-      const ctx = this.#ensureContext();
-      if (ctx) {
-        this.#decodePendingBuffers(ctx);
-      }
+    if (typeof window === 'undefined' || this._unlockHandler) return;
+    this._unlockHandler = () => {
+      this.unlock();
     };
-    window.addEventListener('pointerdown', unlock, { passive: true });
-    window.addEventListener('keydown', unlock, { passive: true });
+    const events = ['pointerdown', 'click', 'keydown', 'touchstart'];
+    for (const ev of events) {
+      window.addEventListener(ev, this._unlockHandler, { capture: true, passive: true });
+    }
   }
 
-  #ensureContext() {
+  #unbindAutoUnlock() {
+    if (typeof window === 'undefined' || !this._unlockHandler) return;
+    const events = ['pointerdown', 'click', 'keydown', 'touchstart'];
+    for (const ev of events) {
+      window.removeEventListener(ev, this._unlockHandler, { capture: true });
+    }
+    this._unlockHandler = null;
+  }
+
+  async unlock() {
+    if (!this.enabled) return null;
+    const ctx = this.#ensureContext(false);
+    if (!ctx) return null;
+
+    if (ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        return ctx;
+      }
+    }
+
+    if (ctx.state === 'running') {
+      if (!this.unlocked) {
+        this.unlocked = true;
+        try {
+          // Pulso silencioso de 1 muestra para garantizar el desbloqueo de hardware
+          const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+          const src = ctx.createBufferSource();
+          src.buffer = silent;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch {
+          // Ignorar si el navegador ya desbloqueó el contexto
+        }
+        this.#unbindAutoUnlock();
+      }
+      this.#decodePendingBuffers(ctx);
+    }
+
+    return ctx;
+  }
+
+  #ensureContext(autoResume = true) {
     if (!this.enabled) return null;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -135,7 +191,7 @@ export class AudioSystem {
       this.compressor.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') {
+    if (autoResume && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -175,24 +231,55 @@ export class AudioSystem {
     return true;
   }
 
+  playUiCue(cue = 'ui_nav') {
+    if (!this.enabled || !cue) return false;
+    if (!this.#canTrigger(`ui:${cue}`, 35)) return false;
+    this.#playRetroSynthCue(cue);
+    this.triggeredCount += 1;
+    return true;
+  }
+
   playFighterCue(fighterConfig, cue) {
-    if (!this.enabled || !this.hasFighterAudio(fighterConfig)) return false;
+    if (!this.enabled || !cue) return false;
 
-    const audioCfg = fighterConfig.audio;
-    const entry = audioCfg.cues?.[cue];
-    const layers = this.#normalizeLayers(entry);
-    if (layers.length === 0) return false;
+    const minGap =
+      cue === 'round_intro'
+        ? 250
+        : cue === 'victory'
+          ? 300
+          : cue === 'dash'
+            ? 65
+            : cue === 'hurt'
+              ? 45
+              : 22;
 
-    const minGap = cue === 'dash' ? 65 : cue === 'hurt' ? 45 : 22;
-    if (!this.#canTrigger(`${fighterConfig.id}:${cue}`, minGap)) return false;
+    if (this.hasFighterAudio(fighterConfig)) {
+      const audioCfg = fighterConfig.audio;
+      const entry = audioCfg.cues?.[cue];
+      const layers = this.#normalizeLayers(entry);
+      if (layers.length > 0) {
+        if (!this.#canTrigger(`${fighterConfig.id}:${cue}`, minGap)) return false;
 
-    const fighterVol = Math.max(0.05, Math.min(1.5, Number(audioCfg.volume ?? 1)));
-    const ctx = this.#ensureContext();
+        const fighterVol = Math.max(0.05, Math.min(1.5, Number(audioCfg.volume ?? 1)));
+        const ctx = this.#ensureContext();
 
-    for (const layer of layers) {
-      this.#playLayer(ctx, layer, fighterVol);
+        for (const layer of layers) {
+          this.#playLayer(ctx, layer, fighterVol);
+        }
+
+        this.triggeredCount += 1;
+        return true;
+      }
     }
 
+    // Respaldo retro 16-bit para luchadores sin bloque "audio" (o cues no definidos)
+    const throttleKey =
+      cue === 'round_intro' || cue === 'victory'
+        ? `synth:${cue}`
+        : `${fighterConfig?.id || 'synth'}:${cue}`;
+    if (!this.#canTrigger(throttleKey, minGap)) return false;
+
+    this.#playRetroSynthCue(cue);
     this.triggeredCount += 1;
     return true;
   }
@@ -202,16 +289,24 @@ export class AudioSystem {
     const finalRate = Math.max(0.5, Math.min(2.0, layer.rate * jitter));
     const finalGain = Math.max(0.02, Math.min(1.5, layer.volume * fighterVol));
 
-    if (ctx && this.decodedBufferCache.has(layer.src)) {
+    if (ctx && ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        // Si sigue suspendido (sin gesto del usuario), caerá al fallback HTMLAudio
+      }
+    }
+
+    if (ctx && ctx.state === 'running' && this.decodedBufferCache.has(layer.src)) {
       const buffer = this.decodedBufferCache.get(layer.src);
       this.#scheduleBuffer(ctx, buffer, layer.delay, finalGain, finalRate);
       return;
     }
 
-    if (ctx) {
+    if (ctx && ctx.state === 'running') {
       try {
         const decoded = await this.#decodeUrl(ctx, layer.src);
-        if (decoded) {
+        if (decoded && ctx.state === 'running') {
           this.#scheduleBuffer(ctx, decoded, layer.delay, finalGain, finalRate);
           return;
         }
@@ -258,6 +353,266 @@ export class AudioSystem {
     src.start(startAt);
   }
 
+  #getNoiseBuffer(ctx) {
+    if (this._noiseBuffer && this._noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this._noiseBuffer;
+    }
+    const length = Math.floor(ctx.sampleRate * 1.0);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this._noiseBuffer = buffer;
+    return buffer;
+  }
+
+  #synthTone(ctx, { type = 'triangle', freqStart, freqEnd = null, startAt, duration, gainPeak = 0.25, gainEnd = 0.0001 }) {
+    const dest = this.compressor || this.masterGain;
+    if (!dest) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+
+    const safeStart = Math.max(20, freqStart);
+    osc.frequency.setValueAtTime(safeStart, startAt);
+    if (freqEnd !== null && freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startAt + duration);
+    }
+
+    const attack = Math.min(0.006, duration * 0.2);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(gainPeak, startAt + attack);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, gainEnd), startAt + duration);
+
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.02);
+  }
+
+  #synthNoise(ctx, { filterType = 'bandpass', freqStart = 1200, freqEnd = null, q = 1.2, startAt, duration, gainPeak = 0.22, gainEnd = 0.0001 }) {
+    const dest = this.compressor || this.masterGain;
+    if (!dest) return;
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.#getNoiseBuffer(ctx);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.Q.setValueAtTime(q, startAt);
+    filter.frequency.setValueAtTime(Math.max(40, freqStart), startAt);
+    if (freqEnd !== null && freqEnd !== freqStart) {
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startAt + duration);
+    }
+
+    const gain = ctx.createGain();
+    const attack = Math.min(0.005, duration * 0.2);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(gainPeak, startAt + attack);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, gainEnd), startAt + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(dest);
+    src.start(startAt);
+    src.stop(startAt + duration + 0.02);
+  }
+
+  async #playRetroSynthCue(cue) {
+    if (!this.enabled) return;
+    const ctx = this.#ensureContext();
+    if (!ctx) return;
+
+    if (ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        return;
+      }
+    }
+    if (ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const jitter = (pct = 0.06) => 1 + (Math.random() * 2 - 1) * pct;
+
+    switch (cue) {
+      case 'select': {
+        this.#synthTone(ctx, { type: 'square', freqStart: 523.25, freqEnd: 523.25, startAt: now, duration: 0.045, gainPeak: 0.14 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 783.99, freqEnd: 783.99, startAt: now + 0.042, duration: 0.08, gainPeak: 0.16 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 1046.5, freqEnd: 1046.5, startAt: now + 0.042, duration: 0.09, gainPeak: 0.1 });
+        return;
+      }
+
+      case 'ui_nav': {
+        this.#synthTone(ctx, { type: 'square', freqStart: 440, freqEnd: 587.33, startAt: now, duration: 0.048, gainPeak: 0.1 });
+        return;
+      }
+
+      case 'ui_confirm': {
+        this.#synthTone(ctx, { type: 'square', freqStart: 523.25, freqEnd: 523.25, startAt: now, duration: 0.055, gainPeak: 0.14 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 659.25, freqEnd: 659.25, startAt: now + 0.05, duration: 0.06, gainPeak: 0.15 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 1046.5, freqEnd: 1046.5, startAt: now + 0.105, duration: 0.13, gainPeak: 0.17 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 523.25, freqEnd: 523.25, startAt: now + 0.105, duration: 0.14, gainPeak: 0.12 });
+        return;
+      }
+
+      case 'round_intro': {
+        // Campana / gong corto de arena marcial
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2400, freqEnd: 900, q: 2.0, startAt: now, duration: 0.07, gainPeak: 0.24 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 220, freqEnd: 214, startAt: now, duration: 0.56, gainPeak: 0.28 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 334, freqEnd: 326, startAt: now, duration: 0.38, gainPeak: 0.12 });
+        this.#synthTone(ctx, { type: 'sine', freqStart: 556, freqEnd: 548, startAt: now, duration: 0.45, gainPeak: 0.15 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 882, freqEnd: 868, startAt: now, duration: 0.28, gainPeak: 0.09 });
+        return;
+      }
+
+      case 'swing_light': {
+        const j = jitter(0.06);
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1900 * j, freqEnd: 720 * j, q: 1.8, startAt: now, duration: 0.085, gainPeak: 0.2 });
+        return;
+      }
+
+      case 'swing_heavy': {
+        const j = jitter(0.06);
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1150 * j, freqEnd: 320 * j, q: 1.4, startAt: now, duration: 0.14, gainPeak: 0.26 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 210 * j, freqEnd: 82 * j, startAt: now, duration: 0.11, gainPeak: 0.12 });
+        return;
+      }
+
+      case 'swing_special': {
+        const j = jitter(0.06);
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1750 * j, freqEnd: 420 * j, q: 1.5, startAt: now, duration: 0.16, gainPeak: 0.27 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 340 * j, freqEnd: 130 * j, startAt: now, duration: 0.14, gainPeak: 0.12 });
+        return;
+      }
+
+      case 'swing_throw': {
+        const j = jitter(0.06);
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1400 * j, freqEnd: 620 * j, q: 1.6, startAt: now, duration: 0.085, gainPeak: 0.2 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 240 * j, freqEnd: 120 * j, startAt: now, duration: 0.065, gainPeak: 0.1 });
+        return;
+      }
+
+      case 'swing_super': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 240 * j, freqEnd: 620 * j, startAt: now, duration: 0.11, gainPeak: 0.15 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2200 * j, freqEnd: 300 * j, q: 1.2, startAt: now + 0.04, duration: 0.2, gainPeak: 0.3 });
+        return;
+      }
+
+      case 'hit_light': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 175 * j, freqEnd: 56 * j, startAt: now, duration: 0.085, gainPeak: 0.34 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 1500 * j, freqEnd: 700 * j, q: 1.0, startAt: now, duration: 0.05, gainPeak: 0.24 });
+        return;
+      }
+
+      case 'hit_heavy': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 145 * j, freqEnd: 42 * j, startAt: now, duration: 0.14, gainPeak: 0.42 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 195 * j, freqEnd: 55 * j, startAt: now, duration: 0.09, gainPeak: 0.16 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1350 * j, freqEnd: 450 * j, q: 0.9, startAt: now, duration: 0.085, gainPeak: 0.32 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2200 * j, freqEnd: 1100 * j, q: 1.0, startAt: now, duration: 0.055, gainPeak: 0.22 });
+        return;
+      }
+
+      case 'hit_throw': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 120 * j, freqEnd: 34 * j, startAt: now, duration: 0.19, gainPeak: 0.45 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 620 * j, freqEnd: 150 * j, q: 1.1, startAt: now, duration: 0.17, gainPeak: 0.34 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 1800 * j, freqEnd: 900 * j, q: 1.0, startAt: now, duration: 0.045, gainPeak: 0.18 });
+        return;
+      }
+
+      case 'hit_special': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 155 * j, freqEnd: 38 * j, startAt: now, duration: 0.17, gainPeak: 0.44 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 460 * j, freqEnd: 95 * j, startAt: now, duration: 0.1, gainPeak: 0.2 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1850 * j, freqEnd: 520 * j, q: 0.85, startAt: now, duration: 0.11, gainPeak: 0.34 });
+        return;
+      }
+
+      case 'hit_super': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 130 * j, freqEnd: 30 * j, startAt: now, duration: 0.26, gainPeak: 0.48 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 540 * j, freqEnd: 78 * j, startAt: now, duration: 0.16, gainPeak: 0.24 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2100 * j, freqEnd: 360 * j, q: 0.8, startAt: now, duration: 0.16, gainPeak: 0.38 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2500 * j, freqEnd: 900 * j, q: 1.0, startAt: now + 0.045, duration: 0.09, gainPeak: 0.26 });
+        return;
+      }
+
+      case 'parry_block':
+      case 'blade_blocked': {
+        const j = jitter(0.05);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 260 * j, freqEnd: 110 * j, startAt: now, duration: 0.065, gainPeak: 0.26 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 850 * j, freqEnd: 260 * j, q: 1.2, startAt: now, duration: 0.065, gainPeak: 0.22 });
+        return;
+      }
+
+      case 'dash': {
+        const j = jitter(0.05);
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 900 * j, freqEnd: 2300 * j, q: 1.5, startAt: now, duration: 0.055, gainPeak: 0.18 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2100 * j, freqEnd: 550 * j, q: 1.3, startAt: now + 0.035, duration: 0.08, gainPeak: 0.16 });
+        return;
+      }
+
+      case 'jump': {
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 175, freqEnd: 420, startAt: now, duration: 0.09, gainPeak: 0.18 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1200, freqEnd: 2000, q: 1.4, startAt: now, duration: 0.055, gainPeak: 0.1 });
+        return;
+      }
+
+      case 'special_state': {
+        // Subida de poder / aura al presionar T
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 185, freqEnd: 740, startAt: now, duration: 0.34, gainPeak: 0.17 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 277.5, freqEnd: 1110, startAt: now + 0.03, duration: 0.32, gainPeak: 0.16 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 620, freqEnd: 2800, q: 1.6, startAt: now, duration: 0.32, gainPeak: 0.2 });
+        return;
+      }
+
+      case 'hurt': {
+        const j = jitter(0.06);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 215 * j, freqEnd: 105 * j, startAt: now, duration: 0.07, gainPeak: 0.14 });
+        return;
+      }
+
+      case 'ko':
+      case 'ko_finisher': {
+        // Estruendo dramático de KO
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 135, freqEnd: 26, startAt: now, duration: 0.48, gainPeak: 0.5 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 220, freqEnd: 42, startAt: now, duration: 0.34, gainPeak: 0.22 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1100, freqEnd: 120, q: 0.9, startAt: now, duration: 0.52, gainPeak: 0.4 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 95, freqEnd: 28, startAt: now + 0.11, duration: 0.36, gainPeak: 0.28 });
+        return;
+      }
+
+      case 'victory': {
+        // Acorde corto triunfal estilo SNES (Do mayor arpegiado)
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.075;
+          const dur = idx === notes.length - 1 ? 0.34 : 0.16;
+          this.#synthTone(ctx, { type: 'square', freqStart: freq, freqEnd: freq, startAt: t, duration: dur, gainPeak: 0.13 });
+          this.#synthTone(ctx, { type: 'triangle', freqStart: freq * 0.5, freqEnd: freq * 0.5, startAt: t, duration: dur, gainPeak: 0.12 });
+        });
+        return;
+      }
+
+      default: {
+        if (cue.startsWith('swing_')) {
+          const j = jitter(0.06);
+          this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1500 * j, freqEnd: 550 * j, q: 1.5, startAt: now, duration: 0.1, gainPeak: 0.2 });
+        } else if (cue.startsWith('hit_')) {
+          const j = jitter(0.06);
+          this.#synthTone(ctx, { type: 'triangle', freqStart: 160 * j, freqEnd: 50 * j, startAt: now, duration: 0.1, gainPeak: 0.34 });
+          this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 1600 * j, freqEnd: 700 * j, q: 1.0, startAt: now, duration: 0.055, gainPeak: 0.24 });
+        }
+      }
+    }
+  }
+
   playCombatEvent(ev) {
     if (!this.enabled || !ev) return;
 
@@ -266,54 +621,48 @@ export class AudioSystem {
     const attackerHasAudio = this.hasFighterAudio(attackerCfg);
     const defenderHasAudio = this.hasFighterAudio(defenderCfg);
 
-    if (!attackerHasAudio && !defenderHasAudio) return;
-
     if (ev.type === 'block') {
       if (defenderHasAudio) {
         this.playFighterCue(defenderCfg, 'parry_block');
       } else if (attackerHasAudio) {
         this.playFighterCue(attackerCfg, 'blade_blocked');
+      } else {
+        this.playFighterCue(defenderCfg || attackerCfg, 'parry_block');
       }
       return;
     }
 
     if (ev.type === 'throw') {
-      if (attackerHasAudio) {
-        this.playFighterCue(attackerCfg, 'hit_throw');
-      }
-      if (defenderHasAudio) {
-        this.playFighterCue(defenderCfg, 'hurt');
-      }
+      this.playFighterCue(attackerCfg, 'hit_throw');
+      this.playFighterCue(defenderCfg, 'hurt');
       return;
     }
 
     if (ev.type === 'armor' || ev.type === 'counter') {
-      if (attackerHasAudio) {
-        this.playFighterCue(attackerCfg, 'parry_block');
-      }
-      if (defenderHasAudio) {
-        this.playFighterCue(defenderCfg, 'hurt');
-      }
+      this.playFighterCue(attackerCfg, 'parry_block');
+      this.playFighterCue(defenderCfg, 'hurt');
       return;
     }
 
     if (ev.type === 'hit' || ev.type === 'ko') {
-      if (attackerHasAudio) {
-        const hitCue =
-          ev.attackKey === 'super'
-            ? 'hit_super'
-            : ev.attackKey === 'special'
-              ? 'hit_special'
-              : ev.attackKey === 'heavy'
-                ? 'hit_heavy'
-                : 'hit_light';
-        this.playFighterCue(attackerCfg, hitCue);
-      }
-      if (defenderHasAudio) {
-        this.playFighterCue(defenderCfg, ev.type === 'ko' ? 'ko' : 'hurt');
-      }
-      if (ev.type === 'ko' && attackerHasAudio && !defenderHasAudio) {
-        this.playFighterCue(attackerCfg, 'ko_finisher');
+      const hitCue =
+        ev.attackKey === 'super'
+          ? 'hit_super'
+          : ev.attackKey === 'special'
+            ? 'hit_special'
+            : ev.attackKey === 'heavy'
+              ? 'hit_heavy'
+              : 'hit_light';
+      this.playFighterCue(attackerCfg, hitCue);
+
+      if (ev.type === 'ko') {
+        if (attackerHasAudio && !defenderHasAudio) {
+          this.playFighterCue(attackerCfg, 'ko_finisher');
+        } else {
+          this.playFighterCue(defenderCfg, 'ko');
+        }
+      } else {
+        this.playFighterCue(defenderCfg, 'hurt');
       }
     }
   }

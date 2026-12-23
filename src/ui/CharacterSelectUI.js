@@ -44,6 +44,7 @@ export class CharacterSelectUI {
         document.querySelectorAll('#archetype-filters .filter-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         this.archetypeFilter = btn.dataset.archetype || 'ALL';
+        this.audioSystem?.playUiCue('ui_nav');
         this.#renderGrid();
       });
     });
@@ -53,6 +54,7 @@ export class CharacterSelectUI {
         document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         this.mode = btn.dataset.mode || '1p-cpu';
+        this.audioSystem?.playUiCue('ui_nav');
         if (this.p2LabelEl) {
           this.p2LabelEl.textContent = this.#getP2RoleLabel();
         }
@@ -64,18 +66,26 @@ export class CharacterSelectUI {
       });
     });
 
-    this.slotP1Btn?.addEventListener('click', () => this.#setActiveSlot(0));
-    this.slotP2Btn?.addEventListener('click', () => this.#setActiveSlot(1));
+    this.slotP1Btn?.addEventListener('click', () => {
+      this.audioSystem?.playUiCue('ui_nav');
+      this.#setActiveSlot(0);
+    });
+    this.slotP2Btn?.addEventListener('click', () => {
+      this.audioSystem?.playUiCue('ui_nav');
+      this.#setActiveSlot(1);
+    });
 
     document.getElementById('random-pick-btn')?.addEventListener('click', () => {
       if (this.allFighters.length === 0) return;
       const pick = this.allFighters[Math.floor(Math.random() * this.allFighters.length)];
       this.selected[this.activeSlot] = pick;
+      this.audioSystem?.playFighterCue(pick, 'select');
       this.render();
     });
 
     this.startBtn?.addEventListener('click', () => {
       if (!this.selected[0] || !this.selected[1]) return;
+      this.audioSystem?.playUiCue('ui_confirm');
       this.onStartMatch({
         p1: this.selected[0],
         p2: this.selected[1],
