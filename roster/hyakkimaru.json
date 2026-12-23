@@ -11,97 +11,210 @@
     "profile": "hyakkimaru_blade",
     "volume": 1.0,
     "cues": {
-      "select": "./assets/sfx/hyakkimaru/unsheathe.ogg",
+      "select": {
+        "pool": [
+          "./assets/sfx/hyakkimaru/katana_draw_1.mp3",
+          "./assets/sfx/hyakkimaru/katana_draw_2.mp3"
+        ],
+        "volume": 0.95,
+        "maxDuration": 0.9
+      },
       "round_intro": {
-        "src": "./assets/sfx/hyakkimaru/unsheathe.ogg",
+        "src": "./assets/sfx/hyakkimaru/katana_draw_1.mp3",
         "volume": 0.9,
-        "pitchJitter": 0.02
+        "maxDuration": 0.85
       },
       "swing_light": {
-        "src": "./assets/sfx/hyakkimaru/slash_1.ogg",
+        "pool": [
+          "./assets/sfx/hyakkimaru/swing_katana_1.mp3",
+          "./assets/sfx/hyakkimaru/swing_katana_2.mp3",
+          "./assets/sfx/hyakkimaru/swing_katana_3.mp3",
+          "./assets/sfx/hyakkimaru/swing_dagger.mp3"
+        ],
         "volume": 0.85,
-        "rate": 1.08,
-        "pitchJitter": 0.05
+        "pitchJitter": 0.05,
+        "maxDuration": 0.42
       },
       "swing_heavy": [
-        { "src": "./assets/sfx/hyakkimaru/dash_whoosh.ogg", "volume": 0.75, "delay": 0, "rate": 0.95 },
-        { "src": "./assets/sfx/hyakkimaru/slash_2.ogg", "volume": 0.95, "delay": 0.09, "rate": 0.98 }
+        {
+          "src": "./assets/sfx/hyakkimaru/dash_air.mp3",
+          "volume": 0.8,
+          "delay": 0,
+          "maxDuration": 0.35
+        },
+        {
+          "pool": [
+            "./assets/sfx/hyakkimaru/swing_katana_2.mp3",
+            "./assets/sfx/hyakkimaru/swing_katana_3.mp3"
+          ],
+          "volume": 0.95,
+          "delay": 0.08,
+          "rate": 0.94,
+          "maxDuration": 0.52
+        },
+        {
+          "pool": [
+            "./assets/sfx/hyakkimaru/voice_effort_1.mp3",
+            "./assets/sfx/hyakkimaru/voice_effort_2.mp3"
+          ],
+          "volume": 0.55,
+          "delay": 0.04,
+          "chance": 0.65,
+          "maxDuration": 0.45
+        }
       ],
       "swing_special": [
-        { "src": "./assets/sfx/hyakkimaru/slash_3.ogg", "volume": 0.95, "delay": 0, "rate": 1.06 },
-        { "src": "./assets/sfx/hyakkimaru/slash_1.ogg", "volume": 0.85, "delay": 0.1, "rate": 1.15 }
+        {
+          "src": "./assets/sfx/hyakkimaru/dash_air.mp3",
+          "volume": 0.9,
+          "delay": 0,
+          "rate": 1.12,
+          "maxDuration": 0.35
+        },
+        {
+          "src": "./assets/sfx/hyakkimaru/swing_katana_1.mp3",
+          "volume": 0.95,
+          "delay": 0.04,
+          "rate": 1.08,
+          "maxDuration": 0.38
+        },
+        {
+          "src": "./assets/sfx/hyakkimaru/swing_katana_3.mp3",
+          "volume": 0.95,
+          "delay": 0.12,
+          "rate": 1.02,
+          "maxDuration": 0.45
+        },
+        {
+          "src": "./assets/sfx/hyakkimaru/voice_effort_2.mp3",
+          "volume": 0.6,
+          "delay": 0.02,
+          "maxDuration": 0.45
+        }
       ],
       "swing_throw": [
-        { "src": "./assets/sfx/hyakkimaru/wood_click.ogg", "volume": 0.85, "delay": 0 },
-        { "src": "./assets/sfx/hyakkimaru/slash_1.ogg", "volume": 0.8, "delay": 0.05 }
+        { "src": "./assets/sfx/hyakkimaru/wood_click.ogg", "volume": 0.9, "delay": 0 },
+        { "src": "./assets/sfx/hyakkimaru/swing_dagger.mp3", "volume": 0.85, "delay": 0.04, "maxDuration": 0.38 }
       ],
       "swing_super": [
-        { "src": "./assets/sfx/hyakkimaru/unsheathe.ogg", "volume": 1.0, "delay": 0, "rate": 1.05 },
-        { "src": "./assets/sfx/hyakkimaru/spikes_super.ogg", "volume": 0.95, "delay": 0.06 }
+        { "src": "./assets/sfx/hyakkimaru/katana_draw_2.mp3", "volume": 1.05, "delay": 0, "maxDuration": 0.7 },
+        { "src": "./assets/sfx/hyakkimaru/fire_metal_ignite.mp3", "volume": 0.9, "delay": 0.04, "maxDuration": 0.85 },
+        { "src": "./assets/sfx/hyakkimaru/voice_effort_1.mp3", "volume": 0.75, "delay": 0.03, "maxDuration": 0.55 }
       ],
       "hit_light": {
-        "src": "./assets/sfx/hyakkimaru/sword_hit.ogg",
-        "volume": 1.0,
-        "pitchJitter": 0.05
+        "pool": [
+          "./assets/sfx/hyakkimaru/hit_samurai.mp3",
+          "./assets/sfx/hyakkimaru/hit_saber_cut.mp3",
+          "./assets/sfx/hyakkimaru/hit_knife_slice.mp3",
+          "./assets/sfx/hyakkimaru/hit_flesh_cut.mp3"
+        ],
+        "volume": 1.05,
+        "pitchJitter": 0.05,
+        "maxDuration": 0.55
       },
       "hit_heavy": [
-        { "src": "./assets/sfx/hyakkimaru/heavy_blade_hit.ogg", "volume": 1.05, "delay": 0 },
-        { "src": "./assets/sfx/hyakkimaru/sword_hit.ogg", "volume": 0.85, "delay": 0.03, "rate": 0.92 }
+        {
+          "pool": [
+            "./assets/sfx/hyakkimaru/hit_gore_slash.mp3",
+            "./assets/sfx/hyakkimaru/hit_body_cut.mp3",
+            "./assets/sfx/hyakkimaru/hit_samurai.mp3"
+          ],
+          "volume": 1.15,
+          "delay": 0,
+          "maxDuration": 0.75
+        },
+        {
+          "src": "./assets/sfx/hyakkimaru/kick_martial.mp3",
+          "volume": 0.85,
+          "delay": 0.01,
+          "maxDuration": 0.5
+        }
       ],
-      "hit_special": {
-        "src": "./assets/sfx/hyakkimaru/fire_blade_hit.ogg",
-        "volume": 1.0,
-        "rate": 1.05,
-        "pitchJitter": 0.04
-      },
+      "hit_special": [
+        {
+          "pool": [
+            "./assets/sfx/hyakkimaru/hit_magic_slice.mp3",
+            "./assets/sfx/hyakkimaru/hit_gore_slash.mp3"
+          ],
+          "volume": 1.1,
+          "delay": 0,
+          "maxDuration": 0.7
+        },
+        {
+          "src": "./assets/sfx/hyakkimaru/hit_samurai.mp3",
+          "volume": 0.9,
+          "delay": 0.02,
+          "rate": 1.06,
+          "maxDuration": 0.55
+        }
+      ],
       "hit_super": [
-        { "src": "./assets/sfx/hyakkimaru/fire_blade_hit.ogg", "volume": 1.1, "delay": 0 },
-        { "src": "./assets/sfx/hyakkimaru/quake_impact.ogg", "volume": 0.95, "delay": 0.03 }
+        { "src": "./assets/sfx/hyakkimaru/hit_magic_slice.mp3", "volume": 1.15, "delay": 0, "maxDuration": 0.85 },
+        { "src": "./assets/sfx/hyakkimaru/hit_gore_slash.mp3", "volume": 1.1, "delay": 0.02, "maxDuration": 0.85 },
+        { "src": "./assets/sfx/hyakkimaru/punch_heavy.mp3", "volume": 0.95, "delay": 0.01, "maxDuration": 0.55 }
       ],
       "hit_throw": [
-        { "src": "./assets/sfx/hyakkimaru/throw_impact.ogg", "volume": 1.0, "delay": 0 },
-        { "src": "./assets/sfx/hyakkimaru/heavy_blade_hit.ogg", "volume": 0.9, "delay": 0.04 }
+        { "src": "./assets/sfx/hyakkimaru/punch_heavy.mp3", "volume": 1.1, "delay": 0, "maxDuration": 0.6 },
+        { "src": "./assets/sfx/hyakkimaru/hit_body_cut.mp3", "volume": 1.05, "delay": 0.04, "maxDuration": 0.75 }
       ],
       "parry_block": {
-        "src": "./assets/sfx/hyakkimaru/block_clash.ogg",
-        "volume": 1.0,
-        "pitchJitter": 0.04
+        "pool": [
+          "./assets/sfx/hyakkimaru/clash_metal_1.mp3",
+          "./assets/sfx/hyakkimaru/clash_metal_2.mp3",
+          "./assets/sfx/hyakkimaru/clash_metal_3.mp3"
+        ],
+        "volume": 1.1,
+        "pitchJitter": 0.04,
+        "maxDuration": 0.65
       },
-      "blade_blocked": [
-        { "src": "./assets/sfx/hyakkimaru/block_clash.ogg", "volume": 0.95, "delay": 0 },
-        { "src": "./assets/sfx/hyakkimaru/shield_hit.ogg", "volume": 0.75, "delay": 0.02 }
-      ],
+      "blade_blocked": {
+        "pool": [
+          "./assets/sfx/hyakkimaru/clash_metal_1.mp3",
+          "./assets/sfx/hyakkimaru/clash_metal_3.mp3"
+        ],
+        "volume": 1.0,
+        "pitchJitter": 0.04,
+        "maxDuration": 0.6
+      },
       "dash": {
-        "src": "./assets/sfx/hyakkimaru/dash_whoosh.ogg",
-        "volume": 0.8,
+        "src": "./assets/sfx/hyakkimaru/dash_air.mp3",
+        "volume": 0.85,
         "rate": 1.08,
-        "pitchJitter": 0.04
+        "pitchJitter": 0.05,
+        "maxDuration": 0.35
       },
       "jump": {
-        "src": "./assets/sfx/hyakkimaru/jump_whoosh.ogg",
-        "volume": 0.7,
-        "rate": 1.05
+        "src": "./assets/sfx/hyakkimaru/jump_air.mp3",
+        "volume": 0.75,
+        "rate": 1.05,
+        "maxDuration": 0.35
       },
       "special_state": [
-        { "src": "./assets/sfx/hyakkimaru/heartbeat.ogg", "volume": 1.0, "delay": 0, "pitchJitter": 0 },
-        { "src": "./assets/sfx/hyakkimaru/flame_burst.ogg", "volume": 1.1, "delay": 0.06, "rate": 0.95 }
+        { "src": "./assets/sfx/hyakkimaru/heartbeat.ogg", "volume": 1.0, "delay": 0, "pitchJitter": 0, "maxDuration": 0.9 },
+        { "src": "./assets/sfx/hyakkimaru/fire_metal_ignite.mp3", "volume": 1.15, "delay": 0.03, "maxDuration": 1.2 },
+        { "src": "./assets/sfx/hyakkimaru/fire_explosion.mp3", "volume": 0.85, "delay": 0.07, "maxDuration": 1.25 },
+        { "src": "./assets/sfx/hyakkimaru/voice_scream.mp3", "volume": 0.68, "delay": 0.05, "maxDuration": 0.95 }
       ],
       "hurt": {
-        "src": "./assets/sfx/hyakkimaru/hurt_grunt.ogg",
-        "volume": 0.9,
-        "pitchJitter": 0.04
+        "pool": [
+          "./assets/sfx/hyakkimaru/voice_pain.mp3",
+          "./assets/sfx/hyakkimaru/punch_heavy.mp3"
+        ],
+        "volume": 0.85,
+        "pitchJitter": 0.04,
+        "maxDuration": 0.5
       },
       "ko": [
-        { "src": "./assets/sfx/hyakkimaru/hurt_grunt.ogg", "volume": 1.0, "delay": 0, "rate": 0.88 },
-        { "src": "./assets/sfx/hyakkimaru/quake_impact.ogg", "volume": 1.0, "delay": 0.04 }
+        { "src": "./assets/sfx/hyakkimaru/voice_pain.mp3", "volume": 1.0, "delay": 0, "rate": 0.92, "maxDuration": 0.8 },
+        { "src": "./assets/sfx/hyakkimaru/ko_cinematic.mp3", "volume": 1.05, "delay": 0.02, "maxDuration": 1.6 }
       ],
       "ko_finisher": [
-        { "src": "./assets/sfx/hyakkimaru/heavy_blade_hit.ogg", "volume": 1.1, "delay": 0, "rate": 0.88 },
-        { "src": "./assets/sfx/hyakkimaru/quake_impact.ogg", "volume": 1.05, "delay": 0.03 }
+        { "src": "./assets/sfx/hyakkimaru/hit_gore_slash.mp3", "volume": 1.2, "delay": 0, "rate": 0.92, "maxDuration": 0.9 },
+        { "src": "./assets/sfx/hyakkimaru/ko_cinematic.mp3", "volume": 1.15, "delay": 0.02, "maxDuration": 1.7 }
       ],
       "victory": [
-        { "src": "./assets/sfx/hyakkimaru/unsheathe.ogg", "volume": 0.8, "delay": 0, "rate": 0.92 },
-        { "src": "./assets/sfx/hyakkimaru/wood_click.ogg", "volume": 1.0, "delay": 0.16 }
+        { "src": "./assets/sfx/hyakkimaru/katana_draw_2.mp3", "volume": 0.85, "delay": 0, "rate": 0.92, "maxDuration": 0.55 },
+        { "src": "./assets/sfx/hyakkimaru/wood_click.ogg", "volume": 1.0, "delay": 0.22 }
       ]
     }
   },
