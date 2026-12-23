@@ -1,0 +1,983 @@
+{
+  "id": "titan",
+  "name": "Titán de Ataque",
+  "epithet": "El Titán de Ataque (Eren Yeager)",
+  "archetype": "Heavyweight",
+  "subStyle": "Combate Titánico MMA & Muay Thai / Endurecimiento",
+  "affiliation": "Shingeki no Kyojin (Invitado)",
+  "bio": "El Titán de Ataque encarnado por Eren Yeager. Combina una talla colosal, fuerza abrumadora y técnicas de MMA y Muay Thai con la capacidad de cristalizar sus puños y cuerpo entero en modo Endurecimiento.",
+  "stats": {
+    "maxHp": 1250,
+    "walkSpeed": 4.4,
+    "backWalkSpeed": 3.6,
+    "dashSpeed": 12.0,
+    "dashDuration": 13,
+    "jumpForce": 17.2,
+    "weight": 1.48,
+    "meterGainMultiplier": 1.06
+  },
+  "hurtboxes": {
+    "standing": {
+      "offsetX": -36,
+      "offsetY": -174,
+      "width": 72,
+      "height": 174
+    },
+    "crouching": {
+      "offsetX": -38,
+      "offsetY": -134,
+      "width": 76,
+      "height": 134
+    },
+    "airborne": {
+      "offsetX": -35,
+      "offsetY": -158,
+      "width": 70,
+      "height": 158
+    },
+    "pushbox": {
+      "offsetX": -31,
+      "offsetY": -154,
+      "width": 62,
+      "height": 154
+    }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": {
+      "width": 72,
+      "height": 174
+    },
+    "colors": {
+      "primary": "#8B4513",
+      "secondary": "#4682B4",
+      "skin": "#d49a74",
+      "accent": "#38bdf8",
+      "aura": "#4682B4"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/titan.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 1.141,
+      "defaultFacing": 1,
+      "anchor": {
+        "x": 0.45,
+        "y": 1
+      },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 13,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.511
+            },
+            {
+              "x": 159,
+              "y": 30,
+              "width": 109,
+              "height": 156,
+              "anchorX": 0.519
+            },
+            {
+              "x": 306,
+              "y": 30,
+              "width": 109,
+              "height": 156,
+              "anchorX": 0.509
+            },
+            {
+              "x": 452,
+              "y": 30,
+              "width": 109,
+              "height": 156,
+              "anchorX": 0.509
+            },
+            {
+              "x": 597,
+              "y": 29,
+              "width": 110,
+              "height": 157,
+              "anchorX": 0.513
+            },
+            {
+              "x": 743,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.517
+            },
+            {
+              "x": 890,
+              "y": 31,
+              "width": 109,
+              "height": 155,
+              "anchorX": 0.514
+            }
+          ]
+        },
+        "idle_hardened": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            {
+              "x": 715,
+              "y": 586,
+              "width": 129,
+              "height": 177,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "walk_forward": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 306,
+              "y": 407,
+              "width": 88,
+              "height": 164,
+              "anchorX": 0.463
+            },
+            {
+              "x": 430,
+              "y": 407,
+              "width": 94,
+              "height": 164,
+              "anchorX": 0.455
+            },
+            {
+              "x": 558,
+              "y": 408,
+              "width": 95,
+              "height": 163,
+              "anchorX": 0.451
+            },
+            {
+              "x": 430,
+              "y": 407,
+              "width": 94,
+              "height": 164,
+              "anchorX": 0.455
+            }
+          ]
+        },
+        "walk_back": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 558,
+              "y": 408,
+              "width": 95,
+              "height": 163,
+              "anchorX": 0.451
+            },
+            {
+              "x": 430,
+              "y": 407,
+              "width": 94,
+              "height": 164,
+              "anchorX": 0.455
+            },
+            {
+              "x": 306,
+              "y": 407,
+              "width": 88,
+              "height": 164,
+              "anchorX": 0.463
+            }
+          ]
+        },
+        "dash_forward": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 689,
+              "y": 433,
+              "width": 137,
+              "height": 138,
+              "anchorX": 0.448
+            },
+            {
+              "x": 857,
+              "y": 434,
+              "width": 136,
+              "height": 137,
+              "anchorX": 0.443
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 15,
+              "y": 421,
+              "width": 108,
+              "height": 150,
+              "anchorX": 0.512
+            }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            {
+              "x": 164,
+              "y": 220,
+              "width": 156,
+              "height": 158,
+              "anchorX": 0.315
+            }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 572,
+              "y": 225,
+              "width": 110,
+              "height": 153,
+              "anchorX": 0.525
+            }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 15,
+              "y": 421,
+              "width": 108,
+              "height": 150,
+              "anchorX": 0.512
+            },
+            {
+              "x": 157,
+              "y": 421,
+              "width": 107,
+              "height": 150,
+              "anchorX": 0.508
+            }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "x": 18,
+              "y": 602,
+              "width": 110,
+              "height": 161,
+              "anchorX": 0.506
+            }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            {
+              "x": 18,
+              "y": 602,
+              "width": 110,
+              "height": 161,
+              "anchorX": 0.506
+            },
+            {
+              "x": 155,
+              "y": 715,
+              "width": 202,
+              "height": 49,
+              "anchorX": 0.492
+            }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            {
+              "x": 18,
+              "y": 602,
+              "width": 110,
+              "height": 161,
+              "anchorX": 0.506
+            },
+            {
+              "x": 155,
+              "y": 715,
+              "width": 202,
+              "height": 49,
+              "anchorX": 0.492
+            }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 388,
+              "y": 593,
+              "width": 127,
+              "height": 170,
+              "anchorX": 0.537
+            }
+          ]
+        },
+        "state_activate": {
+          "fps": 9,
+          "loop": false,
+          "rects": [
+            {
+              "x": 552,
+              "y": 592,
+              "width": 130,
+              "height": 171,
+              "anchorX": 0.508
+            },
+            {
+              "x": 715,
+              "y": 586,
+              "width": 129,
+              "height": 177,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "light": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 6,
+              "y": 223,
+              "width": 151,
+              "height": 155,
+              "anchorX": 0.377
+            },
+            {
+              "x": 164,
+              "y": 220,
+              "width": 156,
+              "height": 158,
+              "anchorX": 0.315
+            },
+            {
+              "x": 13,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.511
+            }
+          ]
+        },
+        "heavy": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 323,
+              "y": 202,
+              "width": 107,
+              "height": 177,
+              "anchorX": 0.443,
+              "maskOut": [
+                {
+                  "x": 106,
+                  "y": 173,
+                  "width": 1,
+                  "height": 1
+                }
+              ]
+            },
+            {
+              "x": 429,
+              "y": 244,
+              "width": 141,
+              "height": 134,
+              "anchorX": 0.579,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 4,
+                  "width": 1,
+                  "height": 2
+                }
+              ]
+            },
+            {
+              "x": 429,
+              "y": 244,
+              "width": 141,
+              "height": 134,
+              "anchorX": 0.579,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 4,
+                  "width": 1,
+                  "height": 2
+                }
+              ]
+            },
+            {
+              "x": 13,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.511
+            }
+          ]
+        },
+        "heavy_hardened": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 572,
+              "y": 225,
+              "width": 110,
+              "height": 153,
+              "anchorX": 0.525
+            },
+            {
+              "x": 699,
+              "y": 233,
+              "width": 157,
+              "height": 145,
+              "anchorX": 0.377,
+              "maskOut": [
+                {
+                  "x": 156,
+                  "y": 119,
+                  "width": 1,
+                  "height": 1
+                },
+                {
+                  "x": 144,
+                  "y": 121,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 843,
+              "y": 203,
+              "width": 181,
+              "height": 175,
+              "anchorX": 0.621,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 60,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 715,
+              "y": 586,
+              "width": 129,
+              "height": 177,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "special": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 572,
+              "y": 225,
+              "width": 110,
+              "height": 153,
+              "anchorX": 0.525
+            },
+            {
+              "x": 699,
+              "y": 233,
+              "width": 157,
+              "height": 145,
+              "anchorX": 0.377,
+              "maskOut": [
+                {
+                  "x": 156,
+                  "y": 119,
+                  "width": 1,
+                  "height": 1
+                },
+                {
+                  "x": 144,
+                  "y": 121,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 699,
+              "y": 233,
+              "width": 157,
+              "height": 145,
+              "anchorX": 0.377,
+              "maskOut": [
+                {
+                  "x": 156,
+                  "y": 119,
+                  "width": 1,
+                  "height": 1
+                },
+                {
+                  "x": 144,
+                  "y": 121,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 13,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.511
+            }
+          ]
+        },
+        "special_hardened": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 572,
+              "y": 225,
+              "width": 110,
+              "height": 153,
+              "anchorX": 0.525
+            },
+            {
+              "x": 699,
+              "y": 233,
+              "width": 157,
+              "height": 145,
+              "anchorX": 0.377,
+              "maskOut": [
+                {
+                  "x": 156,
+                  "y": 119,
+                  "width": 1,
+                  "height": 1
+                },
+                {
+                  "x": 144,
+                  "y": 121,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 843,
+              "y": 203,
+              "width": 181,
+              "height": 175,
+              "anchorX": 0.621,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 60,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 715,
+              "y": 586,
+              "width": 129,
+              "height": 177,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 157,
+              "y": 421,
+              "width": 107,
+              "height": 150,
+              "anchorX": 0.508
+            },
+            {
+              "x": 323,
+              "y": 202,
+              "width": 107,
+              "height": 177,
+              "anchorX": 0.443,
+              "maskOut": [
+                {
+                  "x": 106,
+                  "y": 173,
+                  "width": 1,
+                  "height": 1
+                }
+              ]
+            },
+            {
+              "x": 429,
+              "y": 244,
+              "width": 141,
+              "height": 134,
+              "anchorX": 0.579,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 4,
+                  "width": 1,
+                  "height": 2
+                }
+              ]
+            }
+          ]
+        },
+        "super": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 572,
+              "y": 225,
+              "width": 110,
+              "height": 153,
+              "anchorX": 0.525
+            },
+            {
+              "x": 552,
+              "y": 592,
+              "width": 130,
+              "height": 171,
+              "anchorX": 0.508
+            },
+            {
+              "x": 699,
+              "y": 233,
+              "width": 157,
+              "height": 145,
+              "anchorX": 0.377,
+              "maskOut": [
+                {
+                  "x": 156,
+                  "y": 119,
+                  "width": 1,
+                  "height": 1
+                },
+                {
+                  "x": 144,
+                  "y": 121,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 843,
+              "y": 203,
+              "width": 181,
+              "height": 175,
+              "anchorX": 0.621,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 60,
+                  "width": 13,
+                  "height": 24
+                }
+              ]
+            },
+            {
+              "x": 715,
+              "y": 586,
+              "width": 129,
+              "height": 177,
+              "anchorX": 0.501
+            },
+            {
+              "x": 13,
+              "y": 30,
+              "width": 110,
+              "height": 156,
+              "anchorX": 0.511
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Recto Pesado & Patada Muay Thai",
+      "type": "strike",
+      "startup": 5,
+      "active": 4,
+      "recovery": 9,
+      "damage": 58,
+      "chipDamage": 9,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 5,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": {
+        "x": 5.4,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 18,
+        "offsetY": -144,
+        "width": 106,
+        "height": 58
+      },
+      "cancelInto": [
+        "heavy",
+        "special",
+        "super"
+      ],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Gancho de Vapor & Martillo Titanico (2 Hits)",
+      "type": "strike",
+      "startup": 10,
+      "active": 10,
+      "recovery": 17,
+      "damage": 84,
+      "chipDamage": 16,
+      "hitstun": 25,
+      "blockstun": 17,
+      "hitstop": 8,
+      "meterGain": 10,
+      "meterCost": 0,
+      "knockback": {
+        "x": 12.8,
+        "y": -5.4
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -150,
+        "width": 128,
+        "height": 86
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
+      "animation": "heavy",
+      "knockdown": true,
+      "movement": {
+        "startFrame": 3,
+        "endFrame": 13,
+        "vx": 5.2
+      },
+      "multiHit": {
+        "hits": 2,
+        "interval": 5
+      }
+    },
+    "special": {
+      "name": "Embestida de Puno de Cristal",
+      "type": "dashStrike",
+      "startup": 9,
+      "active": 12,
+      "recovery": 18,
+      "damage": 92,
+      "chipDamage": 26,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 9,
+      "meterGain": 14,
+      "meterCost": 15,
+      "multiHit": {
+        "hits": 2,
+        "interval": 5
+      },
+      "knockdown": true,
+      "knockback": {
+        "x": 15.5,
+        "y": -6.2
+      },
+      "movement": {
+        "startFrame": 2,
+        "endFrame": 13,
+        "vx": 15.0
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -148,
+        "width": 138,
+        "height": 82
+      },
+      "cancelInto": [
+        "super"
+      ],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Presa del Titan de Ataque",
+      "type": "throw",
+      "startup": 6,
+      "active": 5,
+      "recovery": 19,
+      "damage": 164,
+      "chipDamage": 0,
+      "hitstun": 31,
+      "blockstun": 0,
+      "hitstop": 12,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": {
+        "x": 14.0,
+        "y": -9.2
+      },
+      "hitbox": {
+        "offsetX": 12,
+        "offsetY": -146,
+        "width": 92,
+        "height": 82
+      },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Estallido de Cristal: Furia del Titan",
+      "type": "dashStrike",
+      "startup": 9,
+      "active": 13,
+      "recovery": 23,
+      "damage": 126,
+      "chipDamage": 34,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 10,
+      "meterGain": 0,
+      "meterCost": 50,
+      "multiHit": {
+        "hits": 3,
+        "interval": 4
+      },
+      "knockdown": true,
+      "knockback": {
+        "x": 18.5,
+        "y": -9.8
+      },
+      "movement": {
+        "startFrame": 3,
+        "endFrame": 14,
+        "vx": 15.5
+      },
+      "superArmor": {
+        "startFrame": 2,
+        "endFrame": 13,
+        "maxHits": 1,
+        "damageScale": 0.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -152,
+        "width": 146,
+        "height": 90
+      },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "hardened",
+      "name": "Endurecimiento (Cristal Titanico)",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 8.0,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 7.5,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 14,
+      "modifiers": {
+        "damageMultiplier": 1.25,
+        "damageTakenMultiplier": 0.75,
+        "speedMultiplier": 1.08,
+        "dashSpeedMultiplier": 1.15,
+        "startupMultiplier": 0.9,
+        "recoveryMultiplier": 0.88
+      },
+      "visualEffects": {
+        "callout": "ENDURECIMIENTO!",
+        "aura": {
+          "enabled": true,
+          "color": "#4682B4",
+          "secondaryColor": "#e0f2fe",
+          "glowBlur": 28,
+          "pulseSpeed": 0.28,
+          "intensity": 1.05
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#4682B4",
+          "opacity": 0.16
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#7dd3fc",
+          "opacity": 0.52,
+          "lifetimeFrames": 10,
+          "intervalFrames": 1,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "steam",
+          "color": "#e0f2fe",
+          "secondaryColor": "#38bdf8",
+          "spawnPerFrame": 3.4,
+          "riseSpeedMin": 1.6,
+          "riseSpeedMax": 4.0,
+          "sizeMin": 3.5,
+          "sizeMax": 9.5,
+          "sway": 1.2,
+          "lifetimeFrames": 30
+        }
+      },
+      "visuals": {
+        "auraColor": "#4682B4",
+        "bodyTint": "rgba(70, 130, 180, 0.16)",
+        "afterimage": true,
+        "callout": "ENDURECIMIENTO!"
+      }
+    }
+  ]
+}
