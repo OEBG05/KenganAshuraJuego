@@ -1,0 +1,474 @@
+{
+  "id": "sawpaing",
+  "name": "Yoroizuka Saw Paing",
+  "epithet": "El Espíritu Aullador de Birmania",
+  "archetype": "Balanced",
+  "subStyle": "Lethwei / Esqueleto de Acero (Hammer of Burma)",
+  "affiliation": "Federación Lethwei de Birmania",
+  "bio": "Campeón de Lethwei con un esqueleto ultradenso capaz de resistir golpes brutales. Lanza cabezazos con superarmadura y remata con el sísmico Hammer of Burma, un impacto frontal que rompe cualquier guardia.",
+  "stats": {
+    "maxHp": 1090,
+    "walkSpeed": 5.2,
+    "backWalkSpeed": 4.2,
+    "dashSpeed": 12.6,
+    "dashDuration": 13,
+    "jumpForce": 18.4,
+    "weight": 1.1,
+    "meterGainMultiplier": 1.06
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -29, "offsetY": -150, "width": 58, "height": 150 },
+    "crouching": { "offsetX": -32, "offsetY": -119, "width": 64, "height": 119 },
+    "airborne": { "offsetX": -28, "offsetY": -138, "width": 56, "height": 138 },
+    "pushbox": { "offsetX": -24, "offsetY": -130, "width": 48, "height": 130 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 58, "height": 150 },
+    "colors": {
+      "primary": "#7f1d1d",
+      "secondary": "#f59e0b",
+      "skin": "#c98a5e",
+      "accent": "#ef4444",
+      "aura": "#f59e0b"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/sawpaing.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.386,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.46, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 59, "y": 45, "width": 261, "height": 392, "anchorX": 0.459 },
+            { "x": 363, "y": 44, "width": 261, "height": 393, "anchorX": 0.459 },
+            { "x": 668, "y": 44, "width": 263, "height": 393, "anchorX": 0.458 },
+            { "x": 993, "y": 45, "width": 261, "height": 392, "anchorX": 0.462 },
+            { "x": 1311, "y": 45, "width": 262, "height": 392, "anchorX": 0.459 },
+            { "x": 1629, "y": 45, "width": 262, "height": 392, "anchorX": 0.463 },
+            { "x": 1951, "y": 45, "width": 261, "height": 392, "anchorX": 0.458 }
+          ]
+        },
+        "idle_steel_skeleton": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            {
+              "x": 1258,
+              "y": 1320,
+              "width": 383,
+              "height": 412,
+              "anchorX": 0.488,
+              "maskOut": [{ "x": 377, "y": 248, "width": 6, "height": 164 }]
+            },
+            {
+              "x": 1636,
+              "y": 1320,
+              "width": 318,
+              "height": 412,
+              "anchorX": 0.516,
+              "maskOut": [{ "x": 0, "y": 120, "width": 6, "height": 125 }]
+            }
+          ]
+        },
+        "walk_forward": {
+          "fps": 9,
+          "loop": true,
+          "rects": [
+            { "x": 690, "y": 922, "width": 229, "height": 384, "anchorX": 0.586 },
+            { "x": 993, "y": 920, "width": 235, "height": 385, "anchorX": 0.595 },
+            { "x": 1297, "y": 919, "width": 221, "height": 389, "anchorX": 0.624 },
+            { "x": 993, "y": 920, "width": 235, "height": 385, "anchorX": 0.595 }
+          ]
+        },
+        "walk_back": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            { "x": 1297, "y": 919, "width": 221, "height": 389, "anchorX": 0.624 },
+            { "x": 993, "y": 920, "width": 235, "height": 385, "anchorX": 0.595 },
+            { "x": 690, "y": 922, "width": 229, "height": 384, "anchorX": 0.586 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1592,
+              "y": 957,
+              "width": 341,
+              "height": 350,
+              "anchorX": 0.470,
+              "maskOut": [{ "x": 328, "y": 243, "width": 13, "height": 107 }]
+            },
+            {
+              "x": 1923,
+              "y": 956,
+              "width": 365,
+              "height": 350,
+              "anchorX": 0.489,
+              "maskOut": [{ "x": 0, "y": 0, "width": 13, "height": 165 }]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 55, "y": 932, "width": 251, "height": 375, "anchorX": 0.482 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 400, "y": 510, "width": 211, "height": 368, "anchorX": 0.536 }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 372, "y": 929, "width": 253, "height": 378, "anchorX": 0.482 }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 55, "y": 932, "width": 251, "height": 375, "anchorX": 0.482 },
+            { "x": 372, "y": 929, "width": 253, "height": 378, "anchorX": 0.482 }
+          ]
+        },
+        "hitstun": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1354, "width": 295, "height": 379, "anchorX": 0.449 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1354, "width": 295, "height": 379, "anchorX": 0.449 },
+            { "x": 428, "y": 1576, "width": 470, "height": 165, "anchorX": 0.520 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1354, "width": 295, "height": 379, "anchorX": 0.449 },
+            { "x": 428, "y": 1576, "width": 470, "height": 165, "anchorX": 0.520 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 940, "y": 1328, "width": 246, "height": 408, "anchorX": 0.492 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            {
+              "x": 1258,
+              "y": 1320,
+              "width": 383,
+              "height": 412,
+              "anchorX": 0.488,
+              "maskOut": [{ "x": 377, "y": 248, "width": 6, "height": 164 }]
+            },
+            {
+              "x": 1636,
+              "y": 1320,
+              "width": 318,
+              "height": 412,
+              "anchorX": 0.516,
+              "maskOut": [{ "x": 0, "y": 120, "width": 6, "height": 125 }]
+            }
+          ]
+        },
+        "light": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            { "x": 41, "y": 506, "width": 281, "height": 371, "anchorX": 0.433 },
+            { "x": 400, "y": 510, "width": 211, "height": 368, "anchorX": 0.536 },
+            { "x": 59, "y": 45, "width": 261, "height": 392, "anchorX": 0.459 }
+          ]
+        },
+        "heavy": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 680, "y": 513, "width": 341, "height": 364, "anchorX": 0.334 },
+            { "x": 1028, "y": 480, "width": 296, "height": 397, "anchorX": 0.495 },
+            { "x": 1028, "y": 480, "width": 296, "height": 397, "anchorX": 0.495 },
+            { "x": 59, "y": 45, "width": 261, "height": 392, "anchorX": 0.459 }
+          ]
+        },
+        "special": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 1385, "y": 497, "width": 257, "height": 382, "anchorX": 0.522 },
+            {
+              "x": 1659,
+              "y": 468,
+              "width": 345,
+              "height": 409,
+              "anchorX": 0.437,
+              "maskOut": [{ "x": 333, "y": 312, "width": 12, "height": 97 }]
+            },
+            {
+              "x": 1992,
+              "y": 461,
+              "width": 344,
+              "height": 417,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 0, "width": 39, "height": 330 }]
+            },
+            {
+              "x": 1992,
+              "y": 461,
+              "width": 344,
+              "height": 417,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 0, "width": 39, "height": 330 }]
+            }
+          ]
+        },
+        "throw": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 400, "y": 510, "width": 211, "height": 368, "anchorX": 0.536 },
+            { "x": 680, "y": 513, "width": 341, "height": 364, "anchorX": 0.334 },
+            { "x": 1028, "y": 480, "width": 296, "height": 397, "anchorX": 0.495 }
+          ]
+        },
+        "super": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1258,
+              "y": 1320,
+              "width": 383,
+              "height": 412,
+              "anchorX": 0.488,
+              "maskOut": [{ "x": 377, "y": 248, "width": 6, "height": 164 }]
+            },
+            {
+              "x": 1636,
+              "y": 1320,
+              "width": 318,
+              "height": 412,
+              "anchorX": 0.516,
+              "maskOut": [{ "x": 0, "y": 120, "width": 6, "height": 125 }]
+            },
+            { "x": 1385, "y": 497, "width": 257, "height": 382, "anchorX": 0.522 },
+            {
+              "x": 1659,
+              "y": 468,
+              "width": 345,
+              "height": 409,
+              "anchorX": 0.437,
+              "maskOut": [{ "x": 333, "y": 312, "width": 12, "height": 97 }]
+            },
+            {
+              "x": 1992,
+              "y": 461,
+              "width": 344,
+              "height": 417,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 0, "width": 39, "height": 330 }]
+            },
+            {
+              "x": 1992,
+              "y": 461,
+              "width": 344,
+              "height": 417,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 0, "width": 39, "height": 330 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Codazo Cortante & Rodillazo Lethwei",
+      "type": "strike",
+      "startup": 5,
+      "active": 4,
+      "recovery": 9,
+      "damage": 54,
+      "chipDamage": 9,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 4,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 4.6, "y": 0 },
+      "hitbox": { "offsetX": 16, "offsetY": -126, "width": 74, "height": 42 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Cabezazo de Hierro",
+      "type": "strike",
+      "startup": 12,
+      "active": 6,
+      "recovery": 18,
+      "damage": 138,
+      "chipDamage": 24,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 10,
+      "meterGain": 15,
+      "meterCost": 0,
+      "knockback": { "x": 11.4, "y": -4.0 },
+      "superArmor": { "startFrame": 4, "endFrame": 14, "maxHits": 1, "damageScale": 0.5 },
+      "hitbox": { "offsetX": 16, "offsetY": -134, "width": 84, "height": 56 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Hammer of Burma",
+      "type": "dashStrike",
+      "startup": 11,
+      "active": 9,
+      "recovery": 20,
+      "damage": 164,
+      "chipDamage": 36,
+      "hitstun": 27,
+      "blockstun": 18,
+      "hitstop": 11,
+      "meterGain": 16,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 14.2, "y": -6.6 },
+      "movement": { "startFrame": 5, "endFrame": 18, "vx": 13.4 },
+      "superArmor": { "startFrame": 3, "endFrame": 17, "maxHits": 1, "damageScale": 0.5 },
+      "hitbox": { "offsetX": 16, "offsetY": -134, "width": 98, "height": 62 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Rodillazo Demoledor Birmano",
+      "type": "throw",
+      "startup": 7,
+      "active": 4,
+      "recovery": 21,
+      "damage": 126,
+      "chipDamage": 0,
+      "hitstun": 29,
+      "blockstun": 0,
+      "hitstop": 10,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 12.4, "y": -8.2 },
+      "hitbox": { "offsetX": 12, "offsetY": -128, "width": 70, "height": 74 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Hammer of Burma Definitivo",
+      "type": "dashStrike",
+      "startup": 16,
+      "active": 8,
+      "recovery": 26,
+      "damage": 285,
+      "chipDamage": 62,
+      "hitstun": 38,
+      "blockstun": 24,
+      "hitstop": 17,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": { "x": 19.0, "y": -10.2 },
+      "movement": { "startFrame": 10, "endFrame": 21, "vx": 11.6 },
+      "superArmor": { "startFrame": 3, "endFrame": 22, "maxHits": 2, "damageScale": 0.4 },
+      "hitbox": { "offsetX": 16, "offsetY": -136, "width": 110, "height": 72 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "steel_skeleton",
+      "name": "Espíritu Aullador / Esqueleto de Acero",
+      "type": "superArmor",
+      "meterCost": 40,
+      "duration": 7.0,
+      "cooldown": 3.0,
+      "meterDrainPerSec": 9,
+      "hpDrainPerSec": 0,
+      "activationFrames": 17,
+      "armorHits": 4,
+      "modifiers": {
+        "damageMultiplier": 1.25,
+        "damageTakenMultiplier": 0.48,
+        "speedMultiplier": 1.08,
+        "dashSpeedMultiplier": 1.14
+      },
+      "visualEffects": {
+        "callout": "ESQUELETO DE ACERO!",
+        "aura": {
+          "enabled": true,
+          "color": "#f59e0b",
+          "secondaryColor": "#ef4444",
+          "glowBlur": 26,
+          "pulseSpeed": 0.27,
+          "intensity": 0.96
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#fbbf24",
+          "opacity": 0.2
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#f59e0b",
+          "opacity": 0.54,
+          "lifetimeFrames": 14,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#f59e0b",
+          "secondaryColor": "#fef08a",
+          "spawnPerFrame": 3.0,
+          "riseSpeedMin": 1.8,
+          "riseSpeedMax": 4.0,
+          "sizeMin": 3.5,
+          "sizeMax": 10.0,
+          "sway": 1.15,
+          "lifetimeFrames": 30
+        }
+      },
+      "visuals": {
+        "auraColor": "#f59e0b",
+        "bodyTint": "rgba(251, 191, 36, 0.22)",
+        "afterimage": true,
+        "callout": "ESQUELETO DE ACERO!"
+      }
+    }
+  ]
+}

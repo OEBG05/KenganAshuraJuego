@@ -1,0 +1,901 @@
+{
+  "id": "wakatsuki",
+  "name": "Wakatsuki Takeshi",
+  "epithet": "El Tigre Salvaje",
+  "archetype": "Heavyweight",
+  "subStyle": "Karate de Contacto Completo / Super Armor",
+  "affiliation": "Farmacéutica Furumi",
+  "bio": "Dotado del Síndrome de Superman con una densidad muscular 52 veces superior a la normal. Resiste golpes con Super Armor y destruye con el Blast Core.",
+  "stats": {
+    "maxHp": 1280,
+    "walkSpeed": 3.8,
+    "backWalkSpeed": 3.1,
+    "dashSpeed": 9.8,
+    "dashDuration": 14,
+    "jumpForce": 16.5,
+    "weight": 1.45,
+    "meterGainMultiplier": 1.0
+  },
+  "hurtboxes": {
+    "standing": {
+      "offsetX": -34,
+      "offsetY": -158,
+      "width": 68,
+      "height": 158
+    },
+    "crouching": {
+      "offsetX": -36,
+      "offsetY": -124,
+      "width": 72,
+      "height": 124
+    },
+    "airborne": {
+      "offsetX": -34,
+      "offsetY": -144,
+      "width": 68,
+      "height": 144
+    },
+    "pushbox": {
+      "offsetX": -29,
+      "offsetY": -140,
+      "width": 58,
+      "height": 140
+    }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": {
+      "width": 68,
+      "height": 158
+    },
+    "colors": {
+      "primary": "#f8fafc",
+      "secondary": "#b45309",
+      "skin": "#e5b28a",
+      "accent": "#f59e0b",
+      "aura": "#fbbf24"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/wakatsuki.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.977,
+      "defaultFacing": 1,
+      "anchor": {
+        "x": 0.45,
+        "y": 1
+      },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 25,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.458
+            },
+            {
+              "x": 159,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.452
+            },
+            {
+              "x": 292,
+              "y": 28,
+              "width": 117,
+              "height": 164,
+              "anchorX": 0.452
+            },
+            {
+              "x": 435,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.456
+            },
+            {
+              "x": 574,
+              "y": 28,
+              "width": 116,
+              "height": 164,
+              "anchorX": 0.453
+            },
+            {
+              "x": 714,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.455
+            },
+            {
+              "x": 855,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.454
+            }
+          ]
+        },
+        "idle_superman_focus": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            {
+              "x": 556,
+              "y": 580,
+              "width": 140,
+              "height": 179,
+              "anchorX": 0.541
+            },
+            {
+              "x": 717,
+              "y": 580,
+              "width": 138,
+              "height": 179,
+              "anchorX": 0.546
+            }
+          ]
+        },
+        "walk_forward": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 302,
+              "y": 411,
+              "width": 102,
+              "height": 162,
+              "anchorX": 0.522
+            },
+            {
+              "x": 435,
+              "y": 410,
+              "width": 105,
+              "height": 162,
+              "anchorX": 0.577
+            },
+            {
+              "x": 569,
+              "y": 410,
+              "width": 102,
+              "height": 163,
+              "anchorX": 0.5
+            },
+            {
+              "x": 435,
+              "y": 410,
+              "width": 105,
+              "height": 162,
+              "anchorX": 0.577
+            }
+          ]
+        },
+        "walk_back": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 569,
+              "y": 410,
+              "width": 102,
+              "height": 163,
+              "anchorX": 0.5
+            },
+            {
+              "x": 435,
+              "y": 410,
+              "width": 105,
+              "height": 162,
+              "anchorX": 0.577
+            },
+            {
+              "x": 302,
+              "y": 411,
+              "width": 102,
+              "height": 162,
+              "anchorX": 0.522
+            }
+          ]
+        },
+        "dash_forward": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 698,
+              "y": 434,
+              "width": 166,
+              "height": 139,
+              "anchorX": 0.438,
+              "maskOut": [
+                {
+                  "x": 146,
+                  "y": 104,
+                  "width": 20,
+                  "height": 35
+                }
+              ]
+            },
+            {
+              "x": 844,
+              "y": 443,
+              "width": 163,
+              "height": 130,
+              "anchorX": 0.547,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 16,
+                  "width": 20,
+                  "height": 42
+                }
+              ]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 24,
+              "y": 414,
+              "width": 110,
+              "height": 159,
+              "anchorX": 0.509
+            }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            {
+              "x": 168,
+              "y": 217,
+              "width": 124,
+              "height": 167,
+              "anchorX": 0.273,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 139,
+                  "width": 13,
+                  "height": 28
+                }
+              ]
+            }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 597,
+              "y": 243,
+              "width": 135,
+              "height": 142,
+              "anchorX": 0.469,
+              "maskOut": [
+                {
+                  "x": 130,
+                  "y": 121,
+                  "width": 5,
+                  "height": 20
+                }
+              ]
+            }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 24,
+              "y": 414,
+              "width": 110,
+              "height": 159,
+              "anchorX": 0.509
+            },
+            {
+              "x": 163,
+              "y": 417,
+              "width": 124,
+              "height": 156,
+              "anchorX": 0.457
+            }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "x": 34,
+              "y": 602,
+              "width": 129,
+              "height": 158,
+              "anchorX": 0.481
+            }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            {
+              "x": 34,
+              "y": 602,
+              "width": 129,
+              "height": 158,
+              "anchorX": 0.481
+            },
+            {
+              "x": 187,
+              "y": 691,
+              "width": 200,
+              "height": 72,
+              "anchorX": 0.481
+            }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            {
+              "x": 34,
+              "y": 602,
+              "width": 129,
+              "height": 158,
+              "anchorX": 0.481
+            },
+            {
+              "x": 187,
+              "y": 691,
+              "width": 200,
+              "height": 72,
+              "anchorX": 0.481
+            }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 426,
+              "y": 592,
+              "width": 82,
+              "height": 169,
+              "anchorX": 0.557
+            }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            {
+              "x": 556,
+              "y": 580,
+              "width": 140,
+              "height": 179,
+              "anchorX": 0.541
+            },
+            {
+              "x": 717,
+              "y": 580,
+              "width": 138,
+              "height": 179,
+              "anchorX": 0.546
+            }
+          ]
+        },
+        "light": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 18,
+              "y": 231,
+              "width": 130,
+              "height": 153,
+              "anchorX": 0.422
+            },
+            {
+              "x": 168,
+              "y": 217,
+              "width": 124,
+              "height": 167,
+              "anchorX": 0.273,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 139,
+                  "width": 13,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "x": 25,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.458
+            }
+          ]
+        },
+        "heavy": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 279,
+              "y": 234,
+              "width": 154,
+              "height": 150,
+              "anchorX": 0.409,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 19,
+                  "width": 13,
+                  "height": 29
+                }
+              ]
+            },
+            {
+              "x": 442,
+              "y": 223,
+              "width": 145,
+              "height": 162,
+              "anchorX": 0.487
+            },
+            {
+              "x": 442,
+              "y": 223,
+              "width": 145,
+              "height": 162,
+              "anchorX": 0.487
+            },
+            {
+              "x": 25,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.458
+            }
+          ]
+        },
+        "special": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 597,
+              "y": 243,
+              "width": 135,
+              "height": 142,
+              "anchorX": 0.469,
+              "maskOut": [
+                {
+                  "x": 130,
+                  "y": 121,
+                  "width": 5,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "x": 727,
+              "y": 232,
+              "width": 153,
+              "height": 153,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 43,
+                  "width": 5,
+                  "height": 13
+                },
+                {
+                  "x": 146,
+                  "y": 132,
+                  "width": 7,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "x": 727,
+              "y": 232,
+              "width": 153,
+              "height": 153,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 43,
+                  "width": 5,
+                  "height": 13
+                },
+                {
+                  "x": 146,
+                  "y": 132,
+                  "width": 7,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "x": 25,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.458
+            }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 163,
+              "y": 417,
+              "width": 124,
+              "height": 156,
+              "anchorX": 0.457
+            },
+            {
+              "x": 279,
+              "y": 234,
+              "width": 154,
+              "height": 150,
+              "anchorX": 0.409,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 19,
+                  "width": 13,
+                  "height": 29
+                }
+              ]
+            },
+            {
+              "x": 442,
+              "y": 223,
+              "width": 145,
+              "height": 162,
+              "anchorX": 0.487
+            }
+          ]
+        },
+        "super": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 597,
+              "y": 243,
+              "width": 135,
+              "height": 142,
+              "anchorX": 0.469,
+              "maskOut": [
+                {
+                  "x": 130,
+                  "y": 121,
+                  "width": 5,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "x": 556,
+              "y": 580,
+              "width": 140,
+              "height": 179,
+              "anchorX": 0.541
+            },
+            {
+              "x": 727,
+              "y": 232,
+              "width": 153,
+              "height": 153,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 43,
+                  "width": 5,
+                  "height": 13
+                },
+                {
+                  "x": 146,
+                  "y": 132,
+                  "width": 7,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "x": 873,
+              "y": 234,
+              "width": 151,
+              "height": 150,
+              "anchorX": 0.457,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 20,
+                  "width": 7,
+                  "height": 36
+                }
+              ]
+            },
+            {
+              "x": 717,
+              "y": 580,
+              "width": 138,
+              "height": 179,
+              "anchorX": 0.546
+            },
+            {
+              "x": 25,
+              "y": 28,
+              "width": 115,
+              "height": 164,
+              "anchorX": 0.458
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Jab Pesado de Karate",
+      "type": "strike",
+      "startup": 7,
+      "active": 5,
+      "recovery": 10,
+      "damage": 66,
+      "chipDamage": 10,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 5,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": {
+        "x": 5.8,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 22,
+        "offsetY": -126,
+        "width": 76,
+        "height": 40
+      },
+      "cancelInto": [
+        "heavy",
+        "special",
+        "super"
+      ],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Directo Salvaje de Tigre",
+      "type": "strike",
+      "startup": 14,
+      "active": 6,
+      "recovery": 20,
+      "damage": 148,
+      "chipDamage": 24,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 10,
+      "meterGain": 15,
+      "meterCost": 0,
+      "knockback": {
+        "x": 12.5,
+        "y": -4.2
+      },
+      "superArmor": {
+        "startFrame": 5,
+        "endFrame": 15,
+        "maxHits": 1,
+        "damageScale": 0.55
+      },
+      "hitbox": {
+        "offsetX": 20,
+        "offsetY": -130,
+        "width": 92,
+        "height": 52
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Embestida Salvaje",
+      "type": "dashStrike",
+      "startup": 13,
+      "active": 9,
+      "recovery": 22,
+      "damage": 162,
+      "chipDamage": 28,
+      "hitstun": 26,
+      "blockstun": 18,
+      "hitstop": 10,
+      "meterGain": 16,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": {
+        "x": 14.0,
+        "y": -6.8
+      },
+      "movement": {
+        "startFrame": 6,
+        "endFrame": 20,
+        "vx": 12.0
+      },
+      "superArmor": {
+        "startFrame": 4,
+        "endFrame": 18,
+        "maxHits": 1,
+        "damageScale": 0.5
+      },
+      "hitbox": {
+        "offsetX": 18,
+        "offsetY": -132,
+        "width": 94,
+        "height": 68
+      },
+      "cancelInto": [
+        "super"
+      ],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Agarre de Fuerza Bruta",
+      "type": "throw",
+      "startup": 8,
+      "active": 4,
+      "recovery": 23,
+      "damage": 135,
+      "chipDamage": 0,
+      "hitstun": 30,
+      "blockstun": 0,
+      "hitstop": 11,
+      "meterGain": 14,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": {
+        "x": 13.5,
+        "y": -8.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -132,
+        "width": 74,
+        "height": 76
+      },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Blast Core",
+      "type": "strike",
+      "startup": 19,
+      "active": 7,
+      "recovery": 28,
+      "damage": 265,
+      "chipDamage": 45,
+      "hitstun": 36,
+      "blockstun": 22,
+      "hitstop": 15,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": {
+        "x": 18.0,
+        "y": -9.5
+      },
+      "movement": {
+        "startFrame": 14,
+        "endFrame": 22,
+        "vx": 10.5
+      },
+      "superArmor": {
+        "startFrame": 4,
+        "endFrame": 24,
+        "maxHits": 2,
+        "damageScale": 0.4
+      },
+      "hitbox": {
+        "offsetX": 20,
+        "offsetY": -132,
+        "width": 102,
+        "height": 66
+      },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "superman_focus",
+      "name": "Síndrome de Superman",
+      "type": "superArmor",
+      "meterCost": 40,
+      "duration": 6.5,
+      "cooldown": 3.0,
+      "meterDrainPerSec": 9,
+      "hpDrainPerSec": 0,
+      "activationFrames": 18,
+      "armorHits": 3,
+      "modifiers": {
+        "damageMultiplier": 1.15,
+        "damageTakenMultiplier": 0.5,
+        "speedMultiplier": 1.06
+      },
+      "visualEffects": {
+        "callout": "SUPERMAN SYNDROME!",
+        "aura": {
+          "enabled": true,
+          "color": "#f59e0b",
+          "secondaryColor": "#ea580c",
+          "glowBlur": 24,
+          "pulseSpeed": 0.22,
+          "intensity": 0.94
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#d97706",
+          "opacity": 0.22
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#f59e0b",
+          "opacity": 0.48,
+          "lifetimeFrames": 13,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "steam",
+          "color": "#f59e0b",
+          "secondaryColor": "#fef08a",
+          "spawnPerFrame": 2.3,
+          "riseSpeedMin": 1.4,
+          "riseSpeedMax": 3.2,
+          "sizeMin": 4,
+          "sizeMax": 10.5,
+          "sway": 0.95,
+          "lifetimeFrames": 32
+        }
+      },
+      "visuals": {
+        "auraColor": "#f59e0b",
+        "bodyTint": "rgba(245, 158, 11, 0.28)",
+        "afterimage": true,
+        "callout": "SUPERMAN SYNDROME!"
+      }
+    }
+  ]
+}

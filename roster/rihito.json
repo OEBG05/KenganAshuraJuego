@@ -1,0 +1,407 @@
+{
+  "id": "rihito",
+  "name": "Rihito",
+  "epithet": "El Superhumano",
+  "archetype": "Balanced",
+  "subStyle": "Pelea Callejera / Razor's Edge (Filo de Navaja)",
+  "affiliation": "Almacenes Frigoríficos SF",
+  "bio": "Peleador callejero nacido con una fuerza de pellizco sobrehumana capaz de desgarrar carne, hueso y acero con las yemas de los dedos. Combina golpes frontales contundentes con tajos de Razor's Edge que destrozan cualquier guardia.",
+  "stats": {
+    "maxHp": 1100,
+    "walkSpeed": 5.1,
+    "backWalkSpeed": 4.1,
+    "dashSpeed": 13.0,
+    "dashDuration": 12,
+    "jumpForce": 18.2,
+    "weight": 1.16,
+    "meterGainMultiplier": 1.06
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -32, "offsetY": -153, "width": 64, "height": 153 },
+    "crouching": { "offsetX": -34, "offsetY": -121, "width": 68, "height": 121 },
+    "airborne": { "offsetX": -31, "offsetY": -141, "width": 62, "height": 141 },
+    "pushbox": { "offsetX": -27, "offsetY": -135, "width": 54, "height": 135 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 64, "height": 153 },
+    "colors": {
+      "primary": "#1f2937",
+      "secondary": "#f59e0b",
+      "skin": "#e5b28a",
+      "accent": "#dc2626",
+      "aura": "#f59e0b"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/rihito.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.408,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.45, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 60, "y": 52, "width": 260, "height": 386, "anchorX": 0.449 },
+            { "x": 364, "y": 52, "width": 260, "height": 385, "anchorX": 0.450 },
+            { "x": 669, "y": 52, "width": 261, "height": 386, "anchorX": 0.450 },
+            { "x": 994, "y": 52, "width": 260, "height": 386, "anchorX": 0.452 },
+            { "x": 1312, "y": 52, "width": 261, "height": 386, "anchorX": 0.449 },
+            { "x": 1630, "y": 52, "width": 261, "height": 386, "anchorX": 0.452 },
+            { "x": 1952, "y": 52, "width": 260, "height": 386, "anchorX": 0.448 }
+          ]
+        },
+        "idle_superhuman_edge": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1283, "y": 1319, "width": 305, "height": 412, "anchorX": 0.500 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            { "x": 690, "y": 925, "width": 229, "height": 381, "anchorX": 0.588 },
+            { "x": 994, "y": 925, "width": 235, "height": 379, "anchorX": 0.589 },
+            { "x": 1298, "y": 923, "width": 220, "height": 384, "anchorX": 0.623 },
+            { "x": 994, "y": 925, "width": 235, "height": 379, "anchorX": 0.589 }
+          ]
+        },
+        "walk_back": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1298, "y": 923, "width": 220, "height": 384, "anchorX": 0.623 },
+            { "x": 994, "y": 925, "width": 235, "height": 379, "anchorX": 0.589 },
+            { "x": 690, "y": 925, "width": 229, "height": 381, "anchorX": 0.588 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1593,
+              "y": 959,
+              "width": 340,
+              "height": 347,
+              "anchorX": 0.466,
+              "maskOut": [{ "x": 329, "y": 266, "width": 11, "height": 81 }]
+            },
+            {
+              "x": 1923,
+              "y": 959,
+              "width": 363,
+              "height": 347,
+              "anchorX": 0.490,
+              "maskOut": [{ "x": 0, "y": 76, "width": 11, "height": 41 }]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 55, "y": 936, "width": 252, "height": 370, "anchorX": 0.478 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 396, "y": 477, "width": 205, "height": 400, "anchorX": 0.580 }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 372, "y": 942, "width": 254, "height": 364, "anchorX": 0.477 }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 55, "y": 936, "width": 252, "height": 370, "anchorX": 0.478 },
+            { "x": 372, "y": 942, "width": 254, "height": 364, "anchorX": 0.477 }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1364, "width": 296, "height": 368, "anchorX": 0.434 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1364, "width": 296, "height": 368, "anchorX": 0.434 },
+            { "x": 428, "y": 1575, "width": 460, "height": 166, "anchorX": 0.536 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 76, "y": 1364, "width": 296, "height": 368, "anchorX": 0.434 },
+            { "x": 428, "y": 1575, "width": 460, "height": 166, "anchorX": 0.536 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 964, "y": 1329, "width": 242, "height": 407, "anchorX": 0.333 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1283, "y": 1319, "width": 305, "height": 412, "anchorX": 0.500 },
+            { "x": 1636, "y": 1320, "width": 365, "height": 411, "anchorX": 0.425 }
+          ]
+        },
+        "light": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            { "x": 42, "y": 514, "width": 296, "height": 363, "anchorX": 0.409 },
+            { "x": 396, "y": 477, "width": 205, "height": 400, "anchorX": 0.580 },
+            { "x": 60, "y": 52, "width": 260, "height": 386, "anchorX": 0.449 }
+          ]
+        },
+        "heavy": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 663, "y": 518, "width": 300, "height": 359, "anchorX": 0.420 },
+            { "x": 1028, "y": 508, "width": 349, "height": 369, "anchorX": 0.344 },
+            { "x": 1028, "y": 508, "width": 349, "height": 369, "anchorX": 0.344 },
+            { "x": 60, "y": 52, "width": 260, "height": 386, "anchorX": 0.449 }
+          ]
+        },
+        "special": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 1432, "y": 484, "width": 186, "height": 393, "anchorX": 0.537 },
+            {
+              "x": 1593,
+              "y": 959,
+              "width": 340,
+              "height": 347,
+              "anchorX": 0.466,
+              "maskOut": [{ "x": 329, "y": 266, "width": 11, "height": 81 }]
+            },
+            { "x": 1659, "y": 518, "width": 331, "height": 359, "anchorX": 0.456 },
+            { "x": 1992, "y": 525, "width": 296, "height": 352, "anchorX": 0.505 }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 1432, "y": 484, "width": 186, "height": 393, "anchorX": 0.537 },
+            { "x": 396, "y": 477, "width": 205, "height": 400, "anchorX": 0.580 },
+            { "x": 1659, "y": 518, "width": 331, "height": 359, "anchorX": 0.456 }
+          ]
+        },
+        "super": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            { "x": 1432, "y": 484, "width": 186, "height": 393, "anchorX": 0.537 },
+            { "x": 1283, "y": 1319, "width": 305, "height": 412, "anchorX": 0.500 },
+            {
+              "x": 1923,
+              "y": 959,
+              "width": 363,
+              "height": 347,
+              "anchorX": 0.490,
+              "maskOut": [{ "x": 0, "y": 76, "width": 11, "height": 41 }]
+            },
+            { "x": 1659, "y": 518, "width": 331, "height": 359, "anchorX": 0.456 },
+            { "x": 1992, "y": 525, "width": 296, "height": 352, "anchorX": 0.505 },
+            { "x": 1636, "y": 1320, "width": 365, "height": 411, "anchorX": 0.425 }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Derechazo Callejero & Rodillazo",
+      "type": "strike",
+      "startup": 5,
+      "active": 4,
+      "recovery": 8,
+      "damage": 52,
+      "chipDamage": 9,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 4,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 4.4, "y": 0 },
+      "hitbox": { "offsetX": 16, "offsetY": -132, "width": 76, "height": 44 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Volado Pesado & Patada Frontal (2 Hits)",
+      "type": "strike",
+      "startup": 9,
+      "active": 10,
+      "recovery": 14,
+      "damage": 64,
+      "chipDamage": 12,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 6,
+      "meterGain": 8,
+      "meterCost": 0,
+      "multiHit": { "hits": 2, "interval": 5 },
+      "knockback": { "x": 10.2, "y": -3.6 },
+      "movement": { "startFrame": 3, "endFrame": 13, "vx": 5.8 },
+      "hitbox": { "offsetX": 16, "offsetY": -138, "width": 94, "height": 58 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Razor's Edge (Filo de Navaja)",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 10,
+      "recovery": 16,
+      "damage": 78,
+      "chipDamage": 27,
+      "hitstun": 26,
+      "blockstun": 18,
+      "hitstop": 7,
+      "meterGain": 16,
+      "meterCost": 15,
+      "multiHit": { "hits": 2, "interval": 5 },
+      "knockdown": true,
+      "knockback": { "x": 13.0, "y": -6.2 },
+      "movement": { "startFrame": 2, "endFrame": 12, "vx": 15.2 },
+      "hitbox": { "offsetX": 14, "offsetY": -134, "width": 98, "height": 64 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Desgarro a Quemarropa",
+      "type": "throw",
+      "startup": 6,
+      "active": 4,
+      "recovery": 19,
+      "damage": 124,
+      "chipDamage": 0,
+      "hitstun": 28,
+      "blockstun": 0,
+      "hitstop": 10,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 12.0, "y": -8.0 },
+      "hitbox": { "offsetX": 12, "offsetY": -130, "width": 68, "height": 74 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Filo del Superhumano (Doble Razor's Edge)",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 12,
+      "recovery": 21,
+      "damage": 90,
+      "chipDamage": 28,
+      "hitstun": 32,
+      "blockstun": 20,
+      "hitstop": 8,
+      "meterGain": 0,
+      "meterCost": 50,
+      "multiHit": { "hits": 3, "interval": 4 },
+      "knockdown": true,
+      "knockback": { "x": 17.2, "y": -9.2 },
+      "movement": { "startFrame": 3, "endFrame": 15, "vx": 16.5 },
+      "superArmor": { "startFrame": 2, "endFrame": 13, "maxHits": 1, "damageScale": 0.5 },
+      "hitbox": { "offsetX": 14, "offsetY": -136, "width": 106, "height": 70 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "superhuman_edge",
+      "name": "Instinto Superhumano / Filo Desatado",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 7.5,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 8.0,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 15,
+      "modifiers": {
+        "damageMultiplier": 1.25,
+        "damageTakenMultiplier": 0.86,
+        "speedMultiplier": 1.18,
+        "dashSpeedMultiplier": 1.25,
+        "startupMultiplier": 0.88,
+        "recoveryMultiplier": 0.84
+      },
+      "visualEffects": {
+        "callout": "FILO DE NAVAJA DESATADO!",
+        "aura": {
+          "enabled": true,
+          "color": "#f59e0b",
+          "secondaryColor": "#dc2626",
+          "glowBlur": 24,
+          "pulseSpeed": 0.27,
+          "intensity": 0.95
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#d97706",
+          "opacity": 0.18
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#f97316",
+          "opacity": 0.52,
+          "lifetimeFrames": 13,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#f59e0b",
+          "secondaryColor": "#ef4444",
+          "spawnPerFrame": 2.8,
+          "riseSpeedMin": 1.7,
+          "riseSpeedMax": 4.0,
+          "sizeMin": 3.5,
+          "sizeMax": 9.5,
+          "sway": 1.15,
+          "lifetimeFrames": 30
+        }
+      },
+      "visuals": {
+        "auraColor": "#f59e0b",
+        "bodyTint": "rgba(217, 119, 6, 0.2)",
+        "afterimage": true,
+        "callout": "FILO DE NAVAJA DESATADO!"
+      }
+    }
+  ]
+}

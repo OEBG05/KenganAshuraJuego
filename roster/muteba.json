@@ -1,0 +1,447 @@
+{
+  "id": "muteba",
+  "name": "Muteba Gizenga",
+  "epithet": "El Genocida",
+  "archetype": "Stance",
+  "subStyle": "Tácticas Mercenarias + Footwork / Heart Jab",
+  "affiliation": "Mercenarios Iwami Heavy Industries",
+  "bio": "Mercenario legendario del Congo que suple la ceguera con ecolocalización sobrehumana y visión cibernética. Domina la distancia con footwork elegante de boxeo, ataques quirúrgicos a ojos, cuello y rodillas, y el letal Heart Jab que atraviesa la guardia directo al corazón.",
+  "stats": {
+    "maxHp": 1140,
+    "walkSpeed": 5.8,
+    "backWalkSpeed": 5.1,
+    "dashSpeed": 14.4,
+    "dashDuration": 12,
+    "jumpForce": 18.4,
+    "weight": 1.24,
+    "meterGainMultiplier": 1.1
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -32, "offsetY": -160, "width": 64, "height": 160 },
+    "crouching": { "offsetX": -35, "offsetY": -124, "width": 70, "height": 124 },
+    "airborne": { "offsetX": -31, "offsetY": -146, "width": 62, "height": 146 },
+    "pushbox": { "offsetX": -27, "offsetY": -140, "width": 54, "height": 140 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 64, "height": 160 },
+    "colors": {
+      "primary": "#18181b",
+      "secondary": "#dc2626",
+      "skin": "#7c4a2d",
+      "accent": "#f59e0b",
+      "aura": "#dc2626"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/muteba.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.434,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.435, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 52, "y": 47, "width": 244, "height": 379, "anchorX": 0.435 },
+            { "x": 382, "y": 52, "width": 244, "height": 373, "anchorX": 0.434 },
+            { "x": 732, "y": 52, "width": 214, "height": 372, "anchorX": 0.407 },
+            { "x": 1052, "y": 61, "width": 223, "height": 364, "anchorX": 0.449 },
+            { "x": 1381, "y": 53, "width": 220, "height": 373, "anchorX": 0.435 },
+            { "x": 1706, "y": 61, "width": 236, "height": 363, "anchorX": 0.433 },
+            { "x": 2043, "y": 58, "width": 246, "height": 368, "anchorX": 0.426 }
+          ]
+        },
+        "idle_cyber_senses": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1084, "y": 1323, "width": 405, "height": 400, "anchorX": 0.495 },
+            { "x": 1499, "y": 1330, "width": 413, "height": 398, "anchorX": 0.497 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 9,
+          "loop": true,
+          "rects": [
+            { "x": 707, "y": 900, "width": 199, "height": 389, "anchorX": 0.475 },
+            { "x": 990, "y": 898, "width": 179, "height": 392, "anchorX": 0.501 },
+            { "x": 1255, "y": 902, "width": 195, "height": 385, "anchorX": 0.439 },
+            { "x": 990, "y": 898, "width": 179, "height": 392, "anchorX": 0.501 }
+          ]
+        },
+        "walk_back": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            { "x": 1255, "y": 902, "width": 195, "height": 385, "anchorX": 0.439 },
+            { "x": 990, "y": 898, "width": 179, "height": 392, "anchorX": 0.501 },
+            { "x": 707, "y": 900, "width": 199, "height": 389, "anchorX": 0.475 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            { "x": 1512, "y": 1000, "width": 356, "height": 285, "anchorX": 0.527 },
+            { "x": 1906, "y": 988, "width": 348, "height": 294, "anchorX": 0.505 }
+          ]
+        },
+        "dash_back": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 52, "y": 928, "width": 231, "height": 359, "anchorX": 0.469 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 1029, "y": 510, "width": 236, "height": 350, "anchorX": 0.571 }
+          ]
+        },
+        "crouch": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1325, "y": 552, "width": 308, "height": 307, "anchorX": 0.390 }
+          ]
+        },
+        "block": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 52, "y": 928, "width": 231, "height": 359, "anchorX": 0.469 },
+            { "x": 384, "y": 935, "width": 220, "height": 352, "anchorX": 0.456 }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 40, "y": 1352, "width": 255, "height": 371, "anchorX": 0.455 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 40, "y": 1352, "width": 255, "height": 371, "anchorX": 0.455 },
+            { "x": 351, "y": 1600, "width": 410, "height": 127, "anchorX": 0.484 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 40, "y": 1352, "width": 255, "height": 371, "anchorX": 0.455 },
+            { "x": 351, "y": 1600, "width": 410, "height": 127, "anchorX": 0.484 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 827, "y": 1330, "width": 209, "height": 396, "anchorX": 0.394 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            { "x": 1084, "y": 1323, "width": 405, "height": 400, "anchorX": 0.495 },
+            { "x": 1499, "y": 1330, "width": 413, "height": 398, "anchorX": 0.497 }
+          ]
+        },
+        "light": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            {
+              "x": 41,
+              "y": 494,
+              "width": 323,
+              "height": 366,
+              "anchorX": 0.351,
+              "maskOut": [{ "x": 314, "y": 321, "width": 9, "height": 45 }]
+            },
+            {
+              "x": 356,
+              "y": 507,
+              "width": 288,
+              "height": 353,
+              "anchorX": 0.540,
+              "maskOut": [{ "x": 0, "y": 37, "width": 9, "height": 42 }]
+            },
+            { "x": 52, "y": 47, "width": 244, "height": 379, "anchorX": 0.435 }
+          ]
+        },
+        "heavy": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 688, "y": 492, "width": 324, "height": 364, "anchorX": 0.422 },
+            { "x": 1029, "y": 510, "width": 236, "height": 350, "anchorX": 0.571 },
+            { "x": 1029, "y": 510, "width": 236, "height": 350, "anchorX": 0.571 },
+            { "x": 52, "y": 47, "width": 244, "height": 379, "anchorX": 0.435 }
+          ]
+        },
+        "special": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 1325, "y": 552, "width": 308, "height": 307, "anchorX": 0.390 },
+            { "x": 1512, "y": 1000, "width": 356, "height": 285, "anchorX": 0.527 },
+            {
+              "x": 1667,
+              "y": 524,
+              "width": 431,
+              "height": 335,
+              "anchorX": 0.376,
+              "maskOut": [
+                { "x": 339, "y": 136, "width": 92, "height": 199 },
+                { "x": 429, "y": 106, "width": 2, "height": 31 }
+              ]
+            },
+            {
+              "x": 2007,
+              "y": 517,
+              "width": 311,
+              "height": 342,
+              "anchorX": 0.472,
+              "maskOut": [{ "x": 0, "y": 0, "width": 91, "height": 143 }]
+            }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 41,
+              "y": 494,
+              "width": 323,
+              "height": 366,
+              "anchorX": 0.351,
+              "maskOut": [{ "x": 314, "y": 321, "width": 9, "height": 45 }]
+            },
+            {
+              "x": 356,
+              "y": 507,
+              "width": 288,
+              "height": 353,
+              "anchorX": 0.540,
+              "maskOut": [{ "x": 0, "y": 37, "width": 9, "height": 42 }]
+            },
+            { "x": 1029, "y": 510, "width": 236, "height": 350, "anchorX": 0.571 }
+          ]
+        },
+        "super": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 1499, "y": 1330, "width": 413, "height": 398, "anchorX": 0.497 },
+            { "x": 1325, "y": 552, "width": 308, "height": 307, "anchorX": 0.390 },
+            { "x": 1906, "y": 988, "width": 348, "height": 294, "anchorX": 0.505 },
+            {
+              "x": 1667,
+              "y": 524,
+              "width": 431,
+              "height": 335,
+              "anchorX": 0.376,
+              "maskOut": [
+                { "x": 339, "y": 136, "width": 92, "height": 199 },
+                { "x": 429, "y": 106, "width": 2, "height": 31 }
+              ]
+            },
+            {
+              "x": 2007,
+              "y": 517,
+              "width": 311,
+              "height": 342,
+              "anchorX": 0.472,
+              "maskOut": [{ "x": 0, "y": 0, "width": 91, "height": 143 }]
+            },
+            {
+              "x": 2007,
+              "y": 517,
+              "width": 311,
+              "height": 342,
+              "anchorX": 0.472,
+              "maskOut": [{ "x": 0, "y": 0, "width": 91, "height": 143 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Piquete Ocular & Tajo Traqueal",
+      "type": "strike",
+      "startup": 5,
+      "active": 4,
+      "recovery": 8,
+      "damage": 54,
+      "chipDamage": 12,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 4,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 4.6, "y": 0 },
+      "hitbox": { "offsetX": 18, "offsetY": -138, "width": 84, "height": 42 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Corte a la Rodilla & Codazo Mercenario (2 Hits)",
+      "type": "strike",
+      "startup": 8,
+      "active": 10,
+      "recovery": 14,
+      "damage": 66,
+      "chipDamage": 14,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 6,
+      "meterGain": 8,
+      "meterCost": 0,
+      "multiHit": { "hits": 2, "interval": 5 },
+      "knockback": { "x": 9.8, "y": -3.5 },
+      "movement": { "startFrame": 3, "endFrame": 13, "vx": 6.2 },
+      "hitbox": { "offsetX": 16, "offsetY": -132, "width": 94, "height": 68 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Heart Jab (Estocada al Corazón)",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 9,
+      "recovery": 16,
+      "damage": 164,
+      "chipDamage": 56,
+      "hitstun": 28,
+      "blockstun": 19,
+      "hitstop": 11,
+      "meterGain": 17,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 13.8, "y": -6.8 },
+      "movement": { "startFrame": 2, "endFrame": 12, "vx": 15.8 },
+      "hitbox": { "offsetX": 16, "offsetY": -134, "width": 112, "height": 48 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Ejecución Cervical Silenciosa",
+      "type": "throw",
+      "startup": 6,
+      "active": 4,
+      "recovery": 19,
+      "damage": 128,
+      "chipDamage": 0,
+      "hitstun": 29,
+      "blockstun": 0,
+      "hitstop": 10,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 12.2, "y": -8.0 },
+      "hitbox": { "offsetX": 12, "offsetY": -134, "width": 70, "height": 74 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Heart Jab Letal (Ejecución del Genocida)",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 10,
+      "recovery": 21,
+      "damage": 278,
+      "chipDamage": 92,
+      "hitstun": 38,
+      "blockstun": 23,
+      "hitstop": 16,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": { "x": 18.2, "y": -9.6 },
+      "movement": { "startFrame": 3, "endFrame": 14, "vx": 17.5 },
+      "superArmor": { "startFrame": 2, "endFrame": 12, "maxHits": 1, "damageScale": 0.45 },
+      "hitbox": { "offsetX": 16, "offsetY": -136, "width": 118, "height": 56 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "cyber_senses",
+      "name": "Sentidos Agudizados / Visión Cibernética",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 8.0,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 8.0,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 15,
+      "modifiers": {
+        "damageMultiplier": 1.26,
+        "damageTakenMultiplier": 0.84,
+        "speedMultiplier": 1.22,
+        "dashSpeedMultiplier": 1.28,
+        "startupMultiplier": 0.85,
+        "recoveryMultiplier": 0.82
+      },
+      "visualEffects": {
+        "callout": "ECOLOCALIZACIÓN / VISIÓN CIBERNÉTICA!",
+        "aura": {
+          "enabled": true,
+          "color": "#dc2626",
+          "secondaryColor": "#f59e0b",
+          "glowBlur": 24,
+          "pulseSpeed": 0.26,
+          "intensity": 0.95
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#991b1b",
+          "opacity": 0.18
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#dc2626",
+          "opacity": 0.50,
+          "lifetimeFrames": 13,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#dc2626",
+          "secondaryColor": "#f59e0b",
+          "spawnPerFrame": 2.7,
+          "riseSpeedMin": 1.6,
+          "riseSpeedMax": 3.8,
+          "sizeMin": 3.5,
+          "sizeMax": 9.0,
+          "sway": 1.15,
+          "lifetimeFrames": 30
+        }
+      },
+      "visuals": {
+        "auraColor": "#dc2626",
+        "bodyTint": "rgba(153, 27, 27, 0.2)",
+        "afterimage": true,
+        "callout": "ECOLOCALIZACIÓN / VISIÓN CIBERNÉTICA!"
+      }
+    }
+  ]
+}

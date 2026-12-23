@@ -1,0 +1,447 @@
+{
+  "id": "julius",
+  "name": "Julius Reinhold",
+  "epithet": "El Monstruo",
+  "archetype": "Heavyweight",
+  "subStyle": "Fuerza Bruta Absoluta / Control Muscular",
+  "affiliation": "Energía Eléctrica Toyo",
+  "bio": "Coloso alemán de 205 cm y 210 kg que desprecia las técnicas marciales frente al poder físico absoluto. Mediante su Control Muscular milimétrico desata el Gott-Töter Steinbohrer, capaz de triturar cualquier guardia.",
+  "stats": {
+    "maxHp": 1360,
+    "walkSpeed": 3.6,
+    "backWalkSpeed": 2.9,
+    "dashSpeed": 10.4,
+    "dashDuration": 15,
+    "jumpForce": 16.0,
+    "weight": 1.58,
+    "meterGainMultiplier": 1.0
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -37, "offsetY": -166, "width": 74, "height": 166 },
+    "crouching": { "offsetX": -39, "offsetY": -130, "width": 78, "height": 130 },
+    "airborne": { "offsetX": -36, "offsetY": -152, "width": 72, "height": 152 },
+    "pushbox": { "offsetX": -32, "offsetY": -146, "width": 64, "height": 146 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 74, "height": 166 },
+    "colors": {
+      "primary": "#1f2937",
+      "secondary": "#dc2626",
+      "skin": "#e8be9e",
+      "accent": "#fbbf24",
+      "aura": "#dc2626"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/julius.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.448,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.5, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 },
+            { "x": 378, "y": 61, "width": 283, "height": 384, "anchorX": 0.512 },
+            { "x": 704, "y": 61, "width": 283, "height": 384, "anchorX": 0.513 },
+            { "x": 1029, "y": 61, "width": 283, "height": 384, "anchorX": 0.513 },
+            { "x": 1357, "y": 61, "width": 282, "height": 384, "anchorX": 0.513 },
+            { "x": 1683, "y": 61, "width": 284, "height": 384, "anchorX": 0.511 },
+            { "x": 2011, "y": 61, "width": 283, "height": 384, "anchorX": 0.489 }
+          ]
+        },
+        "idle_gott_toter": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
+            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 707, "y": 948, "width": 247, "height": 387, "anchorX": 0.511 },
+            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 },
+            { "x": 1332, "y": 947, "width": 243, "height": 389, "anchorX": 0.530 },
+            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 }
+          ]
+        },
+        "walk_back": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 1332, "y": 947, "width": 243, "height": 389, "anchorX": 0.530 },
+            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 },
+            { "x": 707, "y": 948, "width": 247, "height": 387, "anchorX": 0.511 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1636,
+              "y": 996,
+              "width": 352,
+              "height": 341,
+              "anchorX": 0.476,
+              "maskOut": [{ "x": 339, "y": 254, "width": 13, "height": 87 }]
+            },
+            {
+              "x": 1976,
+              "y": 996,
+              "width": 375,
+              "height": 341,
+              "anchorX": 0.491,
+              "maskOut": [{ "x": 0, "y": 54, "width": 13, "height": 51 }]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 55, "y": 969, "width": 261, "height": 366, "anchorX": 0.483 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 55, "y": 969, "width": 261, "height": 366, "anchorX": 0.483 },
+            { "x": 382, "y": 963, "width": 263, "height": 372, "anchorX": 0.474 }
+          ]
+        },
+        "hitstun": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 },
+            { "x": 440, "y": 1608, "width": 471, "height": 174, "anchorX": 0.534 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 },
+            { "x": 440, "y": 1608, "width": 471, "height": 174, "anchorX": 0.534 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 928, "y": 1363, "width": 344, "height": 412, "anchorX": 0.506 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
+            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 }
+          ]
+        },
+        "light": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 42,
+              "y": 539,
+              "width": 336,
+              "height": 358,
+              "anchorX": 0.359,
+              "maskOut": [{ "x": 314, "y": 286, "width": 22, "height": 72 }]
+            },
+            {
+              "x": 357,
+              "y": 539,
+              "width": 330,
+              "height": 358,
+              "anchorX": 0.375,
+              "maskOut": [{ "x": 0, "y": 56, "width": 22, "height": 51 }]
+            },
+            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 }
+          ]
+        },
+        "heavy": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 },
+            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 },
+            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 },
+            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 }
+          ]
+        },
+        "special": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
+            {
+              "x": 1636,
+              "y": 996,
+              "width": 352,
+              "height": 341,
+              "anchorX": 0.476,
+              "maskOut": [{ "x": 339, "y": 254, "width": 13, "height": 87 }]
+            },
+            {
+              "x": 1976,
+              "y": 996,
+              "width": 375,
+              "height": 341,
+              "anchorX": 0.491,
+              "maskOut": [{ "x": 0, "y": 54, "width": 13, "height": 51 }]
+            },
+            {
+              "x": 357,
+              "y": 539,
+              "width": 330,
+              "height": 358,
+              "anchorX": 0.375,
+              "maskOut": [{ "x": 0, "y": 56, "width": 22, "height": 51 }]
+            }
+          ]
+        },
+        "throw": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
+            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 },
+            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 }
+          ]
+        },
+        "super": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
+            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
+            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 },
+            {
+              "x": 1704,
+              "y": 521,
+              "width": 358,
+              "height": 376,
+              "anchorX": 0.497,
+              "maskOut": [{ "x": 342, "y": 309, "width": 16, "height": 67 }]
+            },
+            {
+              "x": 2047,
+              "y": 533,
+              "width": 311,
+              "height": 364,
+              "anchorX": 0.529,
+              "maskOut": [{ "x": 0, "y": 2, "width": 16, "height": 206 }]
+            },
+            {
+              "x": 2047,
+              "y": 533,
+              "width": 311,
+              "height": 364,
+              "anchorX": 0.529,
+              "maskOut": [{ "x": 0, "y": 2, "width": 16, "height": 206 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Directo de Titán",
+      "type": "strike",
+      "startup": 8,
+      "active": 5,
+      "recovery": 11,
+      "damage": 72,
+      "chipDamage": 12,
+      "hitstun": 17,
+      "blockstun": 13,
+      "hitstop": 6,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 6.4, "y": 0 },
+      "hitbox": { "offsetX": 22, "offsetY": -134, "width": 84, "height": 44 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Martillo de Aplastamiento",
+      "type": "strike",
+      "startup": 15,
+      "active": 7,
+      "recovery": 21,
+      "damage": 158,
+      "chipDamage": 28,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 11,
+      "meterGain": 16,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 13.5, "y": -5.5 },
+      "superArmor": { "startFrame": 4, "endFrame": 16, "maxHits": 1, "damageScale": 0.5 },
+      "hitbox": { "offsetX": 18, "offsetY": -146, "width": 98, "height": 74 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Tackle de Locomotora",
+      "type": "dashStrike",
+      "startup": 12,
+      "active": 10,
+      "recovery": 22,
+      "damage": 170,
+      "chipDamage": 32,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 11,
+      "meterGain": 17,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 15.5, "y": -7.2 },
+      "movement": { "startFrame": 5, "endFrame": 20, "vx": 13.2 },
+      "superArmor": { "startFrame": 3, "endFrame": 19, "maxHits": 2, "damageScale": 0.45 },
+      "hitbox": { "offsetX": 16, "offsetY": -142, "width": 102, "height": 76 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Abrazo Triturador de Oso",
+      "type": "throw",
+      "startup": 8,
+      "active": 4,
+      "recovery": 23,
+      "damage": 146,
+      "chipDamage": 0,
+      "hitstun": 32,
+      "blockstun": 0,
+      "hitstop": 12,
+      "meterGain": 15,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 14.5, "y": -9.0 },
+      "hitbox": { "offsetX": 14, "offsetY": -140, "width": 78, "height": 82 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Gott-Töter Steinbohrer",
+      "type": "strike",
+      "startup": 18,
+      "active": 8,
+      "recovery": 26,
+      "damage": 285,
+      "chipDamage": 72,
+      "hitstun": 40,
+      "blockstun": 26,
+      "hitstop": 17,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": { "x": 20.0, "y": -10.5 },
+      "movement": { "startFrame": 12, "endFrame": 22, "vx": 11.5 },
+      "superArmor": { "startFrame": 3, "endFrame": 24, "maxHits": 2, "damageScale": 0.35 },
+      "hitbox": { "offsetX": 18, "offsetY": -144, "width": 112, "height": 76 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "gott_toter",
+      "name": "Control Muscular (Gott-Töter)",
+      "type": "superArmor",
+      "meterCost": 40,
+      "duration": 7.0,
+      "cooldown": 3.0,
+      "meterDrainPerSec": 9,
+      "hpDrainPerSec": 0,
+      "activationFrames": 18,
+      "armorHits": 4,
+      "modifiers": {
+        "damageMultiplier": 1.24,
+        "damageTakenMultiplier": 0.52,
+        "speedMultiplier": 1.08,
+        "dashSpeedMultiplier": 1.15
+      },
+      "visualEffects": {
+        "callout": "GOTT-TÖTER STEINBOHRER!",
+        "aura": {
+          "enabled": true,
+          "color": "#dc2626",
+          "secondaryColor": "#fbbf24",
+          "glowBlur": 26,
+          "pulseSpeed": 0.24,
+          "intensity": 0.96
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#dc2626",
+          "opacity": 0.28
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#dc2626",
+          "opacity": 0.58,
+          "lifetimeFrames": 15,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "steam",
+          "color": "#fbbf24",
+          "secondaryColor": "#ffffff",
+          "spawnPerFrame": 3.0,
+          "riseSpeedMin": 1.8,
+          "riseSpeedMax": 4.0,
+          "sizeMin": 5.0,
+          "sizeMax": 12.0,
+          "sway": 1.1,
+          "lifetimeFrames": 34
+        }
+      },
+      "visuals": {
+        "auraColor": "#dc2626",
+        "bodyTint": "rgba(220, 38, 38, 0.25)",
+        "afterimage": true,
+        "callout": "GOTT-TÖTER STEINBOHRER!"
+      }
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "id": "sekibayashi",
+  "name": "Sekibayashi Jun",
+  "epithet": "El Ángel del Infierno",
+  "archetype": "Heavyweight",
+  "subStyle": "Pro-Wrestling / Hell's Angel Lariat",
+  "affiliation": "Federación de Lucha Libre Kengan",
+  "bio": "Leyenda de la lucha libre profesional que recibe todo el castigo del rival para devolverlo multiplicado. Su orgullo de luchador pro lo vuelve imparable y remata con el devastador Hell's Angel Lariat.",
+  "stats": {
+    "maxHp": 1300,
+    "walkSpeed": 3.9,
+    "backWalkSpeed": 3.2,
+    "dashSpeed": 10.0,
+    "dashDuration": 14,
+    "jumpForce": 16.4,
+    "weight": 1.5,
+    "meterGainMultiplier": 1.04
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -35, "offsetY": -160, "width": 70, "height": 160 },
+    "crouching": { "offsetX": -37, "offsetY": -126, "width": 74, "height": 126 },
+    "airborne": { "offsetX": -34, "offsetY": -146, "width": 68, "height": 146 },
+    "pushbox": { "offsetX": -30, "offsetY": -142, "width": 60, "height": 142 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 70, "height": 160 },
+    "colors": {
+      "primary": "#18181b",
+      "secondary": "#dc2626",
+      "skin": "#d9a070",
+      "accent": "#f59e0b",
+      "aura": "#dc2626"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/sekibayashi.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.436,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.43, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 58, "y": 57, "width": 262, "height": 381, "anchorX": 0.430 },
+            { "x": 362, "y": 57, "width": 261, "height": 381, "anchorX": 0.429 },
+            { "x": 669, "y": 57, "width": 261, "height": 381, "anchorX": 0.432 },
+            { "x": 993, "y": 57, "width": 262, "height": 381, "anchorX": 0.431 },
+            { "x": 1312, "y": 57, "width": 262, "height": 381, "anchorX": 0.432 },
+            { "x": 1629, "y": 57, "width": 263, "height": 381, "anchorX": 0.432 },
+            { "x": 1952, "y": 57, "width": 262, "height": 381, "anchorX": 0.433 }
+          ]
+        },
+        "idle_pro_pride": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1282, "y": 1332, "width": 306, "height": 399, "anchorX": 0.522 },
+            { "x": 1634, "y": 1332, "width": 316, "height": 399, "anchorX": 0.533 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 688, "y": 924, "width": 231, "height": 383, "anchorX": 0.554 },
+            { "x": 990, "y": 924, "width": 233, "height": 383, "anchorX": 0.564 },
+            { "x": 1298, "y": 924, "width": 232, "height": 383, "anchorX": 0.551 },
+            { "x": 990, "y": 924, "width": 233, "height": 383, "anchorX": 0.564 }
+          ]
+        },
+        "walk_back": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 1298, "y": 924, "width": 232, "height": 383, "anchorX": 0.551 },
+            { "x": 990, "y": 924, "width": 233, "height": 383, "anchorX": 0.564 },
+            { "x": 688, "y": 924, "width": 231, "height": 383, "anchorX": 0.554 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1593,
+              "y": 966,
+              "width": 340,
+              "height": 341,
+              "anchorX": 0.474,
+              "maskOut": [{ "x": 329, "y": 234, "width": 11, "height": 107 }]
+            },
+            {
+              "x": 1924,
+              "y": 967,
+              "width": 362,
+              "height": 340,
+              "anchorX": 0.483,
+              "maskOut": [{ "x": 0, "y": 53, "width": 10, "height": 81 }]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 54, "y": 937, "width": 251, "height": 370, "anchorX": 0.491 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 660, "y": 518, "width": 298, "height": 360, "anchorX": 0.519 }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 371, "y": 933, "width": 264, "height": 374, "anchorX": 0.464 }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 54, "y": 937, "width": 251, "height": 370, "anchorX": 0.491 },
+            { "x": 371, "y": 933, "width": 264, "height": 374, "anchorX": 0.464 }
+          ]
+        },
+        "hitstun": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 78, "y": 1372, "width": 291, "height": 361, "anchorX": 0.446 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 78, "y": 1372, "width": 291, "height": 361, "anchorX": 0.446 },
+            { "x": 429, "y": 1575, "width": 459, "height": 166, "anchorX": 0.526 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 78, "y": 1372, "width": 291, "height": 361, "anchorX": 0.446 },
+            { "x": 429, "y": 1575, "width": 459, "height": 166, "anchorX": 0.526 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 934, "y": 1336, "width": 255, "height": 400, "anchorX": 0.532 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            { "x": 1282, "y": 1332, "width": 306, "height": 399, "anchorX": 0.522 },
+            { "x": 1634, "y": 1332, "width": 316, "height": 399, "anchorX": 0.533 }
+          ]
+        },
+        "light": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 40, "y": 520, "width": 279, "height": 357, "anchorX": 0.453 },
+            { "x": 348, "y": 522, "width": 261, "height": 355, "anchorX": 0.444 },
+            { "x": 58, "y": 57, "width": 262, "height": 381, "anchorX": 0.430 }
+          ]
+        },
+        "heavy": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 660, "y": 518, "width": 298, "height": 360, "anchorX": 0.519 },
+            { "x": 977, "y": 541, "width": 329, "height": 334, "anchorX": 0.472 },
+            { "x": 977, "y": 541, "width": 329, "height": 334, "anchorX": 0.472 },
+            { "x": 58, "y": 57, "width": 262, "height": 381, "anchorX": 0.430 }
+          ]
+        },
+        "special": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 1316, "y": 533, "width": 306, "height": 344, "anchorX": 0.560 },
+            {
+              "x": 1657,
+              "y": 519,
+              "width": 349,
+              "height": 358,
+              "anchorX": 0.420,
+              "maskOut": [{ "x": 331, "y": 271, "width": 18, "height": 87 }]
+            },
+            {
+              "x": 1988,
+              "y": 474,
+              "width": 348,
+              "height": 403,
+              "anchorX": 0.458,
+              "maskOut": [{ "x": 0, "y": 0, "width": 33, "height": 317 }]
+            },
+            {
+              "x": 1988,
+              "y": 474,
+              "width": 348,
+              "height": 403,
+              "anchorX": 0.458,
+              "maskOut": [{ "x": 0, "y": 0, "width": 33, "height": 317 }]
+            }
+          ]
+        },
+        "throw": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1316, "y": 533, "width": 306, "height": 344, "anchorX": 0.560 },
+            { "x": 977, "y": 541, "width": 329, "height": 334, "anchorX": 0.472 },
+            { "x": 660, "y": 518, "width": 298, "height": 360, "anchorX": 0.519 }
+          ]
+        },
+        "super": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1282, "y": 1332, "width": 306, "height": 399, "anchorX": 0.522 },
+            { "x": 1634, "y": 1332, "width": 316, "height": 399, "anchorX": 0.533 },
+            { "x": 1316, "y": 533, "width": 306, "height": 344, "anchorX": 0.560 },
+            {
+              "x": 1657,
+              "y": 519,
+              "width": 349,
+              "height": 358,
+              "anchorX": 0.420,
+              "maskOut": [{ "x": 331, "y": 271, "width": 18, "height": 87 }]
+            },
+            {
+              "x": 1988,
+              "y": 474,
+              "width": 348,
+              "height": 403,
+              "anchorX": 0.458,
+              "maskOut": [{ "x": 0, "y": 0, "width": 33, "height": 317 }]
+            },
+            {
+              "x": 1988,
+              "y": 474,
+              "width": 348,
+              "height": 403,
+              "anchorX": 0.458,
+              "maskOut": [{ "x": 0, "y": 0, "width": 33, "height": 317 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Knife-Edge Chop",
+      "type": "strike",
+      "startup": 7,
+      "active": 5,
+      "recovery": 10,
+      "damage": 66,
+      "chipDamage": 10,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 5,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 5.8, "y": 0 },
+      "hitbox": { "offsetX": 20, "offsetY": -128, "width": 80, "height": 42 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Big Boot & Shoulder Block",
+      "type": "strike",
+      "startup": 14,
+      "active": 7,
+      "recovery": 20,
+      "damage": 150,
+      "chipDamage": 25,
+      "hitstun": 25,
+      "blockstun": 18,
+      "hitstop": 10,
+      "meterGain": 15,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 12.8, "y": -4.4 },
+      "superArmor": { "startFrame": 5, "endFrame": 16, "maxHits": 1, "damageScale": 0.55 },
+      "hitbox": { "offsetX": 18, "offsetY": -132, "width": 96, "height": 56 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Hell's Angel Lariat",
+      "type": "dashStrike",
+      "startup": 12,
+      "active": 9,
+      "recovery": 22,
+      "damage": 168,
+      "chipDamage": 30,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 11,
+      "meterGain": 16,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 14.4, "y": -6.8 },
+      "movement": { "startFrame": 5, "endFrame": 19, "vx": 12.4 },
+      "superArmor": { "startFrame": 3, "endFrame": 18, "maxHits": 1, "damageScale": 0.5 },
+      "hitbox": { "offsetX": 16, "offsetY": -136, "width": 104, "height": 62 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Slam de Pro-Wrestling",
+      "type": "throw",
+      "startup": 8,
+      "active": 4,
+      "recovery": 23,
+      "damage": 142,
+      "chipDamage": 0,
+      "hitstun": 31,
+      "blockstun": 0,
+      "hitstop": 11,
+      "meterGain": 14,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 13.8, "y": -8.8 },
+      "hitbox": { "offsetX": 14, "offsetY": -132, "width": 76, "height": 78 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Hell's Angel Lariat Definitivo",
+      "type": "dashStrike",
+      "startup": 17,
+      "active": 8,
+      "recovery": 26,
+      "damage": 275,
+      "chipDamage": 52,
+      "hitstun": 38,
+      "blockstun": 24,
+      "hitstop": 16,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": { "x": 19.0, "y": -10.0 },
+      "movement": { "startFrame": 11, "endFrame": 22, "vx": 11.0 },
+      "superArmor": { "startFrame": 3, "endFrame": 24, "maxHits": 2, "damageScale": 0.4 },
+      "hitbox": { "offsetX": 18, "offsetY": -138, "width": 114, "height": 72 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "pro_pride",
+      "name": "Orgullo del Pro-Wrestling",
+      "type": "superArmor",
+      "meterCost": 40,
+      "duration": 7.0,
+      "cooldown": 3.0,
+      "meterDrainPerSec": 9,
+      "hpDrainPerSec": 0,
+      "activationFrames": 18,
+      "armorHits": 4,
+      "modifiers": {
+        "damageMultiplier": 1.22,
+        "damageTakenMultiplier": 0.5,
+        "speedMultiplier": 1.07,
+        "dashSpeedMultiplier": 1.12
+      },
+      "visualEffects": {
+        "callout": "ORGULLO DEL PRO-WRESTLING!",
+        "aura": {
+          "enabled": true,
+          "color": "#dc2626",
+          "secondaryColor": "#f59e0b",
+          "glowBlur": 26,
+          "pulseSpeed": 0.25,
+          "intensity": 0.96
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#dc2626",
+          "opacity": 0.26
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#ea580c",
+          "opacity": 0.56,
+          "lifetimeFrames": 15,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#f59e0b",
+          "secondaryColor": "#dc2626",
+          "spawnPerFrame": 3.0,
+          "riseSpeedMin": 1.8,
+          "riseSpeedMax": 4.0,
+          "sizeMin": 4.0,
+          "sizeMax": 11.0,
+          "sway": 1.1,
+          "lifetimeFrames": 32
+        }
+      },
+      "visuals": {
+        "auraColor": "#dc2626",
+        "bodyTint": "rgba(220, 38, 38, 0.26)",
+        "afterimage": true,
+        "callout": "ORGULLO DEL PRO-WRESTLING!"
+      }
+    }
+  ]
+}

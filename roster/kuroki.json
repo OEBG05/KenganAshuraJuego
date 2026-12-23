@@ -1,0 +1,432 @@
+{
+  "id": "kuroki",
+  "name": "Kuroki Gensai",
+  "epithet": "El Diablo Lanza",
+  "archetype": "Balanced",
+  "subStyle": "Karate Estilo Kaiwan / Pre-Initiative (Devil Lance)",
+  "affiliation": "Motores Under Mount",
+  "bio": "Gran maestro del Karate Estilo Kaiwan y pináculo de las artes marciales. Su defensa Sanchin y su Pre-Initiative (Motionless) le permiten leer la intención del enemigo antes de que se mueva y atravesar cualquier guardia con su Lanza del Diablo.",
+  "stats": {
+    "maxHp": 1180,
+    "walkSpeed": 4.7,
+    "backWalkSpeed": 4.3,
+    "dashSpeed": 12.6,
+    "dashDuration": 12,
+    "jumpForce": 17.8,
+    "weight": 1.22,
+    "meterGainMultiplier": 1.12
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -29, "offsetY": -150, "width": 58, "height": 150 },
+    "crouching": { "offsetX": -32, "offsetY": -118, "width": 64, "height": 118 },
+    "airborne": { "offsetX": -28, "offsetY": -138, "width": 56, "height": 138 },
+    "pushbox": { "offsetX": -25, "offsetY": -134, "width": 50, "height": 134 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 58, "height": 150 },
+    "colors": {
+      "primary": "#374151",
+      "secondary": "#3b82f6",
+      "skin": "#d6a47f",
+      "accent": "#e0f2fe",
+      "aura": "#3b82f6"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/kuroki.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.396,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.44, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 57, "y": 58, "width": 296, "height": 389, "anchorX": 0.441 },
+            { "x": 368, "y": 58, "width": 297, "height": 389, "anchorX": 0.442 },
+            { "x": 689, "y": 58, "width": 297, "height": 389, "anchorX": 0.439 },
+            { "x": 1018, "y": 58, "width": 299, "height": 389, "anchorX": 0.440 },
+            { "x": 1345, "y": 58, "width": 298, "height": 389, "anchorX": 0.440 },
+            { "x": 1670, "y": 58, "width": 298, "height": 389, "anchorX": 0.442 },
+            { "x": 2001, "y": 56, "width": 296, "height": 391, "anchorX": 0.442 }
+          ]
+        },
+        "idle_motionless": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1306, "y": 1362, "width": 382, "height": 407, "anchorX": 0.514 },
+            { "x": 1689, "y": 1363, "width": 356, "height": 407, "anchorX": 0.441 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            { "x": 707, "y": 948, "width": 238, "height": 387, "anchorX": 0.534 },
+            { "x": 1016, "y": 945, "width": 243, "height": 390, "anchorX": 0.533 },
+            { "x": 1327, "y": 945, "width": 244, "height": 391, "anchorX": 0.527 },
+            { "x": 1016, "y": 945, "width": 243, "height": 390, "anchorX": 0.533 }
+          ]
+        },
+        "walk_back": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 1327, "y": 945, "width": 244, "height": 391, "anchorX": 0.527 },
+            { "x": 1016, "y": 945, "width": 243, "height": 390, "anchorX": 0.533 },
+            { "x": 707, "y": 948, "width": 238, "height": 387, "anchorX": 0.534 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            { "x": 1636, "y": 984, "width": 348, "height": 351, "anchorX": 0.505 },
+            { "x": 1984, "y": 984, "width": 364, "height": 351, "anchorX": 0.538 }
+          ]
+        },
+        "dash_back": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 55, "y": 961, "width": 259, "height": 374, "anchorX": 0.512 }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 1097, "y": 524, "width": 171, "height": 371, "anchorX": 0.383 }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 382, "y": 955, "width": 263, "height": 380, "anchorX": 0.505 }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 55, "y": 961, "width": 259, "height": 374, "anchorX": 0.512 },
+            { "x": 382, "y": 955, "width": 263, "height": 380, "anchorX": 0.505 }
+          ]
+        },
+        "hitstun": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 72, "y": 1398, "width": 312, "height": 374, "anchorX": 0.453 }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            { "x": 72, "y": 1398, "width": 312, "height": 374, "anchorX": 0.453 },
+            { "x": 438, "y": 1609, "width": 480, "height": 171, "anchorX": 0.524 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 72, "y": 1398, "width": 312, "height": 374, "anchorX": 0.453 },
+            { "x": 438, "y": 1609, "width": 480, "height": 171, "anchorX": 0.524 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 979, "y": 1366, "width": 224, "height": 408, "anchorX": 0.517 }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            { "x": 1306, "y": 1362, "width": 382, "height": 407, "anchorX": 0.514 },
+            { "x": 1689, "y": 1363, "width": 356, "height": 407, "anchorX": 0.441 }
+          ]
+        },
+        "light": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            { "x": 45, "y": 525, "width": 284, "height": 370, "anchorX": 0.454 },
+            { "x": 361, "y": 524, "width": 307, "height": 371, "anchorX": 0.407 },
+            { "x": 57, "y": 58, "width": 296, "height": 389, "anchorX": 0.441 }
+          ]
+        },
+        "heavy": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 1097, "y": 524, "width": 171, "height": 371, "anchorX": 0.383 },
+            { "x": 717, "y": 524, "width": 325, "height": 371, "anchorX": 0.447 },
+            { "x": 717, "y": 524, "width": 325, "height": 371, "anchorX": 0.447 },
+            { "x": 57, "y": 58, "width": 296, "height": 389, "anchorX": 0.441 }
+          ]
+        },
+        "special": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 1097, "y": 524, "width": 171, "height": 371, "anchorX": 0.383 },
+            {
+              "x": 1312,
+              "y": 535,
+              "width": 467,
+              "height": 360,
+              "anchorX": 0.327,
+              "maskOut": [{ "x": 389, "y": 185, "width": 78, "height": 175 }]
+            },
+            {
+              "x": 1702,
+              "y": 534,
+              "width": 356,
+              "height": 361,
+              "anchorX": 0.434,
+              "maskOut": [
+                { "x": 0, "y": 0, "width": 84, "height": 185 },
+                { "x": 345, "y": 210, "width": 12, "height": 152 }
+              ]
+            },
+            {
+              "x": 2048,
+              "y": 529,
+              "width": 336,
+              "height": 366,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 40, "width": 12, "height": 180 }]
+            },
+            { "x": 57, "y": 58, "width": 296, "height": 389, "anchorX": 0.441 }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 45, "y": 525, "width": 284, "height": 370, "anchorX": 0.454 },
+            { "x": 1097, "y": 524, "width": 171, "height": 371, "anchorX": 0.383 },
+            {
+              "x": 2048,
+              "y": 529,
+              "width": 336,
+              "height": 366,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 40, "width": 12, "height": 180 }]
+            }
+          ]
+        },
+        "super": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            { "x": 55, "y": 961, "width": 259, "height": 374, "anchorX": 0.512 },
+            { "x": 1689, "y": 1363, "width": 356, "height": 407, "anchorX": 0.441 },
+            {
+              "x": 1312,
+              "y": 535,
+              "width": 467,
+              "height": 360,
+              "anchorX": 0.327,
+              "maskOut": [{ "x": 389, "y": 185, "width": 78, "height": 175 }]
+            },
+            {
+              "x": 1702,
+              "y": 534,
+              "width": 356,
+              "height": 361,
+              "anchorX": 0.434,
+              "maskOut": [
+                { "x": 0, "y": 0, "width": 84, "height": 185 },
+                { "x": 345, "y": 210, "width": 12, "height": 152 }
+              ]
+            },
+            {
+              "x": 2048,
+              "y": 529,
+              "width": 336,
+              "height": 366,
+              "anchorX": 0.436,
+              "maskOut": [{ "x": 0, "y": 40, "width": 12, "height": 180 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Shuto Kaiwan (Mano Espada)",
+      "type": "strike",
+      "startup": 5,
+      "active": 4,
+      "recovery": 8,
+      "damage": 54,
+      "chipDamage": 9,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 4,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": { "x": 4.4, "y": 0 },
+      "hitbox": { "offsetX": 18, "offsetY": -126, "width": 76, "height": 44 },
+      "cancelInto": ["heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Mae Geri & Desvío Sanchin",
+      "type": "strike",
+      "startup": 9,
+      "active": 6,
+      "recovery": 14,
+      "damage": 124,
+      "chipDamage": 22,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 9,
+      "meterGain": 14,
+      "meterCost": 0,
+      "knockback": { "x": 10.5, "y": -3.8 },
+      "movement": { "startFrame": 3, "endFrame": 11, "vx": 5.0 },
+      "superArmor": { "startFrame": 2, "endFrame": 9, "maxHits": 1, "damageScale": 0.35 },
+      "hitbox": { "offsetX": 16, "offsetY": -124, "width": 92, "height": 50 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Devil Lance (Lanza del Diablo)",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 9,
+      "recovery": 17,
+      "damage": 156,
+      "chipDamage": 38,
+      "hitstun": 27,
+      "blockstun": 17,
+      "hitstop": 11,
+      "meterGain": 16,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 13.5, "y": -6.5 },
+      "movement": { "startFrame": 2, "endFrame": 12, "vx": 12.5 },
+      "hitbox": { "offsetX": 16, "offsetY": -126, "width": 108, "height": 46 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Rompehuesos Kaiwan",
+      "type": "throw",
+      "startup": 6,
+      "active": 4,
+      "recovery": 19,
+      "damage": 122,
+      "chipDamage": 0,
+      "hitstun": 29,
+      "blockstun": 0,
+      "hitstop": 10,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 11.8, "y": -8.0 },
+      "hitbox": { "offsetX": 12, "offsetY": -126, "width": 66, "height": 74 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Motionless (Contraataque Lanza del Diablo)",
+      "type": "counter",
+      "startup": 2,
+      "active": 22,
+      "recovery": 18,
+      "damage": 275,
+      "chipDamage": 0,
+      "hitstun": 38,
+      "blockstun": 0,
+      "hitstop": 16,
+      "meterGain": 0,
+      "meterCost": 50,
+      "knockdown": true,
+      "knockback": { "x": 16.5, "y": -9.5 },
+      "hitbox": { "offsetX": 14, "offsetY": -134, "width": 104, "height": 90 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "motionless",
+      "name": "Pre-Initiative / Motionless",
+      "type": "superArmor",
+      "meterCost": 35,
+      "duration": 8.0,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 8.0,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 16,
+      "armorHits": 3,
+      "modifiers": {
+        "damageMultiplier": 1.28,
+        "damageTakenMultiplier": 0.38,
+        "speedMultiplier": 1.14,
+        "dashSpeedMultiplier": 1.2,
+        "startupMultiplier": 0.84,
+        "recoveryMultiplier": 0.82
+      },
+      "visualEffects": {
+        "callout": "PRE-INITIATIVE (INMÓVIL)!",
+        "aura": {
+          "enabled": true,
+          "color": "#3b82f6",
+          "secondaryColor": "#e0f2fe",
+          "glowBlur": 22,
+          "pulseSpeed": 0.22,
+          "intensity": 0.94
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#3b82f6",
+          "opacity": 0.22
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#3b82f6",
+          "opacity": 0.5,
+          "lifetimeFrames": 12,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#3b82f6",
+          "secondaryColor": "#e0f2fe",
+          "spawnPerFrame": 2.5,
+          "riseSpeedMin": 1.4,
+          "riseSpeedMax": 3.3,
+          "sizeMin": 3,
+          "sizeMax": 7.5,
+          "sway": 0.85,
+          "lifetimeFrames": 28
+        }
+      },
+      "visuals": {
+        "auraColor": "#3b82f6",
+        "bodyTint": "rgba(59, 130, 246, 0.24)",
+        "afterimage": true,
+        "callout": "PRE-INITIATIVE (INMÓVIL)!"
+      }
+    }
+  ]
+}

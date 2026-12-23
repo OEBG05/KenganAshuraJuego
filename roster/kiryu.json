@@ -1,0 +1,519 @@
+{
+  "id": "kiryu",
+  "name": "Setsuna Kiryu",
+  "epithet": "La Bestia Hermosa",
+  "archetype": "Rushdown",
+  "subStyle": "Estilo Koei + Estilo Niko / Fallen Demon",
+  "affiliation": "Academia Koyo",
+  "bio": "Prodigio asesino del Estilo Koei. Desaparece del punto ciego del rival con el paso fantasmal Blink y retuerce músculos y guardias mediante los vórtices espirales de la Palma Rakshasa y el estado mental Fallen Demon.",
+  "stats": {
+    "maxHp": 940,
+    "walkSpeed": 6.6,
+    "backWalkSpeed": 5.6,
+    "dashSpeed": 18.2,
+    "dashDuration": 11,
+    "jumpForce": 19.4,
+    "weight": 0.88,
+    "meterGainMultiplier": 1.12
+  },
+  "hurtboxes": {
+    "standing": { "offsetX": -27, "offsetY": -144, "width": 54, "height": 144 },
+    "crouching": { "offsetX": -30, "offsetY": -115, "width": 60, "height": 115 },
+    "airborne": { "offsetX": -26, "offsetY": -132, "width": 52, "height": 132 },
+    "pushbox": { "offsetX": -23, "offsetY": -125, "width": 46, "height": 125 }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": { "width": 54, "height": 144 },
+    "colors": {
+      "primary": "#1e1b4b",
+      "secondary": "#7e22ce",
+      "skin": "#e8be9e",
+      "accent": "#db2777",
+      "aura": "#7e22ce"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/kiryu.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 0.384,
+      "defaultFacing": 1,
+      "anchor": { "x": 0.455, "y": 1 },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 61, "y": 56, "width": 262, "height": 383, "anchorX": 0.454 },
+            { "x": 374, "y": 56, "width": 261, "height": 383, "anchorX": 0.457 },
+            { "x": 698, "y": 56, "width": 262, "height": 381, "anchorX": 0.451 },
+            { "x": 1022, "y": 56, "width": 261, "height": 383, "anchorX": 0.452 },
+            { "x": 1341, "y": 56, "width": 261, "height": 383, "anchorX": 0.459 },
+            { "x": 1659, "y": 56, "width": 262, "height": 383, "anchorX": 0.457 },
+            { "x": 1971, "y": 56, "width": 263, "height": 383, "anchorX": 0.454 }
+          ]
+        },
+        "idle_fallen_demon": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            { "x": 1297, "y": 1330, "width": 305, "height": 409, "anchorX": 0.515 },
+            { "x": 1651, "y": 1327, "width": 355, "height": 414, "anchorX": 0.491 }
+          ]
+        },
+        "walk_forward": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            { "x": 701, "y": 930, "width": 225, "height": 381, "anchorX": 0.576 },
+            { "x": 1011, "y": 928, "width": 229, "height": 381, "anchorX": 0.584 },
+            { "x": 1311, "y": 928, "width": 212, "height": 386, "anchorX": 0.633 },
+            { "x": 1011, "y": 928, "width": 229, "height": 381, "anchorX": 0.584 }
+          ]
+        },
+        "walk_back": {
+          "fps": 9,
+          "loop": true,
+          "rects": [
+            { "x": 1311, "y": 928, "width": 212, "height": 386, "anchorX": 0.633 },
+            { "x": 1011, "y": 928, "width": 229, "height": 381, "anchorX": 0.584 },
+            { "x": 701, "y": 930, "width": 225, "height": 381, "anchorX": 0.576 }
+          ]
+        },
+        "dash_forward": {
+          "fps": 17,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1607,
+              "y": 964,
+              "width": 340,
+              "height": 347,
+              "anchorX": 0.493,
+              "maskOut": [{ "x": 324, "y": 281, "width": 16, "height": 66 }]
+            },
+            {
+              "x": 1932,
+              "y": 964,
+              "width": 374,
+              "height": 349,
+              "anchorX": 0.492,
+              "maskOut": [{ "x": 0, "y": 66, "width": 16, "height": 61 }]
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            { "x": 58, "y": 940, "width": 252, "height": 372, "anchorX": 0.477 }
+          ]
+        },
+        "jump": {
+          "fps": 9,
+          "loop": false,
+          "rects": [
+            { "x": 353, "y": 485, "width": 295, "height": 396, "anchorX": 0.453 }
+          ]
+        },
+        "crouch": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 377, "y": 947, "width": 256, "height": 366, "anchorX": 0.493 }
+          ]
+        },
+        "block": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            { "x": 58, "y": 940, "width": 252, "height": 372, "anchorX": 0.477 },
+            { "x": 377, "y": 947, "width": 256, "height": 366, "anchorX": 0.493 }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            { "x": 64, "y": 1366, "width": 312, "height": 374, "anchorX": 0.399 }
+          ]
+        },
+        "knockdown": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            { "x": 64, "y": 1366, "width": 312, "height": 374, "anchorX": 0.399 },
+            { "x": 433, "y": 1576, "width": 461, "height": 172, "anchorX": 0.525 }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            { "x": 64, "y": 1366, "width": 312, "height": 374, "anchorX": 0.399 },
+            { "x": 433, "y": 1576, "width": 461, "height": 172, "anchorX": 0.525 }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            { "x": 961, "y": 1341, "width": 207, "height": 405, "anchorX": 0.626 }
+          ]
+        },
+        "state_activate": {
+          "fps": 11,
+          "loop": true,
+          "rects": [
+            { "x": 1297, "y": 1330, "width": 305, "height": 409, "anchorX": 0.515 },
+            { "x": 1651, "y": 1327, "width": 355, "height": 414, "anchorX": 0.491 }
+          ]
+        },
+        "light": {
+          "fps": 16,
+          "loop": false,
+          "rects": [
+            { "x": 44, "y": 520, "width": 277, "height": 361, "anchorX": 0.480 },
+            {
+              "x": 1027,
+              "y": 516,
+              "width": 320,
+              "height": 365,
+              "anchorX": 0.450,
+              "maskOut": [
+                { "x": 0, "y": 54, "width": 22, "height": 43 },
+                { "x": 316, "y": 339, "width": 4, "height": 26 }
+              ]
+            },
+            { "x": 61, "y": 56, "width": 262, "height": 383, "anchorX": 0.454 }
+          ]
+        },
+        "heavy": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            { "x": 353, "y": 485, "width": 295, "height": 396, "anchorX": 0.453 },
+            {
+              "x": 673,
+              "y": 508,
+              "width": 375,
+              "height": 373,
+              "anchorX": 0.431,
+              "maskOut": [{ "x": 353, "y": 307, "width": 22, "height": 66 }]
+            },
+            {
+              "x": 673,
+              "y": 508,
+              "width": 375,
+              "height": 373,
+              "anchorX": 0.431,
+              "maskOut": [{ "x": 353, "y": 307, "width": 22, "height": 66 }]
+            },
+            { "x": 61, "y": 56, "width": 262, "height": 383, "anchorX": 0.454 }
+          ]
+        },
+        "special": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1607,
+              "y": 964,
+              "width": 340,
+              "height": 347,
+              "anchorX": 0.493,
+              "maskOut": [{ "x": 324, "y": 281, "width": 16, "height": 66 }]
+            },
+            {
+              "x": 1932,
+              "y": 964,
+              "width": 374,
+              "height": 349,
+              "anchorX": 0.492,
+              "maskOut": [{ "x": 0, "y": 66, "width": 16, "height": 61 }]
+            },
+            {
+              "x": 1344,
+              "y": 500,
+              "width": 334,
+              "height": 381,
+              "anchorX": 0.480,
+              "maskOut": [
+                { "x": 0, "y": 75, "width": 4, "height": 66 },
+                { "x": 322, "y": 330, "width": 12, "height": 51 }
+              ]
+            },
+            {
+              "x": 1667,
+              "y": 492,
+              "width": 360,
+              "height": 389,
+              "anchorX": 0.448,
+              "maskOut": [
+                { "x": 0, "y": 48, "width": 12, "height": 116 },
+                { "x": 328, "y": 318, "width": 32, "height": 71 }
+              ]
+            },
+            {
+              "x": 1996,
+              "y": 487,
+              "width": 349,
+              "height": 394,
+              "anchorX": 0.464,
+              "maskOut": [{ "x": 0, "y": 23, "width": 32, "height": 213 }]
+            }
+          ]
+        },
+        "throw": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            { "x": 44, "y": 520, "width": 277, "height": 361, "anchorX": 0.480 },
+            {
+              "x": 1027,
+              "y": 516,
+              "width": 320,
+              "height": 365,
+              "anchorX": 0.450,
+              "maskOut": [
+                { "x": 0, "y": 54, "width": 22, "height": 43 },
+                { "x": 316, "y": 339, "width": 4, "height": 26 }
+              ]
+            },
+            {
+              "x": 1344,
+              "y": 500,
+              "width": 334,
+              "height": 381,
+              "anchorX": 0.480,
+              "maskOut": [
+                { "x": 0, "y": 75, "width": 4, "height": 66 },
+                { "x": 322, "y": 330, "width": 12, "height": 51 }
+              ]
+            }
+          ]
+        },
+        "super": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            {
+              "x": 1932,
+              "y": 964,
+              "width": 374,
+              "height": 349,
+              "anchorX": 0.492,
+              "maskOut": [{ "x": 0, "y": 66, "width": 16, "height": 61 }]
+            },
+            { "x": 1651, "y": 1327, "width": 355, "height": 414, "anchorX": 0.491 },
+            {
+              "x": 1344,
+              "y": 500,
+              "width": 334,
+              "height": 381,
+              "anchorX": 0.480,
+              "maskOut": [
+                { "x": 0, "y": 75, "width": 4, "height": 66 },
+                { "x": 322, "y": 330, "width": 12, "height": 51 }
+              ]
+            },
+            {
+              "x": 1667,
+              "y": 492,
+              "width": 360,
+              "height": 389,
+              "anchorX": 0.448,
+              "maskOut": [
+                { "x": 0, "y": 48, "width": 12, "height": 116 },
+                { "x": 328, "y": 318, "width": 32, "height": 71 }
+              ]
+            },
+            {
+              "x": 1996,
+              "y": 487,
+              "width": 349,
+              "height": 394,
+              "anchorX": 0.464,
+              "maskOut": [{ "x": 0, "y": 23, "width": 32, "height": 213 }]
+            },
+            {
+              "x": 1996,
+              "y": 487,
+              "width": 349,
+              "height": 394,
+              "anchorX": 0.464,
+              "maskOut": [{ "x": 0, "y": 23, "width": 32, "height": 213 }]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Palma Veloz Koei",
+      "type": "strike",
+      "startup": 4,
+      "active": 4,
+      "recovery": 7,
+      "damage": 44,
+      "chipDamage": 7,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 4,
+      "meterGain": 7,
+      "meterCost": 0,
+      "knockback": { "x": 3.8, "y": 0 },
+      "hitbox": { "offsetX": 14, "offsetY": -120, "width": 68, "height": 36 },
+      "cancelInto": ["light", "heavy", "special", "super"],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Torbellino Giratorio Koei (2 Hits)",
+      "type": "strike",
+      "startup": 7,
+      "active": 10,
+      "recovery": 13,
+      "damage": 58,
+      "chipDamage": 11,
+      "hitstun": 20,
+      "blockstun": 14,
+      "hitstop": 5,
+      "meterGain": 7,
+      "meterCost": 0,
+      "multiHit": { "hits": 2, "interval": 5 },
+      "knockback": { "x": 8.4, "y": -3.2 },
+      "movement": { "startFrame": 3, "endFrame": 13, "vx": 7.2 },
+      "hitbox": { "offsetX": 14, "offsetY": -138, "width": 88, "height": 58 },
+      "cancelInto": ["special", "super"],
+      "animation": "heavy"
+    },
+    "special": {
+      "name": "Blink · Palma Rakshasa",
+      "type": "dashStrike",
+      "startup": 6,
+      "active": 9,
+      "recovery": 16,
+      "damage": 152,
+      "chipDamage": 34,
+      "hitstun": 26,
+      "blockstun": 17,
+      "hitstop": 9,
+      "meterGain": 16,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": { "x": 12.2, "y": -6.0 },
+      "movement": { "startFrame": 1, "endFrame": 10, "vx": 23.5 },
+      "hitbox": { "offsetX": 14, "offsetY": -128, "width": 94, "height": 62 },
+      "cancelInto": ["super"],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Torsión Zorro y Tigre",
+      "type": "throw",
+      "startup": 5,
+      "active": 4,
+      "recovery": 18,
+      "damage": 116,
+      "chipDamage": 0,
+      "hitstun": 27,
+      "blockstun": 0,
+      "hitstop": 9,
+      "meterGain": 12,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": { "x": 11.4, "y": -7.8 },
+      "hitbox": { "offsetX": 10, "offsetY": -122, "width": 66, "height": 70 },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Verdadera Palma Rakshasa (True Rakshasa's Palm)",
+      "type": "dashStrike",
+      "startup": 7,
+      "active": 12,
+      "recovery": 21,
+      "damage": 88,
+      "chipDamage": 22,
+      "hitstun": 30,
+      "blockstun": 19,
+      "hitstop": 7,
+      "meterGain": 0,
+      "meterCost": 50,
+      "multiHit": { "hits": 3, "interval": 4 },
+      "knockdown": true,
+      "knockback": { "x": 16.5, "y": -9.0 },
+      "movement": { "startFrame": 2, "endFrame": 14, "vx": 18.0 },
+      "hitbox": { "offsetX": 14, "offsetY": -132, "width": 102, "height": 72 },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "fallen_demon",
+      "name": "Fallen Demon (Demonio Caído)",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 7.5,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 8.0,
+      "hpDrainPerSec": 10,
+      "minHpThreshold": 70,
+      "activationFrames": 15,
+      "modifiers": {
+        "damageMultiplier": 1.25,
+        "damageTakenMultiplier": 0.92,
+        "speedMultiplier": 1.28,
+        "dashSpeedMultiplier": 1.38,
+        "startupMultiplier": 0.84,
+        "recoveryMultiplier": 0.80
+      },
+      "visualEffects": {
+        "callout": "FALLEN DEMON!",
+        "aura": {
+          "enabled": true,
+          "color": "#7e22ce",
+          "secondaryColor": "#db2777",
+          "glowBlur": 25,
+          "pulseSpeed": 0.30,
+          "intensity": 0.96
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#581c87",
+          "opacity": 0.28
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#a855f7",
+          "opacity": 0.56,
+          "lifetimeFrames": 15,
+          "intervalFrames": 1,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#9333ea",
+          "secondaryColor": "#ec4899",
+          "spawnPerFrame": 3.0,
+          "riseSpeedMin": 1.9,
+          "riseSpeedMax": 4.3,
+          "sizeMin": 3.5,
+          "sizeMax": 9.5,
+          "sway": 1.3,
+          "lifetimeFrames": 30
+        }
+      },
+      "visuals": {
+        "auraColor": "#7e22ce",
+        "bodyTint": "rgba(88, 28, 135, 0.28)",
+        "afterimage": true,
+        "callout": "FALLEN DEMON!"
+      }
+    }
+  ]
+}

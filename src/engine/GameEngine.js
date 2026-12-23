@@ -1,0 +1,446 @@
+import { GAME_CONFIG, FIGHTER_STATES } from '../config/constants.js';
+import { Fighter } from '../entities/Fighter.js';
+import { CombatSystem } from '../systems/CombatSystem.js';
+import { SpecialStateSystem } from '../systems/SpecialStateSystem.js';
+import { InputManager } from '../systems/InputManager.js';
+import { AIController } from '../systems/AIController.js';
+import { Renderer } from '../graphics/Renderer.js';
+
+export class GameEngine {
+  constructor(canvas, spriteProcessor, onMatchEnd = null) {
+    this.canvas = canvas;
+    this.spriteProcessor = spriteProcessor;
+    this.onMatchEnd = onMatchEnd;
+
+    this.renderer = new Renderer(canvas);
+    this.combatSystem = new CombatSystem();
+    this.specialStateSystem = new SpecialStateSystem();
+    this.inputManager = new InputManager();
+    this.aiControllers = [new AIController(), new AIController()];
+
+    this.fighters = [];
+    this.mode = '1p-cpu';
+    this.showHitboxes = false;
+    this.useDemoChroma = false;
+
+    this.rafId = null;
+    this.lastTime = 0;
+    this.accumulator = 0;
+
+    this.roundNumber = 1;
+    this.roundWins = [0, 0];
+    this.timerSeconds = GAME_CONFIG.ROUND_TIME_SECONDS;
+    this.phase = 'IDLE'; // INTRO | FIGHT | KO_DELAY | MATCH_END
+    this.phaseTimer = 0;
+    this.hitstopFrames = 0;
+    this.bannerText = '';
+    this.matchConfig = null;
+    this.lastRoundOutcome = null;
+
+    // Estado auxiliar para Modo Entrenamiento (Training)
+    this.trainingDummyIdleSec = 0;
+    this.trainingMeterDelaySec = 0;
+  }
+
+  get isTraining() {
+    return this.mode === 'training';
+  }
+
+  async startMatch(p1Data, p2Data, mode = '1p-cpu', options = {}) {
+    this.stop();
+    this.matchConfig = { p1Data, p2Data, mode };
+    this.mode = mode;
+    if (options.showHitboxes !== undefined) this.showHitboxes = options.showHitboxes;
+    if (options.useDemoChroma !== undefined) this.useDemoChroma = options.useDemoChroma;
+
+    const startLeft = GAME_CONFIG.STAGE_WIDTH * 0.5 - 210;
+    const startRight = GAME_CONFIG.STAGE_WIDTH * 0.5 + 210;
+
+    const f1 = new Fighter(p1Data, 0, startLeft, 1, this.spriteProcessor);
+    const f2 = new Fighter(p2Data, 1, startRight, -1, this.spriteProcessor);
+    this.fighters = [f1, f2];
+
+    await Promise.all([
+      f1.initSprites(this.useDemoChroma),
+      f2.initSprites(this.useDemoChroma)
+    ]);
+
+    this.roundNumber = 1;
+    this.roundWins = [0, 0];
+    this.#setupRound();
+
+    this.lastTime = performance.now();
+    this.accumulator = 0;
+    this.rafId = requestAnimationFrame((t) => this.#loop(t));
+  }
+
+  async rematch() {
+    if (!this.matchConfig) return;
+    await this.startMatch(this.matchConfig.p1Data, this.matchConfig.p2Data, this.matchConfig.mode, {
+      showHitboxes: this.showHitboxes,
+      useDemoChroma: this.useDemoChroma
+    });
+  }
+
+  stop() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  setShowHitboxes(enabled) {
+    this.showHitboxes = Boolean(enabled);
+  }
+
+  async setUseDemoChroma(enabled) {
+    this.useDemoChroma = Boolean(enabled);
+    if (this.fighters.length === 2) {
+      await Promise.all(this.fighters.map((f) => f.initSprites(this.useDemoChroma)));
+    }
+  }
+
+  #setupRound() {
+    const startLeft = GAME_CONFIG.STAGE_WIDTH * 0.5 - 210;
+    const startRight = GAME_CONFIG.STAGE_WIDTH * 0.5 + 210;
+    this.fighters[0].resetForRound(startLeft, 1);
+    this.fighters[1].resetForRound(startRight, -1);
+
+    this.renderer.reset();
+    this.hitstopFrames = 0;
+    this.lastRoundOutcome = null;
+    this.trainingDummyIdleSec = 0;
+    this.trainingMeterDelaySec = 0;
+
+    if (this.isTraining) {
+      this.timerSeconds = Infinity;
+      this.fighters[0].meter = this.fighters[0].maxMeter;
+      this.fighters[1].meter = 0;
+      this.phase = 'INTRO';
+      this.phaseTimer = 0.65;
+      this.bannerText = 'ENTRENAMIENTO';
+    } else {
+      this.timerSeconds = GAME_CONFIG.ROUND_TIME_SECONDS;
+      this.phase = 'INTRO';
+      this.phaseTimer = 1.45;
+      this.bannerText = `ROUND ${this.roundNumber}`;
+    }
+  }
+
+  #loop(now) {
+    const frameTime = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.accumulator += frameTime;
+
+    while (this.accumulator >= GAME_CONFIG.FIXED_DT) {
+      this.#stepFixed(GAME_CONFIG.FIXED_DT);
+      this.accumulator -= GAME_CONFIG.FIXED_DT;
+    }
+
+    this.renderer.render({
+      fighters: this.fighters,
+      timerSeconds: this.timerSeconds,
+      roundNumber: this.roundNumber,
+      roundWins: this.roundWins,
+      bannerText: this.bannerText,
+      showHitboxes: this.showHitboxes,
+      useDemoChroma: this.useDemoChroma,
+      mode: this.mode
+    });
+
+    this.rafId = requestAnimationFrame((t) => this.#loop(t));
+  }
+
+  #stepFixed(dt) {
+    this.renderer.updateEffects();
+
+    // En combates con reloj, si el tiempo llega a 0 durante un hitstop, resolver de inmediato
+    if (!this.isTraining && this.phase === 'FIGHT' && this.timerSeconds <= 0) {
+      this.hitstopFrames = 0;
+      this.#finishRound('timeout');
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.hitstopFrames > 0) {
+      this.hitstopFrames -= 1;
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.phase === 'INTRO') {
+      this.phaseTimer -= dt;
+      if (!this.isTraining && this.phaseTimer <= 0.45) {
+        this.bannerText = 'FIGHT!';
+      }
+      if (this.phaseTimer <= 0) {
+        this.phase = 'FIGHT';
+        this.bannerText = '';
+      }
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.phase === 'KO_DELAY') {
+      this.phaseTimer -= dt;
+      // Permitir que las físicas de caída/victoria terminen sin aceptar entradas nuevas
+      const empty = {};
+      this.fighters[0].update(empty, this.fighters[1], null, dt);
+      this.fighters[1].update(empty, this.fighters[0], null, dt);
+
+      if (this.phaseTimer <= 0) {
+        this.#advanceAfterRound();
+      }
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.phase === 'MATCH_END') {
+      this.inputManager.endFrame();
+      return;
+    }
+
+    // Fase FIGHT activa
+    if (!this.isTraining) {
+      this.timerSeconds = Math.max(0, this.timerSeconds - dt);
+      if (this.timerSeconds <= 0) {
+        this.#finishRound('timeout');
+        this.inputManager.endFrame();
+        return;
+      }
+    }
+
+    const [f1, f2] = this.fighters;
+    const prevF1Meter = f1.meter;
+    const prevF2Hp = f2.hp;
+
+    const p1IsCpu = this.mode === 'cpu-cpu';
+    const p2IsCpu = this.mode === '1p-cpu' || this.mode === 'cpu-cpu';
+
+    const input1 = p1IsCpu
+      ? this.aiControllers[0].getInput(f1, f2)
+      : this.inputManager.getPlayerInput(0, f1.facing);
+    const input2 = this.isTraining
+      ? {}
+      : p2IsCpu
+        ? this.aiControllers[1].getInput(f2, f1)
+        : this.inputManager.getPlayerInput(1, f2.facing);
+
+    f1.update(input1, f2, this.specialStateSystem, dt);
+    f2.update(input2, f1, this.specialStateSystem, dt);
+
+    // Callouts por activación de estado especial
+    for (const f of this.fighters) {
+      if (f.pendingCallout) {
+        this.renderer.spawnCallout(f.x, f.y - 150, f.pendingCallout.text, f.pendingCallout.color);
+        this.renderer.spawnSpark(f.x, f.y - 75, f.pendingCallout.color, 16);
+        f.pendingCallout = null;
+      }
+    }
+
+    this.combatSystem.resolvePushboxes(f1, f2);
+    const events = this.combatSystem.resolveAttacks(f1, f2, [input1, input2]);
+
+    for (const ev of events) {
+      this.renderer.spawnSpark(ev.x, ev.y, ev.color, ev.type === 'block' ? 7 : 14);
+      if (ev.shake > 0) this.renderer.triggerShake(ev.shake, 10);
+      if (ev.hitstop > 0) this.hitstopFrames = Math.max(this.hitstopFrames, ev.hitstop);
+      if (ev.callout && !(this.isTraining && ev.type === 'ko')) {
+        this.renderer.spawnCallout(ev.x, ev.y - 36, ev.callout, ev.color);
+      }
+    }
+
+    if (this.isTraining) {
+      this.#updateTrainingState(f1, f2, prevF1Meter, prevF2Hp, dt);
+      this.inputManager.endFrame();
+      return;
+    }
+
+    // Comprobar fin de ronda por KO o Tiempo
+    if (f1.hp <= 0 || f2.hp <= 0 || this.timerSeconds <= 0) {
+      this.#finishRound(f1.hp <= 0 || f2.hp <= 0 ? 'ko' : 'timeout');
+    }
+
+    this.inputManager.endFrame();
+  }
+
+  #updateTrainingState(f1, f2, prevF1Meter, prevF2Hp, dt) {
+    // 1. El saco de pruebas (J2) nunca queda fuera de combate permanente
+    if (f2.hp <= 0 || f2.state === FIGHTER_STATES.KO) {
+      f2.hp = 1;
+      if (f2.state === FIGHTER_STATES.KO) {
+        f2.state = FIGHTER_STATES.KNOCKDOWN;
+        f2.stateFrame = 0;
+        f2.knockdownFrames = 32;
+      }
+    }
+
+    // 2. Regeneración de vida de J2 tras unos segundos sin recibir golpes
+    const dummyTookHit =
+      f2.hp < prevF2Hp ||
+      f2.state === FIGHTER_STATES.HITSTUN ||
+      f2.state === FIGHTER_STATES.KNOCKDOWN ||
+      f2.state === FIGHTER_STATES.BLOCK;
+
+    if (dummyTookHit) {
+      this.trainingDummyIdleSec = 0;
+    } else {
+      this.trainingDummyIdleSec += dt;
+      if (this.trainingDummyIdleSec >= 2.2 && f2.hp < f2.maxHp) {
+        f2.hp = Math.min(f2.maxHp, f2.hp + f2.maxHp * 0.95 * dt);
+      }
+    }
+
+    // 3. Regenerar vida de J1 si probó estados con drenaje de HP (ej. Advance)
+    if (!f1.activeSpecialState?.hpDrainPerSec && f1.hp < f1.maxHp) {
+      f1.hp = Math.min(f1.maxHp, f1.hp + f1.maxHp * 0.7 * dt);
+    }
+
+    // 4. Recarga automática de energía (100%) y enfriamiento rápido para probar Súpers (R) y Estados (T)
+    if (f1.meter < prevF1Meter - 1) {
+      this.trainingMeterDelaySec = 0.35;
+    } else if (this.trainingMeterDelaySec > 0) {
+      this.trainingMeterDelaySec = Math.max(0, this.trainingMeterDelaySec - dt);
+    }
+
+    if (this.trainingMeterDelaySec <= 0 && f1.meter < f1.maxMeter) {
+      f1.meter = Math.min(f1.maxMeter, f1.meter + 120 * dt);
+    }
+
+    for (const key of Object.keys(f1.specialCooldowns)) {
+      if (f1.specialCooldowns[key] > 0.25) {
+        f1.specialCooldowns[key] = 0.25;
+      }
+    }
+  }
+
+  #haltFighterOnRoundEnd(fighter, isWinner) {
+    fighter.currentAttack = null;
+    fighter.currentAttackKey = null;
+    fighter.dashTimer = 0;
+    fighter.vx = 0;
+
+    if (fighter.hp <= 0) {
+      fighter.state = FIGHTER_STATES.KO;
+      fighter.stateFrame = 0;
+      return;
+    }
+
+    if (isWinner) {
+      fighter.state = FIGHTER_STATES.VICTORY;
+      fighter.stateFrame = 0;
+    } else if (
+      fighter.state !== FIGHTER_STATES.HITSTUN &&
+      fighter.state !== FIGHTER_STATES.KNOCKDOWN
+    ) {
+      fighter.state = FIGHTER_STATES.IDLE;
+      fighter.stateFrame = 0;
+    }
+  }
+
+  #finishRound(trigger = 'ko') {
+    const [f1, f2] = this.fighters;
+    this.hitstopFrames = 0;
+    this.phase = 'KO_DELAY';
+    this.phaseTimer = 1.9;
+
+    // 1. Doble K.O.
+    if (f1.hp <= 0 && f2.hp <= 0) {
+      this.roundWins[0] += 1;
+      this.roundWins[1] += 1;
+      this.lastRoundOutcome = { type: 'draw', reason: 'Doble K.O.' };
+      this.bannerText = 'DOBLE K.O. · EMPATE!';
+      this.#haltFighterOnRoundEnd(f1, false);
+      this.#haltFighterOnRoundEnd(f2, false);
+      return;
+    }
+
+    // 2. K.O. estándar
+    if (f1.hp <= 0 || f2.hp <= 0) {
+      const winnerIdx = f1.hp <= 0 ? 1 : 0;
+      const loserIdx = 1 - winnerIdx;
+      this.roundWins[winnerIdx] += 1;
+      this.lastRoundOutcome = { type: 'ko', winnerIdx, reason: 'Victoria por K.O.' };
+      this.bannerText = 'K.O.!';
+      this.#haltFighterOnRoundEnd(this.fighters[winnerIdx], true);
+      this.#haltFighterOnRoundEnd(this.fighters[loserIdx], false);
+      return;
+    }
+
+    // 3. Fin de tiempo (Time-Out): comparar porcentaje de vida
+    this.timerSeconds = 0;
+    const r1 = Math.max(0, f1.hp) / Math.max(1, f1.maxHp);
+    const r2 = Math.max(0, f2.hp) / Math.max(1, f2.maxHp);
+    const diff = r1 - r2;
+
+    if (Math.abs(diff) <= 1e-4) {
+      // Doble Empate (Draw): otorga punto a ambos para avanzar limpio sin bucle infinito
+      this.roundWins[0] += 1;
+      this.roundWins[1] += 1;
+      this.lastRoundOutcome = {
+        type: 'draw',
+        reason: `Tiempo agotado (${Math.round(r1 * 100)}% - ${Math.round(r2 * 100)}%)`
+      };
+      this.bannerText = 'TIEMPO! · DOBLE EMPATE!';
+      this.#haltFighterOnRoundEnd(f1, false);
+      this.#haltFighterOnRoundEnd(f2, false);
+      return;
+    }
+
+    const winnerIdx = diff > 0 ? 0 : 1;
+    const loserIdx = 1 - winnerIdx;
+    const winPct = Math.round((winnerIdx === 0 ? r1 : r2) * 100);
+    const losePct = Math.round((winnerIdx === 0 ? r2 : r1) * 100);
+
+    this.roundWins[winnerIdx] += 1;
+    this.lastRoundOutcome = {
+      type: 'timeout',
+      winnerIdx,
+      reason: `Decisión por tiempo (${winPct}% vs ${losePct}%)`
+    };
+    this.bannerText = `TIEMPO! · ${this.fighters[winnerIdx].config.name.toUpperCase()}`;
+    this.#haltFighterOnRoundEnd(this.fighters[winnerIdx], true);
+    this.#haltFighterOnRoundEnd(this.fighters[loserIdx], false);
+  }
+
+  #advanceAfterRound() {
+    const p1Reached = this.roundWins[0] >= GAME_CONFIG.ROUNDS_TO_WIN;
+    const p2Reached = this.roundWins[1] >= GAME_CONFIG.ROUNDS_TO_WIN;
+
+    if (p1Reached || p2Reached) {
+      this.phase = 'MATCH_END';
+
+      // Empate global de combate (ej. 2 - 2 tras empates por tiempo o Doble K.O.)
+      if (this.roundWins[0] === this.roundWins[1]) {
+        this.bannerText = 'DOBLE EMPATE · DRAW!';
+        if (this.onMatchEnd) {
+          this.onMatchEnd({
+            winnerIndex: -1,
+            winner: null,
+            isDraw: true,
+            reason: this.lastRoundOutcome?.reason || 'Igualdad total',
+            roundWins: [...this.roundWins]
+          });
+        }
+        return;
+      }
+
+      const winnerIdx = this.roundWins[0] > this.roundWins[1] ? 0 : 1;
+      const winner = this.fighters[winnerIdx];
+      this.bannerText = `${winner.config.name.toUpperCase()} GANA!`;
+      if (this.onMatchEnd) {
+        this.onMatchEnd({
+          winnerIndex: winnerIdx,
+          winner: winner.config,
+          isDraw: false,
+          reason: this.lastRoundOutcome?.reason || null,
+          roundWins: [...this.roundWins]
+        });
+      }
+      return;
+    }
+
+    this.roundNumber += 1;
+    this.#setupRound();
+  }
+}

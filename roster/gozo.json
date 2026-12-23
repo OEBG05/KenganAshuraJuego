@@ -1,0 +1,885 @@
+{
+  "id": "gozo",
+  "name": "Murobuchi Gozo",
+  "epithet": "El Inmensurable",
+  "archetype": "Rushdown",
+  "subStyle": "Decatlon Olimpico / Fuerza Explosiva Pura",
+  "affiliation": "Corporacion United Clothing",
+  "bio": "Decatleta olimpico de fisico inmensurable que compensa la ausencia de artes marciales formales con velocidad de velocista, potencia explosiva y el Rodillazo Volador Mas Rapido del Mundo.",
+  "stats": {
+    "maxHp": 1090,
+    "walkSpeed": 6.0,
+    "backWalkSpeed": 4.9,
+    "dashSpeed": 17.0,
+    "dashDuration": 11,
+    "jumpForce": 19.4,
+    "weight": 1.12,
+    "meterGainMultiplier": 1.08
+  },
+  "hurtboxes": {
+    "standing": {
+      "offsetX": -33,
+      "offsetY": -150,
+      "width": 66,
+      "height": 150
+    },
+    "crouching": {
+      "offsetX": -35,
+      "offsetY": -116,
+      "width": 70,
+      "height": 116
+    },
+    "airborne": {
+      "offsetX": -32,
+      "offsetY": -138,
+      "width": 64,
+      "height": 138
+    },
+    "pushbox": {
+      "offsetX": -28,
+      "offsetY": -132,
+      "width": 56,
+      "height": 132
+    }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": {
+      "width": 66,
+      "height": 150
+    },
+    "colors": {
+      "primary": "#f8fafc",
+      "secondary": "#dc2626",
+      "skin": "#d9a77c",
+      "accent": "#facc15",
+      "aura": "#facc15"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/gozo.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 1.005,
+      "defaultFacing": 1,
+      "anchor": {
+        "x": 0.45,
+        "y": 1
+      },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 18,
+              "y": 31,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.454
+            },
+            {
+              "x": 155,
+              "y": 30,
+              "width": 107,
+              "height": 153,
+              "anchorX": 0.459
+            },
+            {
+              "x": 294,
+              "y": 30,
+              "width": 106,
+              "height": 153,
+              "anchorX": 0.456
+            },
+            {
+              "x": 431,
+              "y": 30,
+              "width": 106,
+              "height": 153,
+              "anchorX": 0.458
+            },
+            {
+              "x": 571,
+              "y": 30,
+              "width": 104,
+              "height": 153,
+              "anchorX": 0.466
+            },
+            {
+              "x": 707,
+              "y": 30,
+              "width": 106,
+              "height": 153,
+              "anchorX": 0.46
+            },
+            {
+              "x": 844,
+              "y": 31,
+              "width": 108,
+              "height": 151,
+              "anchorX": 0.456
+            }
+          ]
+        },
+        "idle_king_of_athletes": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            {
+              "x": 500,
+              "y": 589,
+              "width": 138,
+              "height": 172,
+              "anchorX": 0.518
+            },
+            {
+              "x": 664,
+              "y": 588,
+              "width": 141,
+              "height": 173,
+              "anchorX": 0.517
+            }
+          ]
+        },
+        "walk_forward": {
+          "fps": 9,
+          "loop": true,
+          "rects": [
+            {
+              "x": 286,
+              "y": 406,
+              "width": 91,
+              "height": 161,
+              "anchorX": 0.463
+            },
+            {
+              "x": 408,
+              "y": 406,
+              "width": 88,
+              "height": 162,
+              "anchorX": 0.48
+            },
+            {
+              "x": 530,
+              "y": 407,
+              "width": 90,
+              "height": 160,
+              "anchorX": 0.458
+            },
+            {
+              "x": 408,
+              "y": 406,
+              "width": 88,
+              "height": 162,
+              "anchorX": 0.48
+            }
+          ]
+        },
+        "walk_back": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            {
+              "x": 530,
+              "y": 407,
+              "width": 90,
+              "height": 160,
+              "anchorX": 0.458
+            },
+            {
+              "x": 408,
+              "y": 406,
+              "width": 88,
+              "height": 162,
+              "anchorX": 0.48
+            },
+            {
+              "x": 286,
+              "y": 406,
+              "width": 91,
+              "height": 161,
+              "anchorX": 0.463
+            }
+          ]
+        },
+        "dash_forward": {
+          "fps": 17,
+          "loop": false,
+          "rects": [
+            {
+              "x": 650,
+              "y": 434,
+              "width": 160,
+              "height": 130,
+              "anchorX": 0.497
+            },
+            {
+              "x": 834,
+              "y": 432,
+              "width": 154,
+              "height": 132,
+              "anchorX": 0.505
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 16,
+              "y": 419,
+              "width": 101,
+              "height": 149,
+              "anchorX": 0.48
+            }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            {
+              "x": 466,
+              "y": 204,
+              "width": 117,
+              "height": 159,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 145,
+                  "width": 6,
+                  "height": 14
+                }
+              ]
+            }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 577,
+              "y": 287,
+              "width": 132,
+              "height": 91,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1,
+                  "height": 6
+                }
+              ]
+            }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 16,
+              "y": 419,
+              "width": 101,
+              "height": 149,
+              "anchorX": 0.48
+            },
+            {
+              "x": 145,
+              "y": 419,
+              "width": 108,
+              "height": 149,
+              "anchorX": 0.447
+            }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "x": 16,
+              "y": 610,
+              "width": 123,
+              "height": 151,
+              "anchorX": 0.508
+            }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            {
+              "x": 16,
+              "y": 610,
+              "width": 123,
+              "height": 151,
+              "anchorX": 0.508
+            },
+            {
+              "x": 162,
+              "y": 709,
+              "width": 170,
+              "height": 53,
+              "anchorX": 0.519
+            }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            {
+              "x": 16,
+              "y": 610,
+              "width": 123,
+              "height": 151,
+              "anchorX": 0.508
+            },
+            {
+              "x": 162,
+              "y": 709,
+              "width": 170,
+              "height": 53,
+              "anchorX": 0.519
+            }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 371,
+              "y": 575,
+              "width": 91,
+              "height": 186,
+              "anchorX": 0.474
+            }
+          ]
+        },
+        "state_activate": {
+          "fps": 10,
+          "loop": false,
+          "rects": [
+            {
+              "x": 500,
+              "y": 589,
+              "width": 138,
+              "height": 172,
+              "anchorX": 0.518
+            },
+            {
+              "x": 664,
+              "y": 588,
+              "width": 141,
+              "height": 173,
+              "anchorX": 0.517
+            }
+          ]
+        },
+        "light": {
+          "fps": 16,
+          "loop": false,
+          "rects": [
+            {
+              "x": 13,
+              "y": 225,
+              "width": 153,
+              "height": 149,
+              "anchorX": 0.356
+            },
+            {
+              "x": 174,
+              "y": 222,
+              "width": 148,
+              "height": 152,
+              "anchorX": 0.37
+            },
+            {
+              "x": 18,
+              "y": 31,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.454
+            }
+          ]
+        },
+        "heavy": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 324,
+              "y": 225,
+              "width": 134,
+              "height": 148,
+              "anchorX": 0.426
+            },
+            {
+              "x": 466,
+              "y": 204,
+              "width": 117,
+              "height": 159,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 145,
+                  "width": 6,
+                  "height": 14
+                }
+              ]
+            },
+            {
+              "x": 466,
+              "y": 204,
+              "width": 117,
+              "height": 159,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 145,
+                  "width": 6,
+                  "height": 14
+                }
+              ]
+            },
+            {
+              "x": 18,
+              "y": 31,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.454
+            }
+          ]
+        },
+        "special": {
+          "fps": 16,
+          "loop": false,
+          "rects": [
+            {
+              "x": 577,
+              "y": 287,
+              "width": 132,
+              "height": 91,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1,
+                  "height": 6
+                }
+              ]
+            },
+            {
+              "x": 714,
+              "y": 213,
+              "width": 141,
+              "height": 140,
+              "anchorX": 0.541,
+              "maskOut": [
+                {
+                  "x": 139,
+                  "y": 137,
+                  "width": 2,
+                  "height": 3
+                }
+              ]
+            },
+            {
+              "x": 714,
+              "y": 213,
+              "width": 141,
+              "height": 140,
+              "anchorX": 0.541,
+              "maskOut": [
+                {
+                  "x": 139,
+                  "y": 137,
+                  "width": 2,
+                  "height": 3
+                }
+              ]
+            },
+            {
+              "x": 18,
+              "y": 31,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.454
+            }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 577,
+              "y": 287,
+              "width": 132,
+              "height": 91,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1,
+                  "height": 6
+                }
+              ]
+            },
+            {
+              "x": 324,
+              "y": 225,
+              "width": 134,
+              "height": 148,
+              "anchorX": 0.426
+            },
+            {
+              "x": 466,
+              "y": 204,
+              "width": 117,
+              "height": 159,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 111,
+                  "y": 145,
+                  "width": 6,
+                  "height": 14
+                }
+              ]
+            }
+          ]
+        },
+        "super": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 577,
+              "y": 287,
+              "width": 132,
+              "height": 91,
+              "anchorX": 0.433,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1,
+                  "height": 6
+                }
+              ]
+            },
+            {
+              "x": 500,
+              "y": 589,
+              "width": 138,
+              "height": 172,
+              "anchorX": 0.518
+            },
+            {
+              "x": 714,
+              "y": 213,
+              "width": 141,
+              "height": 140,
+              "anchorX": 0.541,
+              "maskOut": [
+                {
+                  "x": 139,
+                  "y": 137,
+                  "width": 2,
+                  "height": 3
+                }
+              ]
+            },
+            {
+              "x": 852,
+              "y": 251,
+              "width": 155,
+              "height": 135,
+              "anchorX": 0.492,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "width": 3,
+                  "height": 16
+                }
+              ]
+            },
+            {
+              "x": 664,
+              "y": 588,
+              "width": 141,
+              "height": 173,
+              "anchorX": 0.517
+            },
+            {
+              "x": 18,
+              "y": 31,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.454
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Recto de Jabalina & Patada Atletica",
+      "type": "strike",
+      "startup": 4,
+      "active": 4,
+      "recovery": 8,
+      "damage": 52,
+      "chipDamage": 8,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 4,
+      "meterGain": 9,
+      "meterCost": 0,
+      "knockback": {
+        "x": 4.6,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -128,
+        "width": 90,
+        "height": 50
+      },
+      "cancelInto": [
+        "light",
+        "heavy",
+        "special",
+        "super"
+      ],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Volado de Disco & Rodillazo Ascendente (2 Hits)",
+      "type": "strike",
+      "startup": 8,
+      "active": 10,
+      "recovery": 15,
+      "damage": 74,
+      "chipDamage": 13,
+      "hitstun": 23,
+      "blockstun": 15,
+      "hitstop": 7,
+      "meterGain": 10,
+      "meterCost": 0,
+      "knockback": {
+        "x": 11.2,
+        "y": -5.2
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -134,
+        "width": 104,
+        "height": 68
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
+      "animation": "heavy",
+      "knockdown": true,
+      "movement": {
+        "startFrame": 2,
+        "endFrame": 12,
+        "vx": 7.5
+      },
+      "multiHit": {
+        "hits": 2,
+        "interval": 5
+      }
+    },
+    "special": {
+      "name": "Rodillazo Volador Mas Rapido del Mundo",
+      "type": "dashStrike",
+      "startup": 7,
+      "active": 12,
+      "recovery": 17,
+      "damage": 86,
+      "chipDamage": 22,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 8,
+      "meterGain": 14,
+      "meterCost": 15,
+      "multiHit": {
+        "hits": 2,
+        "interval": 5
+      },
+      "knockdown": true,
+      "knockback": {
+        "x": 15.0,
+        "y": -6.2
+      },
+      "movement": {
+        "startFrame": 2,
+        "endFrame": 13,
+        "vx": 20.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -132,
+        "width": 132,
+        "height": 70
+      },
+      "cancelInto": [
+        "super"
+      ],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Azote Olimpico del Decatleta",
+      "type": "throw",
+      "startup": 5,
+      "active": 5,
+      "recovery": 18,
+      "damage": 156,
+      "chipDamage": 0,
+      "hitstun": 30,
+      "blockstun": 0,
+      "hitstop": 11,
+      "meterGain": 13,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": {
+        "x": 13.0,
+        "y": -8.8
+      },
+      "hitbox": {
+        "offsetX": 12,
+        "offsetY": -130,
+        "width": 84,
+        "height": 76
+      },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "El Inmensurable: Rey de los Atletas",
+      "type": "dashStrike",
+      "startup": 8,
+      "active": 13,
+      "recovery": 22,
+      "damage": 114,
+      "chipDamage": 28,
+      "hitstun": 32,
+      "blockstun": 21,
+      "hitstop": 9,
+      "meterGain": 0,
+      "meterCost": 50,
+      "multiHit": {
+        "hits": 3,
+        "interval": 4
+      },
+      "knockdown": true,
+      "knockback": {
+        "x": 17.5,
+        "y": -9.4
+      },
+      "movement": {
+        "startFrame": 2,
+        "endFrame": 14,
+        "vx": 20.0
+      },
+      "superArmor": {
+        "startFrame": 2,
+        "endFrame": 13,
+        "maxHits": 1,
+        "damageScale": 0.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -134,
+        "width": 134,
+        "height": 80
+      },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "king_of_athletes",
+      "name": "Rey de los Atletas / El Inmensurable",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 8.0,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 7.5,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 14,
+      "modifiers": {
+        "damageMultiplier": 1.28,
+        "damageTakenMultiplier": 0.92,
+        "speedMultiplier": 1.28,
+        "dashSpeedMultiplier": 1.38,
+        "startupMultiplier": 0.8,
+        "recoveryMultiplier": 0.78
+      },
+      "visualEffects": {
+        "callout": "EL INMENSURABLE!",
+        "aura": {
+          "enabled": true,
+          "color": "#facc15",
+          "secondaryColor": "#dc2626",
+          "glowBlur": 28,
+          "pulseSpeed": 0.3,
+          "intensity": 1.05
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#ca8a04",
+          "opacity": 0.14
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#fde047",
+          "opacity": 0.54,
+          "lifetimeFrames": 10,
+          "intervalFrames": 1,
+          "onDash": true,
+          "onAttack": true,
+          "onMove": true
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#facc15",
+          "secondaryColor": "#ffffff",
+          "spawnPerFrame": 3.4,
+          "riseSpeedMin": 1.8,
+          "riseSpeedMax": 4.3,
+          "sizeMin": 3,
+          "sizeMax": 9,
+          "sway": 1.2,
+          "lifetimeFrames": 28
+        }
+      },
+      "visuals": {
+        "auraColor": "#facc15",
+        "bodyTint": "rgba(202, 138, 4, 0.14)",
+        "afterimage": true,
+        "callout": "EL INMENSURABLE!"
+      }
+    }
+  ]
+}
