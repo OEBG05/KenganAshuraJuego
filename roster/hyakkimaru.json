@@ -269,6 +269,9 @@
     },
     "sprite": {
       "sheet": "./assets/sprites/hyakkimaru.jpg",
+      "extraSheets": {
+        "sheetB": "./assets/sprites/hyakkimaru_b.jpg"
+      },
       "chromaKey": "#00FF00",
       "chromaTolerance": 82,
       "chromaFeather": 86,
@@ -281,7 +284,7 @@
       },
       "frames": {
         "idle": {
-          "fps": 7,
+          "fps": 8,
           "loop": true,
           "rects": [
             { "x": 35, "y": 35, "width": 203, "height": 268, "anchorX": 0.399 },
@@ -302,70 +305,69 @@
           ]
         },
         "walk_forward": {
-          "fps": 9,
+          "sheet": "sheetB",
+          "fps": 12,
           "loop": true,
           "rects": [
-            { "x": 471, "y": 624, "width": 159, "height": 273, "anchorX": 0.522 },
-            { "x": 680, "y": 623, "width": 159, "height": 274, "anchorX": 0.528 },
-            { "x": 890, "y": 622, "width": 158, "height": 276, "anchorX": 0.519 },
-            { "x": 680, "y": 623, "width": 159, "height": 274, "anchorX": 0.528 }
+            { "x": 36, "y": 37, "width": 162, "height": 266, "anchorX": 0.475 },
+            { "x": 263, "y": 38, "width": 141, "height": 265, "anchorX": 0.447 },
+            { "x": 478, "y": 36, "width": 131, "height": 270, "anchorX": 0.473 },
+            { "x": 687, "y": 37, "width": 155, "height": 265, "anchorX": 0.452 },
+            { "x": 914, "y": 36, "width": 137, "height": 268, "anchorX": 0.453 },
+            { "x": 1134, "y": 37, "width": 112, "height": 268, "anchorX": 0.509 },
+            { "x": 1348, "y": 37, "width": 140, "height": 265, "anchorX": 0.436 }
           ]
         },
         "walk_back": {
-          "fps": 8,
+          "sheet": "sheetB",
+          "fps": 11,
           "loop": true,
           "rects": [
-            { "x": 890, "y": 622, "width": 158, "height": 276, "anchorX": 0.519 },
-            { "x": 680, "y": 623, "width": 159, "height": 274, "anchorX": 0.528 },
-            { "x": 471, "y": 624, "width": 159, "height": 273, "anchorX": 0.522 }
+            { "x": 1348, "y": 37, "width": 140, "height": 265, "anchorX": 0.436 },
+            { "x": 1134, "y": 37, "width": 112, "height": 268, "anchorX": 0.509 },
+            { "x": 914, "y": 36, "width": 137, "height": 268, "anchorX": 0.453 },
+            { "x": 687, "y": 37, "width": 155, "height": 265, "anchorX": 0.452 },
+            { "x": 478, "y": 36, "width": 131, "height": 270, "anchorX": 0.473 },
+            { "x": 263, "y": 38, "width": 141, "height": 265, "anchorX": 0.447 },
+            { "x": 36, "y": 37, "width": 162, "height": 266, "anchorX": 0.475 }
           ]
         },
         "dash_forward": {
-          "fps": 16,
+          "fps": 20,
           "loop": false,
           "rects": [
+            { "sheet": "sheetB", "x": 34, "y": 388, "width": 174, "height": 217, "anchorX": 0.54 },
             { "x": 1090, "y": 646, "width": 231, "height": 250, "anchorX": 0.532 },
             { "x": 1323, "y": 647, "width": 242, "height": 249, "anchorX": 0.554 }
           ]
         },
         "dash_back": {
-          "fps": 13,
+          "fps": 15,
           "loop": false,
           "rects": [
+            { "sheet": "sheetB", "x": 967, "y": 424, "width": 169, "height": 183, "anchorX": 0.462 },
             { "x": 36, "y": 632, "width": 174, "height": 264, "anchorX": 0.471 }
           ]
         },
         "jump": {
-          "fps": 8,
+          "sheet": "sheetB",
+          "byVerticalVelocity": true,
+          "fps": 10,
           "loop": false,
           "rects": [
-            {
-              "x": 458,
-              "y": 336,
-              "width": 237,
-              "height": 268,
-              "anchorX": 0.376,
-              "maskOut": [
-                { "x": 0, "y": 52, "width": 10, "height": 18 }
-              ]
-            }
+            { "x": 34, "y": 388, "width": 174, "height": 217, "anchorX": 0.54 },
+            { "x": 228, "y": 338, "width": 209, "height": 258, "anchorX": 0.536 },
+            { "x": 446, "y": 323, "width": 231, "height": 221, "anchorX": 0.541 },
+            { "x": 691, "y": 355, "width": 240, "height": 242, "anchorX": 0.546 }
           ]
         },
         "crouch": {
-          "fps": 6,
+          "sheet": "sheetB",
+          "fps": 5,
           "loop": true,
           "rects": [
-            {
-              "x": 902,
-              "y": 392,
-              "width": 229,
-              "height": 212,
-              "anchorX": 0.485,
-              "maskOut": [
-                { "x": 0, "y": 0, "width": 23, "height": 110 },
-                { "x": 201, "y": 0, "width": 28, "height": 48 }
-              ]
-            }
+            { "x": 1179, "y": 418, "width": 181, "height": 190, "anchorX": 0.387 },
+            { "x": 1388, "y": 418, "width": 179, "height": 190, "anchorX": 0.391 }
           ]
         },
         "block": {
@@ -414,10 +416,33 @@
             { "x": 1118, "y": 906, "width": 248, "height": 282, "anchorX": 0.46 }
           ]
         },
-        "light": {
-          "fps": 16,
+        "light_air": {
+          "sheet": "sheetB",
+          "fps": 20,
           "loop": false,
           "rects": [
+            { "x": 446, "y": 323, "width": 231, "height": 221, "anchorX": 0.541 },
+            { "x": 596, "y": 920, "width": 278, "height": 244, "anchorX": 0.489 },
+            { "x": 596, "y": 920, "width": 278, "height": 244, "anchorX": 0.489 },
+            { "x": 691, "y": 355, "width": 240, "height": 242, "anchorX": 0.546 }
+          ]
+        },
+        "heavy_air": {
+          "sheet": "sheetB",
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            { "x": 446, "y": 323, "width": 231, "height": 221, "anchorX": 0.541 },
+            { "x": 596, "y": 920, "width": 278, "height": 244, "anchorX": 0.489 },
+            { "x": 596, "y": 920, "width": 278, "height": 244, "anchorX": 0.489 },
+            { "x": 691, "y": 355, "width": 240, "height": 242, "anchorX": 0.546 }
+          ]
+        },
+        "light": {
+          "fps": 30,
+          "loop": false,
+          "rects": [
+            { "sheet": "sheetB", "x": 36, "y": 643, "width": 173, "height": 253, "anchorX": 0.486 },
             {
               "x": 27,
               "y": 340,
@@ -429,24 +454,38 @@
                 { "x": 211, "y": 115, "width": 58, "height": 149 }
               ]
             },
+            { "sheet": "sheetB", "x": 255, "y": 632, "width": 212, "height": 263, "anchorX": 0.387 },
             {
-              "x": 238,
-              "y": 348,
-              "width": 229,
+              "sheet": "sheetB",
+              "x": 469,
+              "y": 640,
+              "width": 224,
               "height": 256,
-              "anchorX": 0.402,
+              "anchorX": 0.388,
               "maskOut": [
-                { "x": 0, "y": 59, "width": 59, "height": 16 },
-                { "x": 221, "y": 72, "width": 8, "height": 55 }
+                { "x": 215, "y": 225, "width": 9, "height": 31 }
               ]
             },
-            { "x": 35, "y": 35, "width": 203, "height": 268, "anchorX": 0.399 }
+            {
+              "sheet": "sheetB",
+              "x": 684,
+              "y": 643,
+              "width": 249,
+              "height": 253,
+              "anchorX": 0.361,
+              "maskOut": [
+                { "x": 0, "y": 144, "width": 10, "height": 12 },
+                { "x": 235, "y": 30, "width": 14, "height": 36 }
+              ]
+            },
+            { "sheet": "sheetB", "x": 1378, "y": 657, "width": 194, "height": 240, "anchorX": 0.459 }
           ]
         },
         "heavy": {
-          "fps": 14,
+          "fps": 15,
           "loop": false,
           "rects": [
+            { "sheet": "sheetB", "x": 36, "y": 643, "width": 173, "height": 253, "anchorX": 0.486 },
             {
               "x": 458,
               "y": 336,
@@ -458,13 +497,26 @@
               ]
             },
             {
-              "x": 702,
-              "y": 343,
-              "width": 222,
-              "height": 261,
-              "anchorX": 0.297,
+              "sheet": "sheetB",
+              "x": 469,
+              "y": 640,
+              "width": 224,
+              "height": 256,
+              "anchorX": 0.388,
               "maskOut": [
-                { "x": 200, "y": 167, "width": 22, "height": 94 }
+                { "x": 215, "y": 225, "width": 9, "height": 31 }
+              ]
+            },
+            {
+              "sheet": "sheetB",
+              "x": 918,
+              "y": 629,
+              "width": 200,
+              "height": 266,
+              "anchorX": 0.475,
+              "maskOut": [
+                { "x": 0, "y": 79, "width": 16, "height": 24 },
+                { "x": 195, "y": 250, "width": 5, "height": 16 }
               ]
             },
             {
@@ -477,11 +529,22 @@
                 { "x": 200, "y": 167, "width": 22, "height": 94 }
               ]
             },
-            { "x": 35, "y": 35, "width": 203, "height": 268, "anchorX": 0.399 }
+            {
+              "sheet": "sheetB",
+              "x": 1113,
+              "y": 634,
+              "width": 257,
+              "height": 263,
+              "anchorX": 0.409,
+              "maskOut": [
+                { "x": 0, "y": 42, "width": 6, "height": 16 }
+              ]
+            },
+            { "sheet": "sheetB", "x": 1378, "y": 657, "width": 194, "height": 240, "anchorX": 0.459 }
           ]
         },
         "special": {
-          "fps": 15,
+          "fps": 12,
           "loop": false,
           "rects": [
             {
@@ -495,6 +558,7 @@
                 { "x": 201, "y": 0, "width": 28, "height": 48 }
               ]
             },
+            { "x": 1090, "y": 646, "width": 231, "height": 250, "anchorX": 0.532 },
             {
               "x": 1103,
               "y": 348,
@@ -506,6 +570,7 @@
                 { "x": 261, "y": 147, "width": 49, "height": 109 }
               ]
             },
+            { "sheet": "sheetB", "x": 881, "y": 938, "width": 324, "height": 250, "anchorX": 0.352 },
             {
               "x": 1364,
               "y": 350,
@@ -516,51 +581,34 @@
                 { "x": 0, "y": 18, "width": 49, "height": 124 }
               ]
             },
-            { "x": 35, "y": 35, "width": 203, "height": 268, "anchorX": 0.399 }
+            { "sheet": "sheetB", "x": 1378, "y": 657, "width": 194, "height": 240, "anchorX": 0.459 }
           ]
         },
         "throw": {
-          "fps": 13,
+          "fps": 10,
           "loop": false,
           "rects": [
+            { "sheet": "sheetB", "x": 49, "y": 940, "width": 245, "height": 248, "anchorX": 0.424 },
+            { "sheet": "sheetB", "x": 304, "y": 944, "width": 286, "height": 244, "anchorX": 0.374 },
             {
-              "x": 902,
-              "y": 392,
-              "width": 229,
-              "height": 212,
-              "anchorX": 0.485,
+              "sheet": "sheetB",
+              "x": 1113,
+              "y": 634,
+              "width": 257,
+              "height": 263,
+              "anchorX": 0.409,
               "maskOut": [
-                { "x": 0, "y": 0, "width": 23, "height": 110 },
-                { "x": 201, "y": 0, "width": 28, "height": 48 }
+                { "x": 0, "y": 42, "width": 6, "height": 16 }
               ]
             },
-            {
-              "x": 27,
-              "y": 340,
-              "width": 269,
-              "height": 264,
-              "anchorX": 0.327,
-              "maskOut": [
-                { "x": 249, "y": 0, "width": 20, "height": 68 },
-                { "x": 211, "y": 115, "width": 58, "height": 149 }
-              ]
-            },
-            {
-              "x": 702,
-              "y": 343,
-              "width": 222,
-              "height": 261,
-              "anchorX": 0.297,
-              "maskOut": [
-                { "x": 200, "y": 167, "width": 22, "height": 94 }
-              ]
-            }
+            { "sheet": "sheetB", "x": 1378, "y": 657, "width": 194, "height": 240, "anchorX": 0.459 }
           ]
         },
         "super": {
-          "fps": 15,
+          "fps": 12,
           "loop": false,
           "rects": [
+            { "x": 868, "y": 907, "width": 248, "height": 281, "anchorX": 0.456 },
             {
               "x": 902,
               "y": 392,
@@ -572,7 +620,6 @@
                 { "x": 201, "y": 0, "width": 28, "height": 48 }
               ]
             },
-            { "x": 868, "y": 907, "width": 248, "height": 281, "anchorX": 0.456 },
             {
               "x": 1103,
               "y": 348,
@@ -585,27 +632,21 @@
               ]
             },
             {
-              "x": 702,
-              "y": 343,
-              "width": 222,
-              "height": 261,
-              "anchorX": 0.297,
+              "sheet": "sheetB",
+              "x": 918,
+              "y": 629,
+              "width": 200,
+              "height": 266,
+              "anchorX": 0.475,
               "maskOut": [
-                { "x": 200, "y": 167, "width": 22, "height": 94 }
+                { "x": 0, "y": 79, "width": 16, "height": 24 },
+                { "x": 195, "y": 250, "width": 5, "height": 16 }
               ]
             },
-            {
-              "x": 1364,
-              "y": 350,
-              "width": 232,
-              "height": 254,
-              "anchorX": 0.448,
-              "maskOut": [
-                { "x": 0, "y": 18, "width": 49, "height": 124 }
-              ]
-            },
-            { "x": 1118, "y": 906, "width": 248, "height": 282, "anchorX": 0.46 },
-            { "x": 35, "y": 35, "width": 203, "height": 268, "anchorX": 0.399 }
+            { "sheet": "sheetB", "x": 881, "y": 938, "width": 324, "height": 250, "anchorX": 0.352 },
+            { "sheet": "sheetB", "x": 1208, "y": 937, "width": 356, "height": 251, "anchorX": 0.424 },
+            { "sheet": "sheetB", "x": 1208, "y": 937, "width": 356, "height": 251, "anchorX": 0.424 },
+            { "sheet": "sheetB", "x": 1378, "y": 657, "width": 194, "height": 240, "anchorX": 0.459 }
           ]
         }
       }

@@ -10,6 +10,7 @@ export class Fighter {
     this.spriteProcessor = spriteProcessor;
     this.animator = null;
     this.spriteSheet = null;
+    this.extraSpriteSheets = {};
 
     this.maxHp = fighterData.stats.maxHp;
     this.maxMeter = GAME_CONFIG.MAX_METER;
@@ -70,14 +71,26 @@ export class Fighter {
     const spriteCfg = this.config.render.sprite;
 
     let sheet = null;
+    const extraSheets = {};
     if (spriteCfg.sheet) {
-      sheet = await this.spriteProcessor.loadAndClean(spriteCfg.sheet, spriteCfg);
+      const extraEntries = Object.entries(spriteCfg.extraSheets || {});
+      const [mainCleaned, ...extraCleaned] = await Promise.all([
+        this.spriteProcessor.loadAndClean(spriteCfg.sheet, spriteCfg),
+        ...extraEntries.map(([, url]) => this.spriteProcessor.loadAndClean(url, spriteCfg))
+      ]);
+      sheet = mainCleaned;
+      extraEntries.forEach(([key], idx) => {
+        if (extraCleaned[idx]) {
+          extraSheets[key] = extraCleaned[idx];
+        }
+      });
     } else if (useDemoChroma) {
       sheet = this.spriteProcessor.createDemoChromaSheet(this.config.render.colors, spriteCfg);
     }
 
     this.spriteSheet = sheet;
-    this.animator = new SpriteAnimator(spriteCfg, sheet);
+    this.extraSpriteSheets = extraSheets;
+    this.animator = new SpriteAnimator(spriteCfg, sheet, extraSheets);
   }
 
   getEffectiveStat(statName) {
@@ -548,7 +561,9 @@ export class Fighter {
 
   #pushAfterimage(color, maxAlpha = 0.4, life = 10) {
     const animKey = this.state === FIGHTER_STATES.ATTACK && this.currentAttack
-      ? this.currentAttack.animation
+      ? (!this.isGrounded() && this.config.render.sprite.frames?.[`${this.currentAttack.animation}_air`]
+          ? `${this.currentAttack.animation}_air`
+          : this.currentAttack.animation)
       : this.state;
 
     this.afterimages.push({
@@ -581,7 +596,9 @@ export class Fighter {
     const { showHitboxes = false, useDemoChroma = false } = options;
 
     const animKey = this.state === FIGHTER_STATES.ATTACK && this.currentAttack
-      ? this.currentAttack.animation
+      ? (!this.isGrounded() && this.config.render.sprite.frames?.[`${this.currentAttack.animation}_air`]
+          ? `${this.currentAttack.animation}_air`
+          : this.currentAttack.animation)
       : this.state;
 
     const shouldUseSprite =

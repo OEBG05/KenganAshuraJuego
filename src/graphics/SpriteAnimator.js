@@ -1,18 +1,28 @@
 export class SpriteAnimator {
-  constructor(spriteConfig, cleanedSheet) {
+  constructor(spriteConfig, cleanedSheet, extraSheets = {}) {
     this.config = spriteConfig;
     this.sheet = cleanedSheet;
+    this.extraSheets = extraSheets || {};
     this.fxCanvas = document.createElement('canvas');
     this.fxCanvas.width = 512;
     this.fxCanvas.height = 512;
     this.fxCtx = this.fxCanvas.getContext('2d');
   }
 
-  setSheet(cleanedSheet) {
+  setSheet(cleanedSheet, extraSheets = {}) {
     this.sheet = cleanedSheet;
+    this.extraSheets = extraSheets || {};
   }
 
-  resolveFrameRect(animKey, stateFrame, activeStateId = null) {
+  #resolveSheetForRect(rect) {
+    const key = rect?.sheet;
+    if (key && key !== 'main' && this.extraSheets?.[key]?.canvas) {
+      return this.extraSheets[key];
+    }
+    return this.sheet;
+  }
+
+  resolveFrameRect(animKey, stateFrame, activeStateId = null, fighter = null) {
     const framesMap = this.config?.frames || {};
     const stateVariantKey = activeStateId ? `${animKey}_${activeStateId}` : null;
     const entry =
@@ -22,13 +32,34 @@ export class SpriteAnimator {
     if (!entry) return null;
 
     if (Array.isArray(entry.rects) && entry.rects.length > 0) {
-      const fps = Number(entry.fps ?? 10);
-      const step = Math.max(1, Math.round(60 / Math.max(1, fps)));
-      const rawIdx = Math.floor(stateFrame / step);
-      const idx = entry.loop !== false
-        ? rawIdx % entry.rects.length
-        : Math.min(rawIdx, entry.rects.length - 1);
-      return entry.rects[idx];
+      let idx = 0;
+
+      // Selección dinámica por fase vertical del salto (despegue -> ascenso -> cumbre -> caída)
+      if (entry.byVerticalVelocity && fighter && entry.rects.length >= 4) {
+        const vy = Number(fighter.vy ?? 0);
+        if (stateFrame < 4) {
+          idx = 0; // Impulso inicial
+        } else if (vy < -5.5) {
+          idx = 1; // Ascenso
+        } else if (vy <= 5.5) {
+          idx = 2; // Cumbre / giro en el aire
+        } else {
+          idx = Math.min(entry.rects.length - 1, 3); // Descenso
+        }
+      } else {
+        const fps = Number(entry.fps ?? 10);
+        const step = Math.max(1, Math.round(60 / Math.max(1, fps)));
+        const rawIdx = Math.floor(stateFrame / step);
+        idx = entry.loop !== false
+          ? rawIdx % entry.rects.length
+          : Math.min(rawIdx, entry.rects.length - 1);
+      }
+
+      const chosen = entry.rects[idx];
+      if (entry.sheet && !chosen.sheet) {
+        return { ...chosen, sheet: entry.sheet };
+      }
+      return chosen;
     }
 
     const count = Math.max(1, Number(entry.count ?? 1));
@@ -38,6 +69,7 @@ export class SpriteAnimator {
     const idx = entry.loop !== false ? rawIdx % count : Math.min(rawIdx, count - 1);
 
     return {
+      sheet: entry.sheet || 'main',
       x: Number(entry.x ?? 0) + idx * Number(entry.width ?? 96),
       y: Number(entry.y ?? 0),
       width: Number(entry.width ?? 96),
@@ -49,7 +81,7 @@ export class SpriteAnimator {
     };
   }
 
-  #prepareTintedSubCanvas(rect, tintColor, tintOpacity) {
+  #prepareTintedSubCanvas(sourceSheet, rect, tintColor, tintOpacity) {
     if (this.fxCanvas.width < rect.width || this.fxCanvas.height < rect.height) {
       this.fxCanvas.width = Math.max(this.fxCanvas.width, rect.width);
       this.fxCanvas.height = Math.max(this.fxCanvas.height, rect.height);
@@ -61,7 +93,7 @@ export class SpriteAnimator {
     fxCtx.globalCompositeOperation = 'source-over';
     fxCtx.globalAlpha = 1;
     fxCtx.drawImage(
-      this.sheet.canvas,
+      sourceSheet.canvas,
       rect.x,
       rect.y,
       rect.width,
@@ -92,8 +124,11 @@ export class SpriteAnimator {
     if (!this.sheet || !this.sheet.canvas) return false;
     const rect = this.resolveFrameRect(ghost.animKey || 'idle', ghost.stateFrame || 0, ghost.activeStateId || null);
     if (!rect) return false;
+    const activeSheet = this.#resolveSheetForRect(rect);
+    if (!activeSheet || !activeSheet.canvas) return false;
 
-    const scale = Number(this.config?.scale ?? 1.75);
+    const baseScale = Number(this.config?.scale ?? 1.75);
+    const scale = Number(rect.scale ?? baseScale);
     const anchorX = Number(rect.anchorX ?? this.config?.anchor?.x ?? 0.5);
     const anchorY = Number(rect.anchorY ?? this.config?.anchor?.y ?? 1);
     const defaultFacing = this.config?.defaultFacing === -1 ? -1 : 1;
@@ -103,7 +138,7 @@ export class SpriteAnimator {
     const dx = Math.round(-drawW * anchorX + (rect.offsetX || 0) * scale);
     const dy = Math.round(-drawH * anchorY + (rect.offsetY || 0) * scale);
 
-    const tinted = this.#prepareTintedSubCanvas(rect, ghost.color || '#ef4444', 0.72);
+    const tinted = this.#prepareTintedSubCanvas(activeSheet, rect, ghost.color || '#ef4444', 0.72);
     const lifeRatio = Math.max(0, ghost.life / ghost.maxLife);
 
     ctx.save();
@@ -128,10 +163,14 @@ export class SpriteAnimator {
 
     const activeState = fighter.activeSpecialState;
     const activeStateId = activeState?.id || null;
-    const rect = this.resolveFrameRect(animKey, stateFrame, activeStateId);
+    const rect = this.resolveFrameRect(animKey, stateFrame, activeStateId, fighter);
     if (!rect) return false;
 
-    const scale = Number(this.config?.scale ?? 1.75);
+    const activeSheet = this.#resolveSheetForRect(rect);
+    if (!activeSheet || !activeSheet.canvas) return false;
+
+    const baseScale = Number(this.config?.scale ?? 1.75);
+    const scale = Number(rect.scale ?? baseScale);
     const anchorX = Number(rect.anchorX ?? this.config?.anchor?.x ?? 0.5);
     const anchorY = Number(rect.anchorY ?? this.config?.anchor?.y ?? 1);
     const defaultFacing = this.config?.defaultFacing === -1 ? -1 : 1;
@@ -146,11 +185,12 @@ export class SpriteAnimator {
     const useSubCanvas = useTint || Array.isArray(rect.maskOut);
     const sourceCanvas = useSubCanvas
       ? this.#prepareTintedSubCanvas(
+          activeSheet,
           rect,
           useTint ? vfx.spriteTint.color : null,
           useTint ? vfx.spriteTint.opacity : 0
         )
-      : this.sheet.canvas;
+      : activeSheet.canvas;
     const sx = useSubCanvas ? 0 : rect.x;
     const sy = useSubCanvas ? 0 : rect.y;
 
@@ -163,7 +203,6 @@ export class SpriteAnimator {
       ctx.imageSmoothingQuality = 'high';
     }
 
-    // Resplandor continuo de silueta en cualquier animación mientras el estado especial o Super Armor esté activo
     if (vfx?.aura?.enabled && vfx.aura.glowBlur > 0) {
       const tick = fighter.effectTick || stateFrame;
       const pulse = 0.5 + 0.5 * Math.sin(tick * vfx.aura.pulseSpeed);

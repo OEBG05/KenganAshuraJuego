@@ -244,6 +244,14 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
     },
     sprite: {
       sheet: rawSprite.sheet ? String(rawSprite.sheet) : null,
+      extraSheets:
+        rawSprite.extraSheets && typeof rawSprite.extraSheets === 'object'
+          ? Object.fromEntries(
+              Object.entries(rawSprite.extraSheets)
+                .filter(([, v]) => Boolean(v))
+                .map(([k, v]) => [String(k), String(v)])
+            )
+          : {},
       chromaKey: String(rawSprite.chromaKey || '#00FF00'),
       chromaTolerance: Math.max(0, Number(rawSprite.chromaTolerance ?? 70)),
       chromaFeather: Math.max(0, Number(rawSprite.chromaFeather ?? 22)),
