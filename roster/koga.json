@@ -1,0 +1,811 @@
+{
+  "id": "koga",
+  "name": "Narushima Koga",
+  "epithet": "El Ojo del Puño",
+  "archetype": "Balanced",
+  "subStyle": "Karate / MMA / Estilo Niko (Kengan Omega)",
+  "affiliation": "Kengan Omega",
+  "bio": "Luchador tecnico de karate y MMA que domina el Estilo Niko. Con el Fist Eye lee los golpes rivales y responde con un Rompehierro devastador.",
+  "stats": {
+    "maxHp": 1000,
+    "walkSpeed": 5.6,
+    "backWalkSpeed": 4.6,
+    "dashSpeed": 13.8,
+    "dashDuration": 12,
+    "jumpForce": 18.6,
+    "weight": 1.0,
+    "meterGainMultiplier": 1.08
+  },
+  "hurtboxes": {
+    "standing": {
+      "offsetX": -29,
+      "offsetY": -147,
+      "width": 58,
+      "height": 147
+    },
+    "crouching": {
+      "offsetX": -32,
+      "offsetY": -116,
+      "width": 64,
+      "height": 116
+    },
+    "airborne": {
+      "offsetX": -29,
+      "offsetY": -136,
+      "width": 58,
+      "height": 136
+    },
+    "pushbox": {
+      "offsetX": -25,
+      "offsetY": -130,
+      "width": 50,
+      "height": 130
+    }
+  },
+  "render": {
+    "mode": "auto",
+    "dimensions": {
+      "width": 58,
+      "height": 147
+    },
+    "colors": {
+      "primary": "#E2E8F0",
+      "secondary": "#00E5A3",
+      "skin": "#e0ad84",
+      "accent": "#38BDF8",
+      "aura": "#00E5A3"
+    },
+    "sprite": {
+      "sheet": "./assets/sprites/koga.jpg",
+      "chromaKey": "#00FF00",
+      "chromaTolerance": 82,
+      "chromaFeather": 88,
+      "despill": true,
+      "scale": 1.007,
+      "defaultFacing": 1,
+      "anchor": {
+        "x": 0.45,
+        "y": 1
+      },
+      "frames": {
+        "idle": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 19,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            },
+            {
+              "x": 147,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.506
+            },
+            {
+              "x": 276,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            },
+            {
+              "x": 404,
+              "y": 36,
+              "width": 94,
+              "height": 151,
+              "anchorX": 0.503
+            },
+            {
+              "x": 532,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.497
+            },
+            {
+              "x": 660,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.497
+            },
+            {
+              "x": 788,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            }
+          ]
+        },
+        "idle_fist_eye": {
+          "fps": 10,
+          "loop": true,
+          "rects": [
+            {
+              "x": 661,
+              "y": 605,
+              "width": 98,
+              "height": 158,
+              "anchorX": 0.511
+            }
+          ]
+        },
+        "walk_forward": {
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            {
+              "x": 290,
+              "y": 410,
+              "width": 72,
+              "height": 162,
+              "anchorX": 0.482
+            },
+            {
+              "x": 417,
+              "y": 409,
+              "width": 69,
+              "height": 163,
+              "anchorX": 0.516
+            },
+            {
+              "x": 538,
+              "y": 410,
+              "width": 79,
+              "height": 160,
+              "anchorX": 0.465
+            },
+            {
+              "x": 417,
+              "y": 409,
+              "width": 69,
+              "height": 163,
+              "anchorX": 0.516
+            }
+          ]
+        },
+        "walk_back": {
+          "fps": 7,
+          "loop": true,
+          "rects": [
+            {
+              "x": 538,
+              "y": 410,
+              "width": 79,
+              "height": 160,
+              "anchorX": 0.465
+            },
+            {
+              "x": 417,
+              "y": 409,
+              "width": 69,
+              "height": 163,
+              "anchorX": 0.516
+            },
+            {
+              "x": 290,
+              "y": 410,
+              "width": 72,
+              "height": 162,
+              "anchorX": 0.482
+            }
+          ]
+        },
+        "dash_forward": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            {
+              "x": 657,
+              "y": 436,
+              "width": 149,
+              "height": 135,
+              "anchorX": 0.536
+            },
+            {
+              "x": 809,
+              "y": 437,
+              "width": 156,
+              "height": 134,
+              "anchorX": 0.566
+            }
+          ]
+        },
+        "dash_back": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 19,
+              "y": 421,
+              "width": 95,
+              "height": 150,
+              "anchorX": 0.506
+            }
+          ]
+        },
+        "jump": {
+          "fps": 8,
+          "loop": false,
+          "rects": [
+            {
+              "x": 158,
+              "y": 223,
+              "width": 139,
+              "height": 156,
+              "anchorX": 0.346
+            }
+          ]
+        },
+        "crouch": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 568,
+              "y": 246,
+              "width": 99,
+              "height": 134,
+              "anchorX": 0.571
+            }
+          ]
+        },
+        "block": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 19,
+              "y": 421,
+              "width": 95,
+              "height": 150,
+              "anchorX": 0.506
+            },
+            {
+              "x": 146,
+              "y": 422,
+              "width": 96,
+              "height": 149,
+              "anchorX": 0.507
+            }
+          ]
+        },
+        "hitstun": {
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "x": 22,
+              "y": 612,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.563
+            }
+          ]
+        },
+        "knockdown": {
+          "fps": 7,
+          "loop": false,
+          "rects": [
+            {
+              "x": 22,
+              "y": 612,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.563
+            },
+            {
+              "x": 164,
+              "y": 720,
+              "width": 178,
+              "height": 44,
+              "anchorX": 0.512
+            }
+          ]
+        },
+        "ko": {
+          "fps": 6,
+          "loop": false,
+          "rects": [
+            {
+              "x": 22,
+              "y": 612,
+              "width": 106,
+              "height": 151,
+              "anchorX": 0.563
+            },
+            {
+              "x": 164,
+              "y": 720,
+              "width": 178,
+              "height": 44,
+              "anchorX": 0.512
+            }
+          ]
+        },
+        "victory": {
+          "fps": 6,
+          "loop": true,
+          "rects": [
+            {
+              "x": 381,
+              "y": 582,
+              "width": 75,
+              "height": 181,
+              "anchorX": 0.605
+            }
+          ]
+        },
+        "state_activate": {
+          "fps": 9,
+          "loop": false,
+          "rects": [
+            {
+              "x": 497,
+              "y": 594,
+              "width": 130,
+              "height": 169,
+              "anchorX": 0.515
+            },
+            {
+              "x": 661,
+              "y": 605,
+              "width": 98,
+              "height": 158,
+              "anchorX": 0.511
+            }
+          ]
+        },
+        "light": {
+          "fps": 16,
+          "loop": false,
+          "rects": [
+            {
+              "x": 20,
+              "y": 229,
+              "width": 134,
+              "height": 150,
+              "anchorX": 0.358
+            },
+            {
+              "x": 158,
+              "y": 223,
+              "width": 139,
+              "height": 156,
+              "anchorX": 0.346
+            },
+            {
+              "x": 19,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            }
+          ]
+        },
+        "heavy": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "x": 299,
+              "y": 212,
+              "width": 105,
+              "height": 167,
+              "anchorX": 0.515
+            },
+            {
+              "x": 421,
+              "y": 227,
+              "width": 135,
+              "height": 152,
+              "anchorX": 0.379
+            },
+            {
+              "x": 421,
+              "y": 227,
+              "width": 135,
+              "height": 152,
+              "anchorX": 0.379
+            },
+            {
+              "x": 19,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            }
+          ]
+        },
+        "special": {
+          "fps": 15,
+          "loop": false,
+          "rects": [
+            {
+              "x": 568,
+              "y": 246,
+              "width": 99,
+              "height": 134,
+              "anchorX": 0.571
+            },
+            {
+              "x": 688,
+              "y": 236,
+              "width": 160,
+              "height": 143,
+              "anchorX": 0.398,
+              "maskOut": [
+                {
+                  "x": 154,
+                  "y": 121,
+                  "width": 6,
+                  "height": 22
+                }
+              ]
+            },
+            {
+              "x": 688,
+              "y": 236,
+              "width": 160,
+              "height": 143,
+              "anchorX": 0.398,
+              "maskOut": [
+                {
+                  "x": 154,
+                  "y": 121,
+                  "width": 6,
+                  "height": 22
+                }
+              ]
+            },
+            {
+              "x": 19,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            }
+          ]
+        },
+        "throw": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "x": 146,
+              "y": 422,
+              "width": 96,
+              "height": 149,
+              "anchorX": 0.507
+            },
+            {
+              "x": 299,
+              "y": 212,
+              "width": 105,
+              "height": 167,
+              "anchorX": 0.515
+            },
+            {
+              "x": 421,
+              "y": 227,
+              "width": 135,
+              "height": 152,
+              "anchorX": 0.379
+            }
+          ]
+        },
+        "super": {
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "x": 568,
+              "y": 246,
+              "width": 99,
+              "height": 134,
+              "anchorX": 0.571
+            },
+            {
+              "x": 688,
+              "y": 236,
+              "width": 160,
+              "height": 143,
+              "anchorX": 0.398,
+              "maskOut": [
+                {
+                  "x": 154,
+                  "y": 121,
+                  "width": 6,
+                  "height": 22
+                }
+              ]
+            },
+            {
+              "x": 842,
+              "y": 232,
+              "width": 173,
+              "height": 147,
+              "anchorX": 0.373,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 34,
+                  "width": 6,
+                  "height": 12
+                }
+              ]
+            },
+            {
+              "x": 842,
+              "y": 232,
+              "width": 173,
+              "height": 147,
+              "anchorX": 0.373,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 34,
+                  "width": 6,
+                  "height": 12
+                }
+              ]
+            },
+            {
+              "x": 19,
+              "y": 36,
+              "width": 95,
+              "height": 151,
+              "anchorX": 0.5
+            }
+          ]
+        }
+      }
+    }
+  },
+  "attacks": {
+    "light": {
+      "name": "Jab de Karate & Patada Luna Creciente",
+      "type": "strike",
+      "startup": 4,
+      "active": 4,
+      "recovery": 8,
+      "damage": 50,
+      "chipDamage": 7,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 4,
+      "meterGain": 9,
+      "meterCost": 0,
+      "knockback": {
+        "x": 4.4,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -122,
+        "width": 90,
+        "height": 52
+      },
+      "cancelInto": [
+        "light",
+        "heavy",
+        "special",
+        "super"
+      ],
+      "animation": "light"
+    },
+    "heavy": {
+      "name": "Gancho al Higado & Patada Alta de Karate (2 Hits)",
+      "type": "strike",
+      "startup": 9,
+      "active": 10,
+      "recovery": 15,
+      "damage": 72,
+      "chipDamage": 12,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 7,
+      "meterGain": 10,
+      "meterCost": 0,
+      "knockback": {
+        "x": 10.6,
+        "y": -4.2
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -128,
+        "width": 104,
+        "height": 66
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
+      "animation": "heavy",
+      "knockdown": true,
+      "movement": {
+        "startFrame": 3,
+        "endFrame": 13,
+        "vx": 5.0
+      },
+      "multiHit": {
+        "hits": 2,
+        "interval": 5
+      }
+    },
+    "special": {
+      "name": "Estilo Niko: Rompehierro",
+      "type": "dashStrike",
+      "startup": 7,
+      "active": 10,
+      "recovery": 16,
+      "damage": 96,
+      "chipDamage": 20,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 7,
+      "meterGain": 14,
+      "meterCost": 15,
+      "knockdown": true,
+      "knockback": {
+        "x": 12.0,
+        "y": -5.0
+      },
+      "movement": {
+        "startFrame": 2,
+        "endFrame": 11,
+        "vx": 15.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -124,
+        "width": 108,
+        "height": 60
+      },
+      "cancelInto": [
+        "super"
+      ],
+      "animation": "special"
+    },
+    "throw": {
+      "name": "Proyeccion de MMA / Derribo Rapido",
+      "type": "throw",
+      "startup": 5,
+      "active": 4,
+      "recovery": 18,
+      "damage": 126,
+      "chipDamage": 0,
+      "hitstun": 28,
+      "blockstun": 0,
+      "hitstop": 10,
+      "meterGain": 12,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": {
+        "x": 11.5,
+        "y": -8.0
+      },
+      "hitbox": {
+        "offsetX": 12,
+        "offsetY": -124,
+        "width": 74,
+        "height": 74
+      },
+      "animation": "throw"
+    },
+    "super": {
+      "name": "Rompehierro Definitivo: Ojo del Puño",
+      "type": "dashStrike",
+      "startup": 7,
+      "active": 13,
+      "recovery": 21,
+      "damage": 100,
+      "chipDamage": 26,
+      "hitstun": 32,
+      "blockstun": 20,
+      "hitstop": 9,
+      "meterGain": 0,
+      "meterCost": 50,
+      "multiHit": {
+        "hits": 3,
+        "interval": 4
+      },
+      "knockdown": true,
+      "knockback": {
+        "x": 17.0,
+        "y": -9.0
+      },
+      "movement": {
+        "startFrame": 3,
+        "endFrame": 14,
+        "vx": 16.0
+      },
+      "superArmor": {
+        "startFrame": 2,
+        "endFrame": 12,
+        "maxHits": 1,
+        "damageScale": 0.5
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -126,
+        "width": 116,
+        "height": 72
+      },
+      "animation": "super"
+    }
+  },
+  "specialStates": [
+    {
+      "id": "fist_eye",
+      "name": "Fist Eye (Ojo del Puño)",
+      "type": "transformation",
+      "meterCost": 35,
+      "duration": 8.0,
+      "cooldown": 2.0,
+      "meterDrainPerSec": 7.5,
+      "hpDrainPerSec": 0,
+      "minHpThreshold": 1,
+      "activationFrames": 14,
+      "modifiers": {
+        "damageMultiplier": 1.2,
+        "damageTakenMultiplier": 0.85,
+        "speedMultiplier": 1.15,
+        "dashSpeedMultiplier": 1.15,
+        "startupMultiplier": 0.9,
+        "recoveryMultiplier": 0.88
+      },
+      "visualEffects": {
+        "callout": "FIST EYE!",
+        "aura": {
+          "enabled": true,
+          "color": "#00E5A3",
+          "secondaryColor": "#38BDF8",
+          "glowBlur": 26,
+          "pulseSpeed": 0.28,
+          "intensity": 1.0
+        },
+        "spriteTint": {
+          "enabled": true,
+          "color": "#00E5A3",
+          "opacity": 0.1
+        },
+        "afterimages": {
+          "enabled": true,
+          "color": "#67e8f9",
+          "opacity": 0.42,
+          "lifetimeFrames": 9,
+          "intervalFrames": 2,
+          "onDash": true,
+          "onAttack": false,
+          "onMove": false
+        },
+        "particles": {
+          "enabled": true,
+          "style": "spark",
+          "color": "#ffffff",
+          "secondaryColor": "#38BDF8",
+          "spawnPerFrame": 2.8,
+          "riseSpeedMin": 1.6,
+          "riseSpeedMax": 3.8,
+          "sizeMin": 3,
+          "sizeMax": 8,
+          "sway": 1.0,
+          "lifetimeFrames": 28
+        }
+      },
+      "visuals": {
+        "auraColor": "#00E5A3",
+        "bodyTint": "rgba(0, 229, 163, 0.10)",
+        "afterimage": true,
+        "callout": "FIST EYE!"
+      }
+    }
+  ]
+}
