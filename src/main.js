@@ -2,6 +2,7 @@ import { loadRoster } from './data/RosterLoader.js';
 import { SpriteProcessor } from './graphics/SpriteProcessor.js';
 import { GameEngine } from './engine/GameEngine.js';
 import { CharacterSelectUI } from './ui/CharacterSelectUI.js';
+import { AudioSystem } from './systems/AudioSystem.js';
 
 async function bootstrap() {
   const bannerEl = document.getElementById('system-banner');
@@ -14,6 +15,7 @@ async function bootstrap() {
 
   const toggleHitboxes = document.getElementById('toggle-hitboxes');
   const toggleDemoChroma = document.getElementById('toggle-demo-chroma');
+  const toggleAudio = document.getElementById('toggle-audio');
 
   const showBanner = (html) => {
     if (!bannerEl) return;
@@ -48,6 +50,11 @@ async function bootstrap() {
   }
 
   const spriteProcessor = new SpriteProcessor();
+  const audioSystem = new AudioSystem();
+  if (toggleAudio) {
+    audioSystem.setEnabled(toggleAudio.checked);
+  }
+  audioSystem.preloadRoster(roster.fighters);
   const canvas = document.getElementById('game-canvas');
 
   const engine = new GameEngine(canvas, spriteProcessor, ({ winner, isDraw, reason, roundWins }) => {
@@ -64,7 +71,7 @@ async function bootstrap() {
       }
     }
     matchEndOverlay?.classList.remove('hidden');
-  });
+  }, audioSystem);
 
   const selectUI = new CharacterSelectUI(roster.fighters, spriteProcessor, async ({ p1, p2, mode }) => {
     selectScreen?.classList.add('hidden');
@@ -85,6 +92,10 @@ async function bootstrap() {
       showHitboxes: Boolean(toggleHitboxes?.checked),
       useDemoChroma: Boolean(toggleDemoChroma?.checked)
     });
+  }, audioSystem);
+
+  toggleAudio?.addEventListener('change', (e) => {
+    audioSystem.setEnabled(e.target.checked);
   });
 
   toggleHitboxes?.addEventListener('change', (e) => {

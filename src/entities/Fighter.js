@@ -59,6 +59,7 @@ export class Fighter {
     this.activeSpecialState = null;
     this.afterimages = [];
     this.auraParticles = [];
+    this.pendingAudioCues = [];
     this.effectTick = 0;
     this.flashFrames = 0;
     this.flashColor = '#ffffff';
@@ -219,6 +220,7 @@ export class Fighter {
     if (this.isGrounded() && !attack.movement) {
       this.vx = 0;
     }
+    this.pendingAudioCues.push(`swing_${attackKey}`);
     return true;
   }
 
@@ -393,6 +395,7 @@ export class Fighter {
       const evt = specialStateSystem.tryActivate(this, 0);
       if (evt) {
         this.pendingCallout = evt;
+        this.pendingAudioCues.push('special_state');
         return;
       }
     }
@@ -413,6 +416,7 @@ export class Fighter {
         this.stateFrame = 0;
         this.dashTimer = this.config.stats.dashDuration;
         this.vx = this.facing * this.getEffectiveStat('dashSpeed');
+        this.pendingAudioCues.push('dash');
         return;
       }
       if (input.dashBack) {
@@ -420,6 +424,7 @@ export class Fighter {
         this.stateFrame = 0;
         this.dashTimer = this.config.stats.dashDuration;
         this.vx = -this.facing * (this.getEffectiveStat('dashSpeed') * 0.9);
+        this.pendingAudioCues.push('dash');
         return;
       }
 
@@ -432,6 +437,7 @@ export class Fighter {
             : 0;
         this.state = FIGHTER_STATES.JUMP;
         this.stateFrame = 0;
+        this.pendingAudioCues.push('jump');
         return;
       }
 

@@ -267,6 +267,15 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
     ? raw.specialStates.map((st, i) => normalizeSpecialState(st, i))
     : [];
 
+  const audio = raw.audio && typeof raw.audio === 'object'
+    ? {
+        enabled: raw.audio.enabled !== false,
+        profile: String(raw.audio.profile || 'hyakkimaru_blade'),
+        volume: Math.max(0, Math.min(1.5, Number(raw.audio.volume ?? 1))),
+        cues: raw.audio.cues && typeof raw.audio.cues === 'object' ? { ...raw.audio.cues } : {}
+      }
+    : null;
+
   return {
     sourceFile,
     id: String(raw.id),
@@ -279,6 +288,7 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
     stats,
     hurtboxes,
     render,
+    audio,
     attacks,
     specialStates,
     stances: normalizeStances(raw.stances),

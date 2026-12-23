@@ -141,6 +141,9 @@ export class CombatSystem {
 
       events.push({
         type: 'counter',
+        attacker: defender,
+        defender: attacker,
+        attackKey: counterAtk.key || 'special',
         x: impactX,
         y: impactY,
         color: '#38bdf8',
@@ -169,6 +172,9 @@ export class CombatSystem {
 
       events.push({
         type: 'throw',
+        attacker,
+        defender,
+        attackKey: attack.key,
         x: impactX,
         y: impactY,
         color: '#34d399',
@@ -194,6 +200,9 @@ export class CombatSystem {
 
       events.push({
         type: 'block',
+        attacker,
+        defender,
+        attackKey: attack.key,
         x: impactX,
         y: impactY,
         color: '#60a5fa',
@@ -230,6 +239,9 @@ export class CombatSystem {
 
       events.push({
         type: 'armor',
+        attacker,
+        defender,
+        attackKey: attack.key,
         x: impactX,
         y: impactY,
         color: '#fbbf24',
@@ -278,6 +290,9 @@ export class CombatSystem {
 
     events.push({
       type: defender.hp <= 0 ? 'ko' : 'hit',
+      attacker,
+      defender,
+      attackKey: attack.key,
       x: impactX,
       y: impactY,
       color: attack.key === 'super' ? '#ef4444' : '#f97316',
