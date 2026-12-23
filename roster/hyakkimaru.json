@@ -184,7 +184,7 @@
           "fps": 10,
           "loop": true,
           "rects": [
-            { "x": 866, "y": 907, "width": 250, "height": 281, "anchorX": 0.46 },
+            { "x": 868, "y": 907, "width": 248, "height": 281, "anchorX": 0.456 },
             { "x": 1118, "y": 906, "width": 248, "height": 282, "anchorX": 0.46 }
           ]
         },
@@ -290,14 +290,14 @@
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 660, "y": 908, "width": 144, "height": 282, "anchorX": 0.465 }
+            { "x": 660, "y": 908, "width": 205, "height": 282, "anchorX": 0.332 }
           ]
         },
         "state_activate": {
           "fps": 10,
           "loop": false,
           "rects": [
-            { "x": 866, "y": 907, "width": 250, "height": 281, "anchorX": 0.46 },
+            { "x": 868, "y": 907, "width": 248, "height": 281, "anchorX": 0.456 },
             { "x": 1118, "y": 906, "width": 248, "height": 282, "anchorX": 0.46 }
           ]
         },
@@ -459,7 +459,7 @@
                 { "x": 201, "y": 0, "width": 28, "height": 48 }
               ]
             },
-            { "x": 866, "y": 907, "width": 250, "height": 281, "anchorX": 0.46 },
+            { "x": 868, "y": 907, "width": 248, "height": 281, "anchorX": 0.456 },
             {
               "x": 1103,
               "y": 348,
