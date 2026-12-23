@@ -2,10 +2,11 @@ import { getArchetype } from '../config/archetypes.js';
 import { Fighter } from '../entities/Fighter.js';
 
 export class CharacterSelectUI {
-  constructor(fighters, spriteProcessor, onStartMatch) {
+  constructor(fighters, spriteProcessor, onStartMatch, audioSystem = null) {
     this.allFighters = fighters;
     this.spriteProcessor = spriteProcessor;
     this.onStartMatch = onStartMatch;
+    this.audioSystem = audioSystem;
 
     this.activeSlot = 0; // 0 = J1, 1 = J2/CPU
     this.selected = [fighters[0] || null, fighters[1] || fighters[0] || null];
@@ -181,6 +182,7 @@ export class CharacterSelectUI {
 
       tile.addEventListener('click', () => {
         this.selected[this.activeSlot] = fighter;
+        this.audioSystem?.playFighterCue(fighter, 'select');
         if (this.activeSlot === 0) {
           this.#setActiveSlot(1);
         }

@@ -7,10 +7,11 @@ import { AIController } from '../systems/AIController.js';
 import { Renderer } from '../graphics/Renderer.js';
 
 export class GameEngine {
-  constructor(canvas, spriteProcessor, onMatchEnd = null) {
+  constructor(canvas, spriteProcessor, onMatchEnd = null, audioSystem = null) {
     this.canvas = canvas;
     this.spriteProcessor = spriteProcessor;
     this.onMatchEnd = onMatchEnd;
+    this.audioSystem = audioSystem;
 
     this.renderer = new Renderer(canvas);
     this.combatSystem = new CombatSystem();
@@ -125,6 +126,10 @@ export class GameEngine {
       this.phaseTimer = 1.45;
       this.bannerText = `ROUND ${this.roundNumber}`;
     }
+
+    for (const f of this.fighters) {
+      this.audioSystem?.playFighterCue(f.config, 'round_intro');
+    }
   }
 
   #loop(now) {
@@ -229,8 +234,14 @@ export class GameEngine {
     f1.update(input1, f2, this.specialStateSystem, dt);
     f2.update(input2, f1, this.specialStateSystem, dt);
 
-    // Callouts por activación de estado especial
+    // Callouts por activación de estado especial y sonidos propios del luchador
     for (const f of this.fighters) {
+      if (f.pendingAudioCues?.length > 0) {
+        for (const cue of f.pendingAudioCues) {
+          this.audioSystem?.playFighterCue(f.config, cue);
+        }
+        f.pendingAudioCues.length = 0;
+      }
       if (f.pendingCallout) {
         this.renderer.spawnCallout(f.x, f.y - 150, f.pendingCallout.text, f.pendingCallout.color);
         this.renderer.spawnSpark(f.x, f.y - 75, f.pendingCallout.color, 16);
@@ -242,6 +253,7 @@ export class GameEngine {
     const events = this.combatSystem.resolveAttacks(f1, f2, [input1, input2]);
 
     for (const ev of events) {
+      this.audioSystem?.playCombatEvent(ev);
       this.renderer.spawnSpark(ev.x, ev.y, ev.color, ev.type === 'block' ? 7 : 14);
       if (ev.shake > 0) this.renderer.triggerShake(ev.shake, 10);
       if (ev.hitstop > 0) this.hitstopFrames = Math.max(this.hitstopFrames, ev.hitstop);
@@ -329,6 +341,7 @@ export class GameEngine {
     if (isWinner) {
       fighter.state = FIGHTER_STATES.VICTORY;
       fighter.stateFrame = 0;
+      this.audioSystem?.playFighterCue(fighter.config, 'victory');
     } else if (
       fighter.state !== FIGHTER_STATES.HITSTUN &&
       fighter.state !== FIGHTER_STATES.KNOCKDOWN
