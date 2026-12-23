@@ -1,15 +1,17 @@
 export class AudioSystem {
   constructor() {
     this.enabled = true;
-    this.masterVolume = 0.85;
+    this.masterVolume = 0.88;
     this.ctx = null;
     this.masterGain = null;
     this.compressor = null;
 
     this.rawBytesCache = new Map();
     this.decodedBufferCache = new Map();
+    this.trimOffsetCache = new Map();
     this.htmlAudioFallback = new Map();
     this.lastCueTimes = new Map();
+    this.lastPoolChoice = new Map();
     this.triggeredCount = 0;
     this.unlocked = false;
     this._unlockHandler = null;
@@ -36,7 +38,7 @@ export class AudioSystem {
   }
 
   setVolume(vol) {
-    this.masterVolume = Math.max(0, Math.min(1, Number(vol ?? 0.85)));
+    this.masterVolume = Math.max(0, Math.min(1, Number(vol ?? 0.88)));
     if (this.masterGain && this.ctx && this.enabled) {
       this.masterGain.gain.setValueAtTime(this.masterVolume, this.ctx.currentTime);
     }
@@ -55,9 +57,7 @@ export class AudioSystem {
     for (const f of fighters) {
       if (!this.hasFighterAudio(f)) continue;
       for (const entry of Object.values(f.audio.cues)) {
-        for (const layer of this.#normalizeLayers(entry)) {
-          if (layer.src) urls.add(layer.src);
-        }
+        this.#collectUrls(entry, urls);
       }
     }
 
@@ -68,12 +68,11 @@ export class AudioSystem {
           if (!resp.ok) return;
           const buf = await resp.arrayBuffer();
           this.rawBytesCache.set(url, buf);
-          // Preparar también fallback HTMLAudio para el primer clic instantáneo
           const audioEl = new Audio(url);
           audioEl.preload = 'auto';
           this.htmlAudioFallback.set(url, audioEl);
         } catch {
-          // Ignorar errores de red individuales sin romper el juego
+          // Ignorar fallos individuales de red
         }
       })
     );
@@ -83,38 +82,94 @@ export class AudioSystem {
     }
   }
 
-  #normalizeLayers(cueEntry) {
+  #collectUrls(node, outSet) {
+    if (!node) return;
+    if (typeof node === 'string') {
+      outSet.add(node);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) this.#collectUrls(item, outSet);
+      return;
+    }
+    if (typeof node === 'object') {
+      if (node.src) outSet.add(String(node.src));
+      if (Array.isArray(node.pool)) {
+        for (const p of node.pool) this.#collectUrls(p, outSet);
+      }
+      if (Array.isArray(node.layers)) {
+        for (const l of node.layers) this.#collectUrls(l, outSet);
+      }
+    }
+  }
+
+  #pickFromPool(poolKey, pool) {
+    if (!Array.isArray(pool) || pool.length === 0) return null;
+    if (pool.length === 1) return pool[0];
+    const prevIdx = this.lastPoolChoice.get(poolKey) ?? -1;
+    let idx = Math.floor(Math.random() * pool.length);
+    if (idx === prevIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+    }
+    this.lastPoolChoice.set(poolKey, idx);
+    return pool[idx];
+  }
+
+  #resolveLayers(cueEntry, poolNamespace) {
     if (!cueEntry) return [];
     if (typeof cueEntry === 'string') {
-      return [{ src: cueEntry, volume: 1, delay: 0, rate: 1, pitchJitter: 0.04 }];
+      return [this.#normalizeSingleLayer({ src: cueEntry })];
     }
     if (Array.isArray(cueEntry)) {
-      return cueEntry
-        .map((item) =>
-          typeof item === 'string'
-            ? { src: item, volume: 1, delay: 0, rate: 1, pitchJitter: 0.04 }
-            : {
-                src: String(item.src || ''),
-                volume: Number(item.volume ?? 1),
-                delay: Math.max(0, Number(item.delay ?? 0)),
-                rate: Math.max(0.5, Math.min(2, Number(item.rate ?? 1))),
-                pitchJitter: Math.max(0, Math.min(0.2, Number(item.pitchJitter ?? 0.035)))
-              }
-        )
-        .filter((x) => Boolean(x.src));
+      const out = [];
+      cueEntry.forEach((item, idx) => {
+        out.push(...this.#resolveLayers(item, `${poolNamespace}:${idx}`));
+      });
+      return out;
     }
-    if (typeof cueEntry === 'object' && cueEntry.src) {
-      return [
-        {
-          src: String(cueEntry.src),
-          volume: Number(cueEntry.volume ?? 1),
-          delay: Math.max(0, Number(cueEntry.delay ?? 0)),
-          rate: Math.max(0.5, Math.min(2, Number(cueEntry.rate ?? 1))),
-          pitchJitter: Math.max(0, Math.min(0.2, Number(cueEntry.pitchJitter ?? 0.035)))
-        }
-      ];
+    if (typeof cueEntry === 'object') {
+      if (cueEntry.chance !== undefined && Math.random() > Number(cueEntry.chance)) {
+        return [];
+      }
+      if (Array.isArray(cueEntry.pool)) {
+        const picked = this.#pickFromPool(poolNamespace, cueEntry.pool);
+        if (!picked) return [];
+        const baseOverrides = {
+          volume: cueEntry.volume,
+          delay: cueEntry.delay,
+          rate: cueEntry.rate,
+          pitchJitter: cueEntry.pitchJitter,
+          maxDuration: cueEntry.maxDuration
+        };
+        const resolved = this.#resolveLayers(picked, `${poolNamespace}:p`);
+        return resolved.map((layer) => ({
+          ...layer,
+          volume: baseOverrides.volume !== undefined ? layer.volume * Number(baseOverrides.volume) : layer.volume,
+          delay: baseOverrides.delay !== undefined ? layer.delay + Math.max(0, Number(baseOverrides.delay)) : layer.delay,
+          rate: baseOverrides.rate !== undefined ? layer.rate * Number(baseOverrides.rate) : layer.rate,
+          pitchJitter: baseOverrides.pitchJitter !== undefined ? Number(baseOverrides.pitchJitter) : layer.pitchJitter,
+          maxDuration: baseOverrides.maxDuration !== undefined ? Number(baseOverrides.maxDuration) : layer.maxDuration
+        }));
+      }
+      if (Array.isArray(cueEntry.layers)) {
+        return this.#resolveLayers(cueEntry.layers, `${poolNamespace}:L`);
+      }
+      if (cueEntry.src) {
+        return [this.#normalizeSingleLayer(cueEntry)];
+      }
     }
     return [];
+  }
+
+  #normalizeSingleLayer(obj) {
+    return {
+      src: String(obj.src || ''),
+      volume: Number(obj.volume ?? 1),
+      delay: Math.max(0, Number(obj.delay ?? 0)),
+      rate: Math.max(0.55, Math.min(1.85, Number(obj.rate ?? 1))),
+      pitchJitter: Math.max(0, Math.min(0.18, Number(obj.pitchJitter ?? 0.035))),
+      maxDuration: obj.maxDuration ? Math.max(0.06, Number(obj.maxDuration)) : null
+    };
   }
 
   #bindAutoUnlock() {
@@ -178,12 +233,13 @@ export class AudioSystem {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
 
+      // Compresor/limitador estilo arcade para que los golpes suenen con mucha pegada sin saturar
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.value = -14;
-      this.compressor.knee.value = 18;
-      this.compressor.ratio.value = 4;
-      this.compressor.attack.value = 0.002;
-      this.compressor.release.value = 0.14;
+      this.compressor.threshold.value = -12;
+      this.compressor.knee.value = 14;
+      this.compressor.ratio.value = 4.5;
+      this.compressor.attack.value = 0.0015;
+      this.compressor.release.value = 0.12;
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.enabled ? this.masterVolume : 0;
@@ -197,6 +253,22 @@ export class AudioSystem {
     return this.ctx;
   }
 
+  #computeLeadingSilenceOffset(audioBuffer) {
+    if (!audioBuffer || audioBuffer.numberOfChannels === 0) return 0;
+    const data = audioBuffer.getChannelData(0);
+    const sr = audioBuffer.sampleRate || 44100;
+    const maxScan = Math.min(data.length, Math.floor(sr * 0.35));
+    const threshold = 0.022;
+
+    for (let i = 0; i < maxScan; i += 1) {
+      if (Math.abs(data[i]) >= threshold) {
+        // Retroceder 2ms antes del transiente para conservar todo el ataque del golpe
+        return Math.max(0, i / sr - 0.002);
+      }
+    }
+    return 0;
+  }
+
   async #decodeUrl(ctx, url) {
     if (this.decodedBufferCache.has(url)) {
       return this.decodedBufferCache.get(url);
@@ -208,10 +280,10 @@ export class AudioSystem {
       raw = await resp.arrayBuffer();
       this.rawBytesCache.set(url, raw);
     }
-    // Clonar ArrayBuffer porque decodeAudioData transfiere/desacopla el buffer
     const copy = raw.slice(0);
     const decoded = await ctx.decodeAudioData(copy);
     this.decodedBufferCache.set(url, decoded);
+    this.trimOffsetCache.set(url, this.#computeLeadingSilenceOffset(decoded));
     return decoded;
   }
 
@@ -248,23 +320,28 @@ export class AudioSystem {
         : cue === 'victory'
           ? 300
           : cue === 'dash'
-            ? 65
+            ? 70
             : cue === 'hurt'
-              ? 45
+              ? 55
               : 22;
 
     if (this.hasFighterAudio(fighterConfig)) {
       const audioCfg = fighterConfig.audio;
       const entry = audioCfg.cues?.[cue];
-      const layers = this.#normalizeLayers(entry);
-      if (layers.length > 0) {
-        if (!this.#canTrigger(`${fighterConfig.id}:${cue}`, minGap)) return false;
+      if (entry) {
+        const cueTag = `${fighterConfig.id}:${cue}`;
+        if (!this.#canTrigger(cueTag, minGap)) return false;
+
+        const layers = this.#resolveLayers(entry, cueTag);
+        if (layers.length === 0) return false;
 
         const fighterVol = Math.max(0.05, Math.min(1.5, Number(audioCfg.volume ?? 1)));
         const ctx = this.#ensureContext();
 
         for (const layer of layers) {
-          this.#playLayer(ctx, layer, fighterVol);
+          if (layer.src) {
+            this.#playLayer(ctx, layer, fighterVol);
+          }
         }
 
         this.triggeredCount += 1;
@@ -286,8 +363,8 @@ export class AudioSystem {
 
   async #playLayer(ctx, layer, fighterVol) {
     const jitter = layer.pitchJitter > 0 ? 1 + (Math.random() * 2 - 1) * layer.pitchJitter : 1;
-    const finalRate = Math.max(0.5, Math.min(2.0, layer.rate * jitter));
-    const finalGain = Math.max(0.02, Math.min(1.5, layer.volume * fighterVol));
+    const finalRate = Math.max(0.55, Math.min(1.85, layer.rate * jitter));
+    const finalGain = Math.max(0.02, Math.min(1.6, layer.volume * fighterVol));
 
     if (ctx && ctx.state === 'suspended') {
       try {
@@ -299,7 +376,8 @@ export class AudioSystem {
 
     if (ctx && ctx.state === 'running' && this.decodedBufferCache.has(layer.src)) {
       const buffer = this.decodedBufferCache.get(layer.src);
-      this.#scheduleBuffer(ctx, buffer, layer.delay, finalGain, finalRate);
+      const trimOffset = this.trimOffsetCache.get(layer.src) || 0;
+      this.#scheduleBuffer(ctx, buffer, trimOffset, layer.delay, finalGain, finalRate, layer.maxDuration);
       return;
     }
 
@@ -307,15 +385,15 @@ export class AudioSystem {
       try {
         const decoded = await this.#decodeUrl(ctx, layer.src);
         if (decoded && ctx.state === 'running') {
-          this.#scheduleBuffer(ctx, decoded, layer.delay, finalGain, finalRate);
+          const trimOffset = this.trimOffsetCache.get(layer.src) || 0;
+          this.#scheduleBuffer(ctx, decoded, trimOffset, layer.delay, finalGain, finalRate, layer.maxDuration);
           return;
         }
       } catch {
-        // Si falla decodeAudioData, caer al fallback HTMLAudio
+        // Caer a HTMLAudioElement si decodeAudioData falla
       }
     }
 
-    // Fallback inmediato con HTMLAudioElement
     const playFallback = () => {
       try {
         let base = this.htmlAudioFallback.get(layer.src);
@@ -328,7 +406,7 @@ export class AudioSystem {
         clone.playbackRate = finalRate;
         clone.play().catch(() => {});
       } catch {
-        // Ignorar bloqueo de autoplay si aún no hubo gesto del usuario
+        // Ignorar bloqueo antes del primer gesto
       }
     };
 
@@ -339,7 +417,7 @@ export class AudioSystem {
     }
   }
 
-  #scheduleBuffer(ctx, buffer, delaySec, gainVal, playbackRate) {
+  #scheduleBuffer(ctx, buffer, trimOffset, delaySec, gainVal, playbackRate, maxDuration = null) {
     const startAt = ctx.currentTime + Math.max(0, delaySec);
     const src = ctx.createBufferSource();
     src.buffer = buffer;
@@ -350,7 +428,18 @@ export class AudioSystem {
 
     src.connect(gainNode);
     gainNode.connect(this.compressor || this.masterGain);
-    src.start(startAt);
+
+    const remainingBufferSec = Math.max(0.05, (buffer.duration - trimOffset) / playbackRate);
+    if (maxDuration && maxDuration < remainingBufferSec) {
+      const fadeStart = startAt + Math.max(0.03, maxDuration - 0.08);
+      const stopAt = startAt + maxDuration;
+      gainNode.gain.setValueAtTime(gainVal, fadeStart);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+      src.start(startAt, trimOffset);
+      src.stop(stopAt + 0.01);
+    } else {
+      src.start(startAt, trimOffset);
+    }
   }
 
   #getNoiseBuffer(ctx) {
