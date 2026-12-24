@@ -53,6 +53,9 @@ export class Fighter {
     this.blockstunFrames = 0;
     this.dashTimer = 0;
     this.knockdownFrames = 0;
+    this.wakeupFrames = 0;
+    this.landingFrames = 0;
+    this.holdingDown = false;
     this.invulnFrames = 0;
     this.stateActivateFrames = 0;
     this.comboCount = 0;
@@ -245,8 +248,10 @@ export class Fighter {
   update(input, opponent, specialStateSystem, dt) {
     this.stateFrame += 1;
     this.effectTick += 1;
+    this.holdingDown = Boolean(input?.down);
     if (this.flashFrames > 0) this.flashFrames -= 1;
     if (this.invulnFrames > 0) this.invulnFrames -= 1;
+    if (this.landingFrames > 0) this.landingFrames -= 1;
 
     // Actualizar estelas (afterimages)
     for (let i = this.afterimages.length - 1; i >= 0; i -= 1) {
@@ -312,11 +317,29 @@ export class Fighter {
       if (this.isGrounded()) {
         this.knockdownFrames -= 1;
         if (this.knockdownFrames <= 0) {
-          this.state = FIGHTER_STATES.IDLE;
-          this.stateFrame = 0;
-          this.invulnFrames = 14;
           this.comboCount = 0;
+          if (this.config.render.sprite.frames?.wakeup) {
+            this.state = FIGHTER_STATES.WAKEUP;
+            this.stateFrame = 0;
+            this.wakeupFrames = 10;
+            this.invulnFrames = 16;
+          } else {
+            this.state = FIGHTER_STATES.IDLE;
+            this.stateFrame = 0;
+            this.invulnFrames = 14;
+          }
         }
+      }
+      this.#applyPhysics();
+      return;
+    }
+
+    if (this.state === FIGHTER_STATES.WAKEUP) {
+      this.vx *= 0.8;
+      this.wakeupFrames -= 1;
+      if (this.wakeupFrames <= 0) {
+        this.state = FIGHTER_STATES.IDLE;
+        this.stateFrame = 0;
       }
       this.#applyPhysics();
       return;
@@ -413,12 +436,17 @@ export class Fighter {
       }
     }
 
-    // Ataques prioritarios
+    // Ataques prioritarios (con variantes agachado si el luchador las define)
+    const crouching = this.isGrounded() && (input.down || this.state === FIGHTER_STATES.CROUCH);
     const attackPriority = ['super', 'special', 'throw', 'heavy', 'light'];
     for (const key of attackPriority) {
       if (input[key]) {
         if (key === 'throw' && !this.isGrounded()) continue;
-        if (this.startAttack(key)) return;
+        let resolvedKey = key;
+        if (crouching && (key === 'light' || key === 'heavy') && this.getEffectiveAttack(`crouch_${key}`)) {
+          resolvedKey = `crouch_${key}`;
+        }
+        if (this.startAttack(resolvedKey)) return;
       }
     }
 
@@ -550,6 +578,9 @@ export class Fighter {
         this.state = FIGHTER_STATES.IDLE;
         this.stateFrame = 0;
         this.vx = 0;
+        if (this.config.render.sprite.frames?.jump_land) {
+          this.landingFrames = 5;
+        }
       }
     }
 
@@ -559,12 +590,24 @@ export class Fighter {
     if (this.x > maxX) this.x = maxX;
   }
 
+  #resolveAnimKey() {
+    const frames = this.config.render.sprite.frames;
+    if (this.state === FIGHTER_STATES.ATTACK && this.currentAttack) {
+      return !this.isGrounded() && frames?.[`${this.currentAttack.animation}_air`]
+        ? `${this.currentAttack.animation}_air`
+        : this.currentAttack.animation;
+    }
+    if (this.state === FIGHTER_STATES.IDLE && this.landingFrames > 0 && frames?.jump_land) {
+      return 'jump_land';
+    }
+    if (this.state === FIGHTER_STATES.BLOCK && this.holdingDown && frames?.crouch_block) {
+      return 'crouch_block';
+    }
+    return this.state;
+  }
+
   #pushAfterimage(color, maxAlpha = 0.4, life = 10) {
-    const animKey = this.state === FIGHTER_STATES.ATTACK && this.currentAttack
-      ? (!this.isGrounded() && this.config.render.sprite.frames?.[`${this.currentAttack.animation}_air`]
-          ? `${this.currentAttack.animation}_air`
-          : this.currentAttack.animation)
-      : this.state;
+    const animKey = this.#resolveAnimKey();
 
     this.afterimages.push({
       x: this.x,
@@ -595,11 +638,7 @@ export class Fighter {
   render(ctx, options = {}) {
     const { showHitboxes = false, useDemoChroma = false } = options;
 
-    const animKey = this.state === FIGHTER_STATES.ATTACK && this.currentAttack
-      ? (!this.isGrounded() && this.config.render.sprite.frames?.[`${this.currentAttack.animation}_air`]
-          ? `${this.currentAttack.animation}_air`
-          : this.currentAttack.animation)
-      : this.state;
+    const animKey = this.#resolveAnimKey();
 
     const shouldUseSprite =
       this.animator?.sheet &&
