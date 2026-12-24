@@ -17,14 +17,37 @@
     "meterGainMultiplier": 1.0
   },
   "hurtboxes": {
-    "standing": { "offsetX": -37, "offsetY": -166, "width": 74, "height": 166 },
-    "crouching": { "offsetX": -39, "offsetY": -130, "width": 78, "height": 130 },
-    "airborne": { "offsetX": -36, "offsetY": -152, "width": 72, "height": 152 },
-    "pushbox": { "offsetX": -32, "offsetY": -146, "width": 64, "height": 146 }
+    "standing": {
+      "offsetX": -37,
+      "offsetY": -166,
+      "width": 74,
+      "height": 166
+    },
+    "crouching": {
+      "offsetX": -39,
+      "offsetY": -130,
+      "width": 78,
+      "height": 130
+    },
+    "airborne": {
+      "offsetX": -36,
+      "offsetY": -152,
+      "width": 72,
+      "height": 152
+    },
+    "pushbox": {
+      "offsetX": -32,
+      "offsetY": -146,
+      "width": 64,
+      "height": 146
+    }
   },
   "render": {
     "mode": "auto",
-    "dimensions": { "width": 74, "height": 166 },
+    "dimensions": {
+      "width": 74,
+      "height": 166
+    },
     "colors": {
       "primary": "#1f2937",
       "secondary": "#dc2626",
@@ -35,248 +58,1601 @@
     "sprite": {
       "sheet": "./assets/sprites/julius.jpg",
       "chromaKey": "#00FF00",
-      "chromaTolerance": 82,
-      "chromaFeather": 88,
+      "chromaTolerance": 124,
+      "chromaFeather": 68,
       "despill": true,
       "scale": 0.448,
       "defaultFacing": 1,
-      "anchor": { "x": 0.5, "y": 1 },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
       "frames": {
         "idle": {
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 },
-            { "x": 378, "y": 61, "width": 283, "height": 384, "anchorX": 0.512 },
-            { "x": 704, "y": 61, "width": 283, "height": 384, "anchorX": 0.513 },
-            { "x": 1029, "y": 61, "width": 283, "height": 384, "anchorX": 0.513 },
-            { "x": 1357, "y": 61, "width": 282, "height": 384, "anchorX": 0.513 },
-            { "x": 1683, "y": 61, "width": 284, "height": 384, "anchorX": 0.511 },
-            { "x": 2011, "y": 61, "width": 283, "height": 384, "anchorX": 0.489 }
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
+            },
+            {
+              "x": 377,
+              "y": 59,
+              "width": 286,
+              "height": 388,
+              "anchorX": 0.521
+            },
+            {
+              "x": 703,
+              "y": 59,
+              "width": 286,
+              "height": 388,
+              "anchorX": 0.52
+            },
+            {
+              "x": 1028,
+              "y": 59,
+              "width": 288,
+              "height": 388,
+              "anchorX": 0.52
+            },
+            {
+              "x": 1357,
+              "y": 59,
+              "width": 284,
+              "height": 388,
+              "anchorX": 0.52
+            },
+            {
+              "x": 1682,
+              "y": 59,
+              "width": 287,
+              "height": 388,
+              "anchorX": 0.52
+            },
+            {
+              "x": 2009,
+              "y": 59,
+              "width": 287,
+              "height": 388,
+              "anchorX": 0.511
+            }
           ]
         },
         "idle_gott_toter": {
-          "fps": 7,
+          "fps": 8,
           "loop": true,
           "rects": [
-            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
-            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 }
+            {
+              "x": 1303,
+              "y": 1361,
+              "width": 331,
+              "height": 412,
+              "anchorX": 0.531
+            },
+            {
+              "x": 1678,
+              "y": 1366,
+              "width": 421,
+              "height": 406,
+              "anchorX": 0.506
+            }
           ]
         },
         "walk_forward": {
-          "fps": 6,
+          "fps": 7,
           "loop": true,
           "rects": [
-            { "x": 707, "y": 948, "width": 247, "height": 387, "anchorX": 0.511 },
-            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 },
-            { "x": 1332, "y": 947, "width": 243, "height": 389, "anchorX": 0.530 },
-            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 }
+            {
+              "x": 706,
+              "y": 946,
+              "width": 250,
+              "height": 392,
+              "anchorX": 0.526
+            },
+            {
+              "x": 1014,
+              "y": 947,
+              "width": 254,
+              "height": 391,
+              "anchorX": 0.541
+            },
+            {
+              "x": 1330,
+              "y": 947,
+              "width": 247,
+              "height": 392,
+              "anchorX": 0.538
+            },
+            {
+              "x": 1014,
+              "y": 947,
+              "width": 254,
+              "height": 391,
+              "anchorX": 0.541
+            }
           ]
         },
         "walk_back": {
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 1332, "y": 947, "width": 243, "height": 389, "anchorX": 0.530 },
-            { "x": 1016, "y": 947, "width": 250, "height": 388, "anchorX": 0.527 },
-            { "x": 707, "y": 948, "width": 247, "height": 387, "anchorX": 0.511 }
+            {
+              "x": 1330,
+              "y": 947,
+              "width": 247,
+              "height": 392,
+              "anchorX": 0.538
+            },
+            {
+              "x": 1014,
+              "y": 947,
+              "width": 254,
+              "height": 391,
+              "anchorX": 0.541
+            },
+            {
+              "x": 706,
+              "y": 946,
+              "width": 250,
+              "height": 392,
+              "anchorX": 0.526
+            },
+            {
+              "x": 1014,
+              "y": 947,
+              "width": 254,
+              "height": 391,
+              "anchorX": 0.541
+            }
           ]
         },
         "dash_forward": {
-          "fps": 12,
+          "fps": 19,
           "loop": false,
           "rects": [
             {
-              "x": 1636,
-              "y": 996,
-              "width": 352,
-              "height": 341,
-              "anchorX": 0.476,
-              "maskOut": [{ "x": 339, "y": 254, "width": 13, "height": 87 }]
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 18,
+              "y": 250,
+              "width": 126,
+              "height": 135,
+              "anchorX": 0.51
             },
             {
-              "x": 1976,
-              "y": 996,
-              "width": 375,
-              "height": 341,
-              "anchorX": 0.491,
-              "maskOut": [{ "x": 0, "y": 54, "width": 13, "height": 51 }]
+              "x": 1633,
+              "y": 992,
+              "width": 358,
+              "height": 346,
+              "anchorX": 0.474,
+              "maskOut": [
+                {
+                  "x": 339,
+                  "y": 263,
+                  "width": 19,
+                  "height": 8
+                },
+                {
+                  "x": 347,
+                  "y": 282,
+                  "width": 11,
+                  "height": 61
+                },
+                {
+                  "x": 356,
+                  "y": 342,
+                  "width": 2,
+                  "height": 3
+                }
+              ]
+            },
+            {
+              "x": 1971,
+              "y": 994,
+              "width": 383,
+              "height": 344,
+              "anchorX": 0.475,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 54,
+                  "width": 19,
+                  "height": 51
+                },
+                {
+                  "x": 0,
+                  "y": 104,
+                  "width": 3,
+                  "height": 4
+                }
+              ]
             }
           ]
         },
         "dash_back": {
-          "fps": 11,
+          "fps": 13,
           "loop": false,
           "rects": [
-            { "x": 55, "y": 969, "width": 261, "height": 366, "anchorX": 0.483 }
+            {
+              "x": 54,
+              "y": 969,
+              "width": 263,
+              "height": 368,
+              "anchorX": 0.509
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            }
           ]
         },
         "jump": {
-          "fps": 8,
+          "sheet": "sheetB",
+          "byVerticalVelocity": true,
+          "fps": 10,
           "loop": false,
           "rects": [
-            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 }
+            {
+              "scale": 1.049,
+              "x": 18,
+              "y": 250,
+              "width": 126,
+              "height": 135,
+              "anchorX": 0.51
+            },
+            {
+              "scale": 1.049,
+              "x": 161,
+              "y": 208,
+              "width": 111,
+              "height": 175,
+              "anchorX": 0.484
+            },
+            {
+              "scale": 1.049,
+              "x": 288,
+              "y": 218,
+              "width": 129,
+              "height": 139,
+              "anchorX": 0.496
+            },
+            {
+              "scale": 1.049,
+              "x": 426,
+              "y": 227,
+              "width": 141,
+              "height": 155,
+              "anchorX": 0.505
+            }
+          ]
+        },
+        "jump_land": {
+          "sheet": "sheetB",
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 569,
+              "y": 271,
+              "width": 125,
+              "height": 114,
+              "anchorX": 0.519
+            }
           ]
         },
         "crouch": {
+          "sheet": "sheetB",
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 }
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            }
+          ]
+        },
+        "crouch_block": {
+          "sheet": "sheetB",
+          "fps": 8,
+          "loop": true,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 156,
+              "y": 442,
+              "width": 98,
+              "height": 130,
+              "anchorX": 0.486
+            }
           ]
         },
         "block": {
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 55, "y": 969, "width": 261, "height": 366, "anchorX": 0.483 },
-            { "x": 382, "y": 963, "width": 263, "height": 372, "anchorX": 0.474 }
+            {
+              "x": 54,
+              "y": 969,
+              "width": 263,
+              "height": 368,
+              "anchorX": 0.509
+            },
+            {
+              "x": 380,
+              "y": 961,
+              "width": 267,
+              "height": 377,
+              "anchorX": 0.499
+            }
           ]
         },
         "hitstun": {
           "fps": 10,
           "loop": false,
           "rects": [
-            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 }
+            {
+              "x": 73,
+              "y": 1401,
+              "width": 314,
+              "height": 373,
+              "anchorX": 0.451
+            }
           ]
         },
         "knockdown": {
           "fps": 7,
           "loop": false,
           "rects": [
-            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 },
-            { "x": 440, "y": 1608, "width": 471, "height": 174, "anchorX": 0.534 }
+            {
+              "x": 73,
+              "y": 1401,
+              "width": 314,
+              "height": 373,
+              "anchorX": 0.451
+            },
+            {
+              "x": 436,
+              "y": 1606,
+              "width": 477,
+              "height": 175,
+              "anchorX": 0.495
+            }
+          ]
+        },
+        "wakeup": {
+          "sheet": "sheetB",
+          "fps": 11,
+          "loop": false,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 50,
+              "y": 654,
+              "width": 141,
+              "height": 109,
+              "anchorX": 0.492
+            },
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            }
           ]
         },
         "ko": {
           "fps": 6,
           "loop": false,
           "rects": [
-            { "x": 75, "y": 1401, "width": 311, "height": 371, "anchorX": 0.445 },
-            { "x": 440, "y": 1608, "width": 471, "height": 174, "anchorX": 0.534 }
+            {
+              "x": 73,
+              "y": 1401,
+              "width": 314,
+              "height": 373,
+              "anchorX": 0.451
+            },
+            {
+              "x": 436,
+              "y": 1606,
+              "width": 477,
+              "height": 175,
+              "anchorX": 0.495
+            }
           ]
         },
         "victory": {
           "fps": 6,
           "loop": true,
           "rects": [
-            { "x": 928, "y": 1363, "width": 344, "height": 412, "anchorX": 0.506 }
+            {
+              "x": 924,
+              "y": 1363,
+              "width": 350,
+              "height": 415,
+              "anchorX": 0.513
+            }
           ]
         },
         "state_activate": {
           "fps": 10,
-          "loop": true,
+          "loop": false,
           "rects": [
-            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
-            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 }
+            {
+              "x": 1303,
+              "y": 1361,
+              "width": 331,
+              "height": 412,
+              "anchorX": 0.531
+            },
+            {
+              "x": 1678,
+              "y": 1366,
+              "width": 421,
+              "height": 406,
+              "anchorX": 0.506
+            }
           ]
         },
-        "light": {
+        "light_air": {
+          "sheet": "sheetB",
+          "fps": 18,
+          "loop": false,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 288,
+              "y": 218,
+              "width": 129,
+              "height": 139,
+              "anchorX": 0.496
+            },
+            {
+              "scale": 1.049,
+              "x": 708,
+              "y": 214,
+              "width": 150,
+              "height": 156,
+              "anchorX": 0.479,
+              "maskOut": [
+                {
+                  "x": 142,
+                  "y": 36,
+                  "width": 8,
+                  "height": 41
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 708,
+              "y": 214,
+              "width": 150,
+              "height": 156,
+              "anchorX": 0.479,
+              "maskOut": [
+                {
+                  "x": 142,
+                  "y": 36,
+                  "width": 8,
+                  "height": 41
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 426,
+              "y": 227,
+              "width": 141,
+              "height": 155,
+              "anchorX": 0.505
+            }
+          ]
+        },
+        "heavy_air": {
+          "sheet": "sheetB",
+          "fps": 14,
+          "loop": false,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 288,
+              "y": 218,
+              "width": 129,
+              "height": 139,
+              "anchorX": 0.496
+            },
+            {
+              "scale": 1.049,
+              "x": 849,
+              "y": 219,
+              "width": 159,
+              "height": 141,
+              "anchorX": 0.575,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 103,
+                  "width": 8,
+                  "height": 9
+                },
+                {
+                  "x": 0,
+                  "y": 123,
+                  "width": 2,
+                  "height": 5
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 849,
+              "y": 219,
+              "width": 159,
+              "height": 141,
+              "anchorX": 0.575,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 103,
+                  "width": 8,
+                  "height": 9
+                },
+                {
+                  "x": 0,
+                  "y": 123,
+                  "width": 2,
+                  "height": 5
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 426,
+              "y": 227,
+              "width": 141,
+              "height": 155,
+              "anchorX": 0.505
+            }
+          ]
+        },
+        "crouch_light": {
+          "sheet": "sheetB",
+          "fps": 20,
+          "loop": false,
+          "rects": [
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            },
+            {
+              "scale": 1.049,
+              "x": 722,
+              "y": 29,
+              "width": 146,
+              "height": 160,
+              "anchorX": 0.441
+            },
+            {
+              "scale": 1.049,
+              "x": 722,
+              "y": 29,
+              "width": 146,
+              "height": 160,
+              "anchorX": 0.441
+            },
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            },
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            }
+          ]
+        },
+        "crouch_heavy": {
+          "sheet": "sheetB",
           "fps": 12,
           "loop": false,
           "rects": [
             {
-              "x": 42,
-              "y": 539,
-              "width": 336,
-              "height": 358,
-              "anchorX": 0.359,
-              "maskOut": [{ "x": 314, "y": 286, "width": 22, "height": 72 }]
+              "scale": 1.049,
+              "x": 268,
+              "y": 446,
+              "width": 139,
+              "height": 127,
+              "anchorX": 0.434,
+              "maskOut": [
+                {
+                  "x": 137,
+                  "y": 33,
+                  "width": 2,
+                  "height": 5
+                },
+                {
+                  "x": 130,
+                  "y": 38,
+                  "width": 9,
+                  "height": 36
+                }
+              ]
             },
             {
-              "x": 357,
-              "y": 539,
-              "width": 330,
-              "height": 358,
-              "anchorX": 0.375,
-              "maskOut": [{ "x": 0, "y": 56, "width": 22, "height": 51 }]
+              "scale": 1.049,
+              "x": 397,
+              "y": 432,
+              "width": 170,
+              "height": 139,
+              "anchorX": 0.494,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 109,
+                  "width": 9,
+                  "height": 20
+                }
+              ]
             },
-            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 }
+            {
+              "scale": 1.049,
+              "x": 397,
+              "y": 432,
+              "width": 170,
+              "height": 139,
+              "anchorX": 0.494,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 109,
+                  "width": 9,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 397,
+              "y": 432,
+              "width": 170,
+              "height": 139,
+              "anchorX": 0.494,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 109,
+                  "width": 9,
+                  "height": 20
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            },
+            {
+              "scale": 1.049,
+              "x": 27,
+              "y": 441,
+              "width": 102,
+              "height": 131,
+              "anchorX": 0.494
+            }
+          ]
+        },
+        "light": {
+          "fps": 22,
+          "loop": false,
+          "rects": [
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 19,
+              "y": 26,
+              "width": 126,
+              "height": 168,
+              "anchorX": 0.496
+            },
+            {
+              "x": 40,
+              "y": 536,
+              "width": 340,
+              "height": 362,
+              "anchorX": 0.374,
+              "maskOut": [
+                {
+                  "x": 316,
+                  "y": 292,
+                  "width": 24,
+                  "height": 69
+                }
+              ]
+            },
+            {
+              "x": 355,
+              "y": 536,
+              "width": 334,
+              "height": 362,
+              "anchorX": 0.391,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 61,
+                  "width": 17,
+                  "height": 3
+                },
+                {
+                  "x": 0,
+                  "y": 63,
+                  "width": 24,
+                  "height": 42
+                }
+              ]
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 569,
+              "y": 26,
+              "width": 154,
+              "height": 165,
+              "anchorX": 0.426
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 569,
+              "y": 26,
+              "width": 154,
+              "height": 165,
+              "anchorX": 0.426
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
+            }
           ]
         },
         "heavy": {
-          "fps": 10,
+          "fps": 12,
           "loop": false,
           "rects": [
-            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 },
-            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 },
-            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 },
-            { "x": 51, "y": 61, "width": 285, "height": 384, "anchorX": 0.469 }
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 305,
+              "y": 18,
+              "width": 111,
+              "height": 176,
+              "anchorX": 0.577
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 431,
+              "y": 18,
+              "width": 131,
+              "height": 171,
+              "anchorX": 0.578
+            },
+            {
+              "x": 689,
+              "y": 471,
+              "width": 260,
+              "height": 427,
+              "anchorX": 0.475
+            },
+            {
+              "x": 988,
+              "y": 488,
+              "width": 334,
+              "height": 410,
+              "anchorX": 0.474
+            },
+            {
+              "x": 988,
+              "y": 488,
+              "width": 334,
+              "height": 410,
+              "anchorX": 0.474
+            },
+            {
+              "x": 988,
+              "y": 488,
+              "width": 334,
+              "height": 410,
+              "anchorX": 0.474
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
+            }
           ]
         },
         "special": {
-          "fps": 11,
+          "fps": 12,
           "loop": false,
           "rects": [
-            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
             {
-              "x": 1636,
-              "y": 996,
-              "width": 352,
-              "height": 341,
-              "anchorX": 0.476,
-              "maskOut": [{ "x": 339, "y": 254, "width": 13, "height": 87 }]
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 874,
+              "y": 31,
+              "width": 127,
+              "height": 163,
+              "anchorX": 0.548
             },
             {
-              "x": 1976,
-              "y": 996,
-              "width": 375,
-              "height": 341,
-              "anchorX": 0.491,
-              "maskOut": [{ "x": 0, "y": 54, "width": 13, "height": 51 }]
+              "x": 1341,
+              "y": 540,
+              "width": 339,
+              "height": 359,
+              "anchorX": 0.485
             },
             {
-              "x": 357,
-              "y": 539,
-              "width": 330,
-              "height": 358,
-              "anchorX": 0.375,
-              "maskOut": [{ "x": 0, "y": 56, "width": 22, "height": 51 }]
+              "x": 1633,
+              "y": 992,
+              "width": 358,
+              "height": 346,
+              "anchorX": 0.474,
+              "maskOut": [
+                {
+                  "x": 339,
+                  "y": 263,
+                  "width": 19,
+                  "height": 8
+                },
+                {
+                  "x": 347,
+                  "y": 282,
+                  "width": 11,
+                  "height": 61
+                },
+                {
+                  "x": 356,
+                  "y": 342,
+                  "width": 2,
+                  "height": 3
+                }
+              ]
+            },
+            {
+              "x": 1971,
+              "y": 994,
+              "width": 383,
+              "height": 344,
+              "anchorX": 0.475,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 54,
+                  "width": 19,
+                  "height": 51
+                },
+                {
+                  "x": 0,
+                  "y": 104,
+                  "width": 3,
+                  "height": 4
+                }
+              ]
+            },
+            {
+              "x": 1700,
+              "y": 518,
+              "width": 365,
+              "height": 380,
+              "anchorX": 0.498,
+              "maskOut": [
+                {
+                  "x": 358,
+                  "y": 319,
+                  "width": 7,
+                  "height": 6
+                },
+                {
+                  "x": 357,
+                  "y": 325,
+                  "width": 8,
+                  "height": 6
+                },
+                {
+                  "x": 357,
+                  "y": 331,
+                  "width": 8,
+                  "height": 6
+                },
+                {
+                  "x": 355,
+                  "y": 337,
+                  "width": 10,
+                  "height": 6
+                },
+                {
+                  "x": 354,
+                  "y": 343,
+                  "width": 11,
+                  "height": 6
+                },
+                {
+                  "x": 354,
+                  "y": 349,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 354,
+                  "y": 350,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 354,
+                  "y": 351,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 353,
+                  "y": 352,
+                  "width": 12,
+                  "height": 1
+                },
+                {
+                  "x": 351,
+                  "y": 353,
+                  "width": 14,
+                  "height": 1
+                },
+                {
+                  "x": 351,
+                  "y": 354,
+                  "width": 14,
+                  "height": 1
+                },
+                {
+                  "x": 346,
+                  "y": 355,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 361,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 367,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 373,
+                  "width": 19,
+                  "height": 5
+                }
+              ]
+            },
+            {
+              "x": 2044,
+              "y": 528,
+              "width": 318,
+              "height": 370,
+              "anchorX": 0.524,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 16,
+                  "width": 20,
+                  "height": 170
+                },
+                {
+                  "x": 6,
+                  "y": 333,
+                  "width": 3,
+                  "height": 10
+                }
+              ]
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
             }
           ]
         },
         "throw": {
-          "fps": 10,
+          "sheet": "sheetB",
+          "fps": 11,
           "loop": false,
           "rects": [
-            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
-            { "x": 688, "y": 471, "width": 259, "height": 425, "anchorX": 0.459 },
-            { "x": 990, "y": 490, "width": 331, "height": 406, "anchorX": 0.444 }
+            {
+              "scale": 1.049,
+              "x": 572,
+              "y": 418,
+              "width": 159,
+              "height": 154,
+              "anchorX": 0.422,
+              "maskOut": [
+                {
+                  "x": 143,
+                  "y": 105,
+                  "width": 16,
+                  "height": 33
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 714,
+              "y": 408,
+              "width": 140,
+              "height": 164,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 45,
+                  "width": 16,
+                  "height": 27
+                },
+                {
+                  "x": 130,
+                  "y": 134,
+                  "width": 10,
+                  "height": 29
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 714,
+              "y": 408,
+              "width": 140,
+              "height": 164,
+              "anchorX": 0.561,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 45,
+                  "width": 16,
+                  "height": 27
+                },
+                {
+                  "x": 130,
+                  "y": 134,
+                  "width": 10,
+                  "height": 29
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 843,
+              "y": 412,
+              "width": 168,
+              "height": 160,
+              "anchorX": 0.582,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 66,
+                  "width": 10,
+                  "height": 35
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 843,
+              "y": 412,
+              "width": 168,
+              "height": 160,
+              "anchorX": 0.582,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 66,
+                  "width": 10,
+                  "height": 35
+                }
+              ]
+            },
+            {
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            }
           ]
         },
         "super": {
-          "fps": 10,
+          "fps": 11,
           "loop": false,
           "rects": [
-            { "x": 1343, "y": 542, "width": 335, "height": 354, "anchorX": 0.456 },
-            { "x": 1305, "y": 1360, "width": 327, "height": 410, "anchorX": 0.583 },
-            { "x": 1679, "y": 1368, "width": 418, "height": 402, "anchorX": 0.556 },
             {
-              "x": 1704,
-              "y": 521,
-              "width": 358,
-              "height": 376,
-              "anchorX": 0.497,
-              "maskOut": [{ "x": 342, "y": 309, "width": 16, "height": 67 }]
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 212,
+              "y": 600,
+              "width": 136,
+              "height": 163,
+              "anchorX": 0.438
             },
             {
-              "x": 2047,
-              "y": 533,
-              "width": 311,
-              "height": 364,
-              "anchorX": 0.529,
-              "maskOut": [{ "x": 0, "y": 2, "width": 16, "height": 206 }]
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 874,
+              "y": 31,
+              "width": 127,
+              "height": 163,
+              "anchorX": 0.548
             },
             {
-              "x": 2047,
-              "y": 533,
-              "width": 311,
-              "height": 364,
-              "anchorX": 0.529,
-              "maskOut": [{ "x": 0, "y": 2, "width": 16, "height": 206 }]
+              "x": 1303,
+              "y": 1361,
+              "width": 331,
+              "height": 412,
+              "anchorX": 0.531
+            },
+            {
+              "x": 1678,
+              "y": 1366,
+              "width": 421,
+              "height": 406,
+              "anchorX": 0.506
+            },
+            {
+              "x": 1700,
+              "y": 518,
+              "width": 365,
+              "height": 380,
+              "anchorX": 0.498,
+              "maskOut": [
+                {
+                  "x": 358,
+                  "y": 319,
+                  "width": 7,
+                  "height": 6
+                },
+                {
+                  "x": 357,
+                  "y": 325,
+                  "width": 8,
+                  "height": 6
+                },
+                {
+                  "x": 357,
+                  "y": 331,
+                  "width": 8,
+                  "height": 6
+                },
+                {
+                  "x": 355,
+                  "y": 337,
+                  "width": 10,
+                  "height": 6
+                },
+                {
+                  "x": 354,
+                  "y": 343,
+                  "width": 11,
+                  "height": 6
+                },
+                {
+                  "x": 354,
+                  "y": 349,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 354,
+                  "y": 350,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 354,
+                  "y": 351,
+                  "width": 11,
+                  "height": 1
+                },
+                {
+                  "x": 353,
+                  "y": 352,
+                  "width": 12,
+                  "height": 1
+                },
+                {
+                  "x": 351,
+                  "y": 353,
+                  "width": 14,
+                  "height": 1
+                },
+                {
+                  "x": 351,
+                  "y": 354,
+                  "width": 14,
+                  "height": 1
+                },
+                {
+                  "x": 346,
+                  "y": 355,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 361,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 367,
+                  "width": 19,
+                  "height": 6
+                },
+                {
+                  "x": 346,
+                  "y": 373,
+                  "width": 19,
+                  "height": 5
+                }
+              ]
+            },
+            {
+              "x": 2044,
+              "y": 528,
+              "width": 318,
+              "height": 370,
+              "anchorX": 0.524,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 16,
+                  "width": 20,
+                  "height": 170
+                },
+                {
+                  "x": 6,
+                  "y": 333,
+                  "width": 3,
+                  "height": 10
+                }
+              ]
+            },
+            {
+              "x": 2044,
+              "y": 528,
+              "width": 318,
+              "height": 370,
+              "anchorX": 0.524,
+              "maskOut": [
+                {
+                  "x": 0,
+                  "y": 16,
+                  "width": 20,
+                  "height": 170
+                },
+                {
+                  "x": 6,
+                  "y": 333,
+                  "width": 3,
+                  "height": 10
+                }
+              ]
+            },
+            {
+              "x": 1678,
+              "y": 1366,
+              "width": 421,
+              "height": 406,
+              "anchorX": 0.506
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            }
+          ]
+        },
+        "light_gott_toter": {
+          "fps": 22,
+          "loop": false,
+          "rects": [
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 19,
+              "y": 26,
+              "width": 126,
+              "height": 168,
+              "anchorX": 0.496
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 363,
+              "y": 582,
+              "width": 187,
+              "height": 178,
+              "anchorX": 0.443
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 363,
+              "y": 582,
+              "width": 187,
+              "height": 178,
+              "anchorX": 0.443
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 569,
+              "y": 26,
+              "width": 154,
+              "height": 165,
+              "anchorX": 0.426
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 569,
+              "y": 26,
+              "width": 154,
+              "height": 165,
+              "anchorX": 0.426
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "heavy_gott_toter": {
+          "fps": 13,
+          "loop": false,
+          "rects": [
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 305,
+              "y": 18,
+              "width": 111,
+              "height": 176,
+              "anchorX": 0.577
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 431,
+              "y": 18,
+              "width": 131,
+              "height": 171,
+              "anchorX": 0.578
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 556,
+              "y": 582,
+              "width": 164,
+              "height": 180,
+              "anchorX": 0.45
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 556,
+              "y": 582,
+              "width": 164,
+              "height": 180,
+              "anchorX": 0.45
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 556,
+              "y": 582,
+              "width": 164,
+              "height": 180,
+              "anchorX": 0.45
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 556,
+              "y": 582,
+              "width": 164,
+              "height": 180,
+              "anchorX": 0.45
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
+            }
+          ]
+        },
+        "special_gott_toter": {
+          "fps": 12,
+          "loop": false,
+          "rects": [
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 874,
+              "y": 31,
+              "width": 127,
+              "height": 163,
+              "anchorX": 0.548
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 726,
+              "y": 590,
+              "width": 211,
+              "height": 170,
+              "anchorX": 0.476
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 726,
+              "y": 590,
+              "width": 211,
+              "height": 170,
+              "anchorX": 0.476
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 726,
+              "y": 590,
+              "width": 211,
+              "height": 170,
+              "anchorX": 0.476
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 726,
+              "y": 590,
+              "width": 211,
+              "height": 170,
+              "anchorX": 0.476
+            },
+            {
+              "x": 1678,
+              "y": 1366,
+              "width": 421,
+              "height": 406,
+              "anchorX": 0.506
+            },
+            {
+              "sheet": "sheetB",
+              "scale": 1.049,
+              "x": 159,
+              "y": 27,
+              "width": 129,
+              "height": 167,
+              "anchorX": 0.487
+            },
+            {
+              "x": 49,
+              "y": 59,
+              "width": 289,
+              "height": 388,
+              "anchorX": 0.501
             }
           ]
         }
+      },
+      "extraSheets": {
+        "sheetB": "./assets/sprites/julius2.jpg"
       }
     }
   },
@@ -294,9 +1670,21 @@
       "hitstop": 6,
       "meterGain": 8,
       "meterCost": 0,
-      "knockback": { "x": 6.4, "y": 0 },
-      "hitbox": { "offsetX": 22, "offsetY": -134, "width": 84, "height": 44 },
-      "cancelInto": ["heavy", "special", "super"],
+      "knockback": {
+        "x": 6.4,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 22,
+        "offsetY": -134,
+        "width": 84,
+        "height": 44
+      },
+      "cancelInto": [
+        "heavy",
+        "special",
+        "super"
+      ],
       "animation": "light"
     },
     "heavy": {
@@ -313,10 +1701,26 @@
       "meterGain": 16,
       "meterCost": 0,
       "knockdown": true,
-      "knockback": { "x": 13.5, "y": -5.5 },
-      "superArmor": { "startFrame": 4, "endFrame": 16, "maxHits": 1, "damageScale": 0.5 },
-      "hitbox": { "offsetX": 18, "offsetY": -146, "width": 98, "height": 74 },
-      "cancelInto": ["special", "super"],
+      "knockback": {
+        "x": 13.5,
+        "y": -5.5
+      },
+      "superArmor": {
+        "startFrame": 4,
+        "endFrame": 16,
+        "maxHits": 1,
+        "damageScale": 0.5
+      },
+      "hitbox": {
+        "offsetX": 18,
+        "offsetY": -146,
+        "width": 98,
+        "height": 74
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
       "animation": "heavy"
     },
     "special": {
@@ -333,11 +1737,30 @@
       "meterGain": 17,
       "meterCost": 15,
       "knockdown": true,
-      "knockback": { "x": 15.5, "y": -7.2 },
-      "movement": { "startFrame": 5, "endFrame": 20, "vx": 13.2 },
-      "superArmor": { "startFrame": 3, "endFrame": 19, "maxHits": 2, "damageScale": 0.45 },
-      "hitbox": { "offsetX": 16, "offsetY": -142, "width": 102, "height": 76 },
-      "cancelInto": ["super"],
+      "knockback": {
+        "x": 15.5,
+        "y": -7.2
+      },
+      "movement": {
+        "startFrame": 5,
+        "endFrame": 20,
+        "vx": 13.2
+      },
+      "superArmor": {
+        "startFrame": 3,
+        "endFrame": 19,
+        "maxHits": 2,
+        "damageScale": 0.45
+      },
+      "hitbox": {
+        "offsetX": 16,
+        "offsetY": -142,
+        "width": 102,
+        "height": 76
+      },
+      "cancelInto": [
+        "super"
+      ],
       "animation": "special"
     },
     "throw": {
@@ -354,8 +1777,16 @@
       "meterGain": 15,
       "meterCost": 0,
       "knockdown": true,
-      "knockback": { "x": 14.5, "y": -9.0 },
-      "hitbox": { "offsetX": 14, "offsetY": -140, "width": 78, "height": 82 },
+      "knockback": {
+        "x": 14.5,
+        "y": -9.0
+      },
+      "hitbox": {
+        "offsetX": 14,
+        "offsetY": -140,
+        "width": 78,
+        "height": 82
+      },
       "animation": "throw"
     },
     "super": {
@@ -372,11 +1803,88 @@
       "meterGain": 0,
       "meterCost": 50,
       "knockdown": true,
-      "knockback": { "x": 20.0, "y": -10.5 },
-      "movement": { "startFrame": 12, "endFrame": 22, "vx": 11.5 },
-      "superArmor": { "startFrame": 3, "endFrame": 24, "maxHits": 2, "damageScale": 0.35 },
-      "hitbox": { "offsetX": 18, "offsetY": -144, "width": 112, "height": 76 },
+      "knockback": {
+        "x": 20.0,
+        "y": -10.5
+      },
+      "movement": {
+        "startFrame": 12,
+        "endFrame": 22,
+        "vx": 11.5
+      },
+      "superArmor": {
+        "startFrame": 3,
+        "endFrame": 24,
+        "maxHits": 2,
+        "damageScale": 0.35
+      },
+      "hitbox": {
+        "offsetX": 18,
+        "offsetY": -144,
+        "width": 112,
+        "height": 76
+      },
       "animation": "super"
+    },
+    "crouch_light": {
+      "name": "Patada Baja de Coloso",
+      "type": "strike",
+      "startup": 7,
+      "active": 5,
+      "recovery": 10,
+      "damage": 64,
+      "chipDamage": 10,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 5,
+      "meterGain": 8,
+      "meterCost": 0,
+      "knockback": {
+        "x": 5.4,
+        "y": 0
+      },
+      "hitbox": {
+        "offsetX": 20,
+        "offsetY": -48,
+        "width": 88,
+        "height": 38
+      },
+      "cancelInto": [
+        "crouch_heavy",
+        "special",
+        "super"
+      ],
+      "animation": "crouch_light"
+    },
+    "crouch_heavy": {
+      "name": "Barrida Sísmica de Titán",
+      "type": "strike",
+      "startup": 11,
+      "active": 6,
+      "recovery": 19,
+      "damage": 126,
+      "chipDamage": 20,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "meterGain": 14,
+      "meterCost": 0,
+      "knockdown": true,
+      "knockback": {
+        "x": 9.8,
+        "y": -5.6
+      },
+      "hitbox": {
+        "offsetX": 20,
+        "offsetY": -46,
+        "width": 116,
+        "height": 40
+      },
+      "cancelInto": [
+        "special",
+        "super"
+      ],
+      "animation": "crouch_heavy"
     }
   },
   "specialStates": [
@@ -441,6 +1949,114 @@
         "bodyTint": "rgba(220, 38, 38, 0.25)",
         "afterimage": true,
         "callout": "GOTT-TÖTER STEINBOHRER!"
+      },
+      "attackOverrides": {
+        "light": {
+          "name": "Taladro Rotacional Gott-Töter",
+          "type": "strike",
+          "startup": 7,
+          "active": 6,
+          "recovery": 10,
+          "damage": 84,
+          "chipDamage": 18,
+          "hitstun": 17,
+          "blockstun": 13,
+          "hitstop": 6,
+          "meterGain": 8,
+          "meterCost": 0,
+          "knockback": {
+            "x": 6.4,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 22,
+            "offsetY": -136,
+            "width": 102,
+            "height": 48
+          },
+          "cancelInto": [
+            "heavy",
+            "special",
+            "super"
+          ],
+          "animation": "light_gott_toter"
+        },
+        "heavy": {
+          "name": "Gancho en Espiral: Control Muscular",
+          "type": "strike",
+          "startup": 13,
+          "active": 7,
+          "recovery": 19,
+          "damage": 176,
+          "chipDamage": 36,
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 11,
+          "meterGain": 16,
+          "meterCost": 0,
+          "knockdown": true,
+          "knockback": {
+            "x": 13.5,
+            "y": -5.5
+          },
+          "superArmor": {
+            "startFrame": 4,
+            "endFrame": 16,
+            "maxHits": 1,
+            "damageScale": 0.5
+          },
+          "hitbox": {
+            "offsetX": 18,
+            "offsetY": -150,
+            "width": 108,
+            "height": 80
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_gott_toter"
+        },
+        "special": {
+          "name": "Gott-Töter Steinbohrer: Onda Explosiva",
+          "type": "dashStrike",
+          "startup": 11,
+          "active": 10,
+          "recovery": 20,
+          "damage": 198,
+          "chipDamage": 48,
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 11,
+          "meterGain": 17,
+          "meterCost": 15,
+          "knockdown": true,
+          "knockback": {
+            "x": 15.5,
+            "y": -7.2
+          },
+          "movement": {
+            "startFrame": 5,
+            "endFrame": 20,
+            "vx": 13.2
+          },
+          "superArmor": {
+            "startFrame": 3,
+            "endFrame": 19,
+            "maxHits": 2,
+            "damageScale": 0.45
+          },
+          "hitbox": {
+            "offsetX": 18,
+            "offsetY": -144,
+            "width": 132,
+            "height": 78
+          },
+          "cancelInto": [
+            "super"
+          ],
+          "animation": "special_gott_toter"
+        }
       }
     }
   ]
