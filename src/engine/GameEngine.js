@@ -1,4 +1,4 @@
-import { GAME_CONFIG, FIGHTER_STATES } from '../config/constants.js';
+import { GAME_CONFIG, FIGHTER_STATES, MATCH_PHASES } from '../config/constants.js';
 import { Fighter } from '../entities/Fighter.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { SpecialStateSystem } from '../systems/SpecialStateSystem.js';
@@ -31,11 +31,17 @@ export class GameEngine {
     this.roundNumber = 1;
     this.roundWins = [0, 0];
     this.timerSeconds = GAME_CONFIG.ROUND_TIME_SECONDS;
-    this.phase = 'IDLE'; // INTRO | FIGHT | KO_DELAY | MATCH_END
+    this.phase = MATCH_PHASES.IDLE; // INTRO | FIGHT | FINISHER_WINDOW | FINISHER_CINEMATIC | KO_DELAY | MATCH_END
     this.phaseTimer = 0;
     this.hitstopFrames = 0;
     this.impactFrame = null;
     this.pendingKoFinish = false;
+    this.pendingTrainingFinisherWindow = false;
+    this.finisherWindow = null;
+    this.finisherCinematic = null;
+    this.finisherWindowUsed = false;
+    this.finisherCompleted = false;
+    this.trainingFade = null;
     this.bannerText = '';
     this.matchConfig = null;
     this.lastRoundOutcome = null;
@@ -110,9 +116,16 @@ export class GameEngine {
     this.fighters[1].resetForRound(startRight, -1);
 
     this.renderer.reset();
+    this.inputManager.clearCommandHistory();
     this.hitstopFrames = 0;
     this.impactFrame = null;
     this.pendingKoFinish = false;
+    this.pendingTrainingFinisherWindow = false;
+    this.finisherWindow = null;
+    this.finisherCinematic = null;
+    this.finisherWindowUsed = false;
+    this.finisherCompleted = false;
+    this.trainingFade = null;
     this.lastRoundOutcome = null;
     this.trainingDummyIdleSec = 0;
     this.trainingMeterDelaySec = 0;
@@ -155,7 +168,11 @@ export class GameEngine {
       showHitboxes: this.showHitboxes,
       useDemoChroma: this.useDemoChroma,
       mode: this.mode,
-      impactFrame: this.impactFrame
+      phase: this.phase,
+      impactFrame: this.impactFrame,
+      finisherWindow: this.finisherWindow,
+      finisherCinematic: this.finisherCinematic,
+      screenFadeAlpha: this.#getScreenFadeAlpha()
     });
 
     // Garantizar que cada Impact Frame se haya pintado en pantalla antes de descontar framesLeft
@@ -164,6 +181,53 @@ export class GameEngine {
     }
 
     this.rafId = requestAnimationFrame((t) => this.#loop(t));
+  }
+
+  #getScreenFadeAlpha() {
+    if (!this.trainingFade) return 0;
+    const { phase, frame, halfDuration } = this.trainingFade;
+    const denom = Math.max(1, halfDuration);
+    if (phase === 'out') {
+      return Math.min(1, frame / denom);
+    }
+    return Math.max(0, 1 - frame / denom);
+  }
+
+  #stepTrainingFade() {
+    const fade = this.trainingFade;
+    if (!fade) return false;
+
+    fade.frame += 1;
+    if (fade.phase === 'out' && fade.frame >= fade.halfDuration) {
+      // En negro total: reiniciar banderas, cámara y posiciones iniciales sin pop visual
+      const startLeft = GAME_CONFIG.STAGE_WIDTH * 0.5 - 210;
+      const startRight = GAME_CONFIG.STAGE_WIDTH * 0.5 + 210;
+      this.fighters[0].resetForRound(startLeft, 1);
+      this.fighters[1].resetForRound(startRight, -1);
+      this.fighters[0].meter = this.fighters[0].maxMeter;
+      this.fighters[1].meter = 0;
+
+      this.renderer.reset();
+      this.inputManager.clearCommandHistory();
+      this.finisherWindow = null;
+      this.finisherCinematic = null;
+      this.finisherWindowUsed = false;
+      this.finisherCompleted = false;
+      this.hitstopFrames = 0;
+      this.impactFrame = null;
+      this.phase = MATCH_PHASES.FIGHT;
+
+      fade.phase = 'in';
+      fade.frame = 0;
+      return true;
+    }
+
+    if (fade.phase === 'in' && fade.frame >= fade.halfDuration) {
+      this.trainingFade = null;
+      return false;
+    }
+
+    return true;
   }
 
   #getImpactPriority(type) {
@@ -205,10 +269,44 @@ export class GameEngine {
       if (this.hitstopFrames > 0) {
         this.hitstopFrames -= 1;
       }
-      if (this.hitstopFrames === 0 && !this.impactFrame && this.pendingKoFinish) {
-        this.pendingKoFinish = false;
-        this.#finishRound('ko');
+      if (this.hitstopFrames === 0 && !this.impactFrame) {
+        if (this.pendingTrainingFinisherWindow) {
+          this.pendingTrainingFinisherWindow = false;
+          this.#enterFinisherWindow(0, 1);
+        } else if (this.pendingKoFinish) {
+          this.pendingKoFinish = false;
+          this.#resolveKoOrFinisherWindow();
+        }
       }
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.trainingFade) {
+      this.#stepTrainingFade();
+      this.inputManager.endFrame();
+      return;
+    }
+
+    // Tecla F7 exclusiva de Entrenamiento: coloca a ambos a distancia ideal y lanza el Finisher al instante
+    if (
+      this.isTraining &&
+      (this.phase === MATCH_PHASES.FIGHT || this.phase === MATCH_PHASES.FINISHER_WINDOW) &&
+      this.inputManager.consumeDebugFinisherKey()
+    ) {
+      this.#triggerTrainingDebugFinisher();
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.phase === MATCH_PHASES.FINISHER_WINDOW) {
+      this.#stepFinisherWindow(dt);
+      this.inputManager.endFrame();
+      return;
+    }
+
+    if (this.phase === MATCH_PHASES.FINISHER_CINEMATIC) {
+      this.#stepFinisherCinematic(dt);
       this.inputManager.endFrame();
       return;
     }
@@ -228,6 +326,9 @@ export class GameEngine {
 
     if (this.phase === 'KO_DELAY') {
       this.phaseTimer -= dt;
+      if (this.finisherCinematic?.showFinishBanner) {
+        this.finisherCinematic.finishBannerAge += 1;
+      }
       // Permitir que las físicas de caída/victoria terminen sin aceptar entradas nuevas
       const empty = {};
       this.fighters[0].update(empty, this.fighters[1], null, dt);
@@ -241,6 +342,9 @@ export class GameEngine {
     }
 
     if (this.phase === 'MATCH_END') {
+      if (this.finisherCinematic?.showFinishBanner) {
+        this.finisherCinematic.finishBannerAge += 1;
+      }
       this.inputManager.endFrame();
       return;
     }
@@ -258,6 +362,30 @@ export class GameEngine {
     const [f1, f2] = this.fighters;
     const prevF1Meter = f1.meter;
     const prevF2Hp = f2.hp;
+
+    // Atajo en Entrenamiento: disparar Fatality con ↓ ↓ → + R cuando el saco tiene <= 30% de vida (rango <= 420px)
+    if (this.isTraining && f1.finisher && f2.hp <= f2.maxHp * 0.3) {
+      const finCfg = f1.finisher;
+      const dist = Math.abs(f1.x - f2.x);
+      const effectiveRange = Math.max(finCfg.maxRange || 340, 420);
+      const canExec = this.#canFighterTriggerFinisher(f1);
+      const seqMatched = this.inputManager.checkCommandSequence(0, finCfg.command, f1.facing, 65);
+
+      if (seqMatched && canExec && dist <= effectiveRange) {
+        console.log(`[Finisher] comando detectado (atajo Entrenamiento <=30% HP) -> ${finCfg.name}`);
+        this.inputManager.clearCommandHistory(0);
+        this.#startFinisherCinematic(0, 1);
+        this.inputManager.endFrame();
+        return;
+      }
+
+      if (this.inputManager.justPressed.has('KeyR') && seqMatched) {
+        const reasons = [];
+        if (!canExec) reasons.push(`estado no permitido (${f1.state}, grounded=${f1.isGrounded()})`);
+        if (dist > effectiveRange) reasons.push(`distancia ${Math.round(dist)}px > ${effectiveRange}px`);
+        console.log(`[Finisher] bloqueado por: ${reasons.join(' | ')}`);
+      }
+    }
 
     const p1IsCpu = this.mode === 'cpu-cpu';
     const p2IsCpu = this.mode === '1p-cpu' || this.mode === 'cpu-cpu';
@@ -322,6 +450,21 @@ export class GameEngine {
     }
 
     if (this.isTraining) {
+      if (prevF2Hp > 1 && f2.hp <= 0 && f1.config.finisher) {
+        f2.hp = 1;
+        f2.state = FIGHTER_STATES.HITSTUN;
+        f2.stateFrame = 0;
+        f2.vx = 0;
+        f2.vy = 0;
+        f2.y = GAME_CONFIG.GROUND_Y;
+        if (this.hitstopFrames > 0 || this.impactFrame) {
+          this.pendingTrainingFinisherWindow = true;
+        } else {
+          this.#enterFinisherWindow(0, 1);
+        }
+        this.inputManager.endFrame();
+        return;
+      }
       this.#updateTrainingState(f1, f2, prevF1Meter, prevF2Hp, dt);
       this.inputManager.endFrame();
       return;
@@ -329,10 +472,14 @@ export class GameEngine {
 
     // Comprobar fin de ronda por KO o Tiempo (esperando el hitstop dramático si hubo KO)
     if (f1.hp <= 0 || f2.hp <= 0 || this.timerSeconds <= 0) {
-      if ((f1.hp <= 0 || f2.hp <= 0) && this.hitstopFrames > 0) {
-        this.pendingKoFinish = true;
+      if (f1.hp <= 0 || f2.hp <= 0) {
+        if (this.hitstopFrames > 0 || this.impactFrame) {
+          this.pendingKoFinish = true;
+        } else {
+          this.#resolveKoOrFinisherWindow();
+        }
       } else {
-        this.#finishRound(f1.hp <= 0 || f2.hp <= 0 ? 'ko' : 'timeout');
+        this.#finishRound('timeout');
       }
     }
 
@@ -390,11 +537,18 @@ export class GameEngine {
     }
   }
 
-  #haltFighterOnRoundEnd(fighter, isWinner) {
+  #haltFighterOnRoundEnd(fighter, isWinner, options = {}) {
+    const { preserveFinisherPose = false } = options;
     fighter.currentAttack = null;
     fighter.currentAttackKey = null;
     fighter.dashTimer = 0;
     fighter.vx = 0;
+
+    if (preserveFinisherPose && isWinner) {
+      fighter.state = FIGHTER_STATES.FINISHER;
+      fighter.holdFinisherEndPose = true;
+      return;
+    }
 
     if (fighter.hp <= 0) {
       fighter.state = FIGHTER_STATES.KO;
@@ -415,11 +569,672 @@ export class GameEngine {
     }
   }
 
-  #finishRound(trigger = 'ko') {
+  #canFighterTriggerFinisher(fighter) {
+    if (!fighter || !fighter.isGrounded()) return false;
+    if (
+      fighter.state === FIGHTER_STATES.IDLE ||
+      fighter.state === FIGHTER_STATES.WALK_FORWARD ||
+      fighter.state === FIGHTER_STATES.WALK_BACK ||
+      fighter.state === FIGHTER_STATES.CROUCH ||
+      fighter.state === FIGHTER_STATES.DASH_FORWARD ||
+      fighter.state === FIGHTER_STATES.DASH_BACK ||
+      fighter.state === FIGHTER_STATES.STATE_ACTIVATE
+    ) {
+      return true;
+    }
+    // Permitir cancelar desde frames de recuperación de un golpe normal
+    if (fighter.state === FIGHTER_STATES.ATTACK && fighter.currentAttack) {
+      const recoveryStart = fighter.currentAttack.startup + fighter.currentAttack.active;
+      return fighter.stateFrame >= recoveryStart;
+    }
+    return false;
+  }
+
+  #triggerTrainingDebugFinisher() {
     const [f1, f2] = this.fighters;
+    const winnerIdx = f1?.finisher ? 0 : f2?.finisher ? 1 : -1;
+    if (winnerIdx === -1) {
+      console.log('[Finisher] F7 ignorado: ningún luchador en pantalla tiene bloque finisher.');
+      return;
+    }
+    const loserIdx = 1 - winnerIdx;
+    const winner = this.fighters[winnerIdx];
+    const loser = this.fighters[loserIdx];
+
+    const centerX = GAME_CONFIG.STAGE_WIDTH * 0.5;
+    loser.x = centerX + 85;
+    loser.y = GAME_CONFIG.GROUND_Y;
+    loser.vx = 0;
+    loser.vy = 0;
+    loser.hp = 1;
+    loser.hiddenByFinisher = false;
+
+    winner.x = centerX - 95;
+    winner.y = GAME_CONFIG.GROUND_Y;
+    winner.vx = 0;
+    winner.vy = 0;
+    winner.facing = 1;
+    loser.facing = -1;
+
+    console.log(`[Finisher] Atajo F7 en Entrenamiento -> iniciando ${winner.finisher.name}`);
+    this.inputManager.clearCommandHistory();
+    this.#startFinisherCinematic(winnerIdx, loserIdx);
+  }
+
+  #canTriggerMatchFinisher(winnerIdx) {
+    const winner = this.fighters[winnerIdx];
+    if (!winner?.finisher) return false;
+    if (this.finisherWindowUsed) return false;
+    return this.roundWins[winnerIdx] + 1 >= GAME_CONFIG.ROUNDS_TO_WIN;
+  }
+
+  #resolveKoOrFinisherWindow() {
+    const [f1, f2] = this.fighters;
+    if (!(f1.hp <= 0 && f2.hp <= 0) && (f1.hp <= 0 || f2.hp <= 0)) {
+      const winnerIdx = f1.hp <= 0 ? 1 : 0;
+      const loserIdx = 1 - winnerIdx;
+      if (this.#canTriggerMatchFinisher(winnerIdx)) {
+        this.#enterFinisherWindow(winnerIdx, loserIdx);
+        return;
+      }
+    }
+    this.#finishRound('ko');
+  }
+
+  #formatFinisherCommandHint(playerIndex, facing) {
+    const arrowFwd = facing === 1 ? '→' : '←';
+    if (playerIndex === 0) {
+      const keyFwd = facing === 1 ? 'D' : 'A';
+      return `↓ ↓ ${arrowFwd} + R   (S, S, ${keyFwd} + R)`;
+    }
+    return `↓ ↓ ${arrowFwd} + U   (↓, ↓, ${arrowFwd} + U)`;
+  }
+
+  #enterFinisherWindow(winnerIdx, loserIdx) {
+    const winner = this.fighters[winnerIdx];
+    const loser = this.fighters[loserIdx];
+    if (!winner?.config?.finisher || !loser) {
+      this.#finishRound('ko');
+      return;
+    }
+
+    this.finisherWindowUsed = true;
+    this.phase = MATCH_PHASES.FINISHER_WINDOW;
+    this.bannerText = '';
+
+    // Mantener al rival derrotado tambaleándose en pie durante ~3.5s (210 frames)
+    loser.hp = 1;
+    loser.currentAttack = null;
+    loser.currentAttackKey = null;
+    loser.vx = 0;
+    loser.vy = 0;
+    loser.y = GAME_CONFIG.GROUND_Y;
+    loser.invulnFrames = 0;
+    loser.hiddenByFinisher = false;
+    loser.state = FIGHTER_STATES.DIZZY;
+    loser.stateFrame = 0;
+
+    winner.currentAttack = null;
+    winner.currentAttackKey = null;
+    winner.vx = 0;
+    if (winner.isGrounded()) {
+      winner.state = FIGHTER_STATES.IDLE;
+      winner.stateFrame = 0;
+    }
+    winner.facing = loser.x >= winner.x ? 1 : -1;
+    loser.facing = -winner.facing;
+
+    this.inputManager.clearCommandHistory(winnerIdx);
+    this.finisherWindow = {
+      winnerIdx,
+      loserIdx,
+      framesLeft: 210,
+      totalFrames: 210,
+      finisherName: winner.finisher.name,
+      commandHint: this.#formatFinisherCommandHint(winnerIdx, winner.facing)
+    };
+
+    const effectiveRange = Math.max(winner.finisher.maxRange || 340, 420);
+    console.log(
+      `[Finisher] ventana abierta -> ${winner.config.name} (${winner.finisher.name}) | comando: ${this.finisherWindow.commandHint} | rango <= ${effectiveRange}px`
+    );
+
+    this.audioSystem?.playSystemCue('finish_him');
+  }
+
+  #stepFinisherWindow(dt) {
+    if (!this.finisherWindow) {
+      this.#finishRound('ko');
+      return;
+    }
+
+    const { winnerIdx, loserIdx } = this.finisherWindow;
+    const winner = this.fighters[winnerIdx];
+    const loser = this.fighters[loserIdx];
+    const finCfg = winner?.finisher;
+
+    if (!finCfg) {
+      this.finisherWindow = null;
+      this.#finishRound('ko');
+      return;
+    }
+
+    loser.y = GAME_CONFIG.GROUND_Y;
+    loser.vy = 0;
+    if (loser.state !== FIGHTER_STATES.DIZZY) {
+      loser.state = FIGHTER_STATES.DIZZY;
+    }
+
+    this.finisherWindow.commandHint = this.#formatFinisherCommandHint(winnerIdx, winner.facing);
+
+    const winnerIsCpu =
+      (winnerIdx === 0 && this.mode === 'cpu-cpu') ||
+      (winnerIdx === 1 && (this.mode === '1p-cpu' || this.mode === 'cpu-cpu'));
+    const dist = Math.abs(winner.x - loser.x);
+    const effectiveRange = Math.max(finCfg.maxRange || 340, 420);
+    const inRange = dist <= effectiveRange;
+    const canExec = this.#canFighterTriggerFinisher(winner);
+
+    // 1. Comprobar secuencia ↓ ↓ → + R con prioridad absoluta ANTES de que Fighter.update vea R (Super)
+    if (!winnerIsCpu) {
+      const superCode = winnerIdx === 0 ? 'KeyR' : 'KeyU';
+      const superJustPressed = this.inputManager.justPressed.has(superCode);
+      const seqMatched = this.inputManager.checkCommandSequence(
+        winnerIdx,
+        finCfg.command,
+        winner.facing,
+        65
+      );
+
+      if (seqMatched && inRange && canExec) {
+        console.log(`[Finisher] comando detectado -> iniciando ${finCfg.name} (dist=${Math.round(dist)}px)`);
+        this.inputManager.clearCommandHistory(winnerIdx);
+        this.#startFinisherCinematic(winnerIdx, loserIdx);
+        return;
+      }
+
+      if (superJustPressed) {
+        const reasons = [];
+        if (!seqMatched) {
+          const buf = this.inputManager.getRecentCommandSummary(winnerIdx, 65);
+          reasons.push(`secuencia incompleta (buffer: [${buf.join(', ')}])`);
+        }
+        if (!inRange) reasons.push(`fuera de rango (${Math.round(dist)}px > ${effectiveRange}px)`);
+        if (!canExec) reasons.push(`estado bloqueado (${winner.state}, grounded=${winner.isGrounded()})`);
+        console.log(`[Finisher] bloqueado por: ${reasons.join(' | ')}`);
+      }
+    } else if (this.mode === 'cpu-cpu') {
+      const elapsedWindow = this.finisherWindow.totalFrames - this.finisherWindow.framesLeft;
+      if (elapsedWindow >= 36 && inRange && canExec) {
+        this.#startFinisherCinematic(winnerIdx, loserIdx);
+        return;
+      }
+    }
+
+    // 2. Movimiento libre del ganador mientras corre la cuenta de ¡ACÁBALO!
+    // Bloqueamos el Super normal (R/U) dentro de FINISHER_WINDOW para que un intento de Fatality
+    // nunca lance el Super normal por accidente y cierre la ronda antes de tiempo.
+    const rawWinInput = winnerIsCpu
+      ? { forward: dist > 150 }
+      : this.inputManager.getPlayerInput(winnerIdx, winner.facing);
+    const winInput = winnerIsCpu ? rawWinInput : { ...rawWinInput, super: false };
+
+    winner.update(winInput, loser, this.specialStateSystem, dt);
+    loser.update({}, winner, null, dt);
+
+    if (winner.pendingAudioCues?.length > 0) {
+      for (const cue of winner.pendingAudioCues) {
+        this.audioSystem?.playFighterCue(winner.config, cue);
+      }
+      winner.pendingAudioCues.length = 0;
+    }
+
+    this.combatSystem.resolvePushboxes(this.fighters[0], this.fighters[1]);
+    const pairInputs = winnerIdx === 0 ? [winInput, {}] : [{}, winInput];
+    const events = this.combatSystem.resolveAttacks(this.fighters[0], this.fighters[1], pairInputs);
+
+    // 3. Si el ganador conecta cualquier golpe normal, cerrar con KO estándar
+    if (events.length > 0) {
+      for (const ev of events) {
+        this.audioSystem?.playCombatEvent(ev);
+        this.renderer.spawnSpark(ev.x, ev.y, ev.color, 14);
+        if (ev.shake > 0) this.renderer.triggerShake(ev.shake, 12);
+        if (ev.hitstop > 0) this.hitstopFrames = Math.max(this.hitstopFrames, ev.hitstop);
+      }
+      this.finisherWindow = null;
+
+      if (this.isTraining) {
+        this.finisherWindowUsed = false;
+        loser.hp = 1;
+        loser.state = FIGHTER_STATES.KNOCKDOWN;
+        loser.stateFrame = 0;
+        loser.knockdownFrames = 32;
+        this.phase = MATCH_PHASES.FIGHT;
+        return;
+      }
+
+      loser.hp = 0;
+      loser.state = FIGHTER_STATES.KO;
+      loser.stateFrame = 0;
+      if (this.hitstopFrames > 0) {
+        this.pendingKoFinish = true;
+        this.phase = MATCH_PHASES.FIGHT;
+      } else {
+        this.#finishRound('ko');
+      }
+      return;
+    }
+
+    // 4. Expiración de la ventana de 210 frames (~3.5s)
+    this.finisherWindow.framesLeft -= 1;
+    if (this.finisherWindow.framesLeft <= 0) {
+      this.finisherWindow = null;
+      if (this.isTraining) {
+        this.finisherWindowUsed = false;
+        loser.hp = 1;
+        loser.state = FIGHTER_STATES.KNOCKDOWN;
+        loser.stateFrame = 0;
+        loser.knockdownFrames = 30;
+        this.phase = MATCH_PHASES.FIGHT;
+        return;
+      }
+      loser.hp = 0;
+      loser.state = FIGHTER_STATES.KO;
+      loser.stateFrame = 0;
+      this.#finishRound('ko');
+    }
+  }
+
+  #buildFinisherSteps(finCfg) {
+    if (Array.isArray(finCfg?.steps) && finCfg.steps.length > 0) {
+      return finCfg.steps;
+    }
+    // Coreografía modular cinematográfica de 12 frames (F1 a F12, ~6.5s base a 60 FPS)
+    const steps = [
+      { frame: 0, duration: 12, zoom: 1.14, hideOpponent: false, dashToTarget: true, sfx: 'dash' },
+      {
+        frame: 1,
+        duration: 18,
+        zoom: 1.18,
+        hideOpponent: true,
+        darkFlash: 4,
+        hitFlash: [3, '#ffffff'],
+        shake: [10, 7],
+        sfx: 'finisher_hit',
+        spark: [58, -120, '#fde047']
+      },
+      {
+        frame: 2,
+        duration: 18,
+        zoom: 1.19,
+        hideOpponent: true,
+        hitFlash: [3, '#ff2442'],
+        shake: [10, 7],
+        sfx: 'finisher_hit',
+        spark: [62, -124, '#fde047']
+      },
+      {
+        frame: 3,
+        duration: 18,
+        zoom: 1.2,
+        hideOpponent: true,
+        hitFlash: [3, '#ffffff'],
+        shake: [11, 8],
+        sfx: 'finisher_hit',
+        spark: [48, -98, '#fb923c']
+      },
+      {
+        frame: 4,
+        duration: 18,
+        zoom: 1.21,
+        hideOpponent: true,
+        hitFlash: [3, '#ff2442'],
+        shake: [13, 8],
+        sfx: 'hit_heavy',
+        spark: [76, -106, '#f8fafc']
+      },
+      {
+        frame: 5,
+        duration: 26,
+        zoom: 1.23,
+        hideOpponent: true,
+        hitFlash: [4, '#ff2442'],
+        shake: [16, 12],
+        sfx: 'hit_super',
+        spark: [76, -124, '#ef4444'],
+        impact: { type: 'super', totalFrames: 8, accentColor: '#ff2442', offsetX: 74, offsetY: -124 }
+      },
+      {
+        frame: 6,
+        duration: 28,
+        zoom: 1.25,
+        hideOpponent: true,
+        shake: [6, 6],
+        sfx: 'finisher_grab'
+      },
+      {
+        frame: 7,
+        duration: 30,
+        zoom: 1.26,
+        hideOpponent: true,
+        shiftX: 26,
+        shake: [9, 8],
+        sfx: 'hit_throw'
+      },
+      {
+        frame: 8,
+        duration: 42,
+        zoom: 1.26,
+        zoomEnd: 1.33,
+        hideOpponent: true,
+        progressiveTremor: [2.2, 7.2],
+        sfx: 'finisher_tension'
+      },
+      {
+        frame: 9,
+        duration: 45,
+        zoom: 1.3,
+        hideOpponent: true,
+        shiftX: 14,
+        shake: [26, 24],
+        sfx: 'finisher_rip',
+        bloodBurst: 'rip',
+        extraBloodFrames: [12, 26],
+        impact: { type: 'ko', totalFrames: 16, accentColor: '#ff1e38', offsetX: 0, offsetY: -116 }
+      },
+      {
+        frame: 10,
+        duration: 38,
+        zoom: 1.22,
+        hideOpponent: true,
+        shake: [11, 10],
+        sfx: 'finisher_splat',
+        bloodBurst: 'halves',
+        extraBloodFrames: [14],
+        bloodDrip: true
+      },
+      {
+        frame: 11,
+        duration: 95,
+        zoom: 1.15,
+        hideOpponent: true,
+        showFinishBanner: true,
+        sfx: 'finisher_chord'
+      }
+    ];
+
+    if (Array.isArray(finCfg?.stepDurations)) {
+      for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+        steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+      }
+    }
+
+    return steps;
+  }
+
+  #startFinisherCinematic(winnerIdx, loserIdx) {
+    const winner = this.fighters[winnerIdx];
+    const loser = this.fighters[loserIdx];
+    const finCfg = winner?.config?.finisher;
+    if (!finCfg) return;
+
+    this.finisherWindow = null;
+    this.phase = MATCH_PHASES.FINISHER_CINEMATIC;
+    this.bannerText = '';
+    this.hitstopFrames = 0;
+    this.impactFrame = null;
+
+    // Asegurar margen lateral suficiente en el escenario para que las dos mitades de F10-F12 no se corten
+    const safeMinX = GAME_CONFIG.STAGE_PADDING + 120;
+    const safeMaxX = GAME_CONFIG.STAGE_WIDTH - GAME_CONFIG.STAGE_PADDING - 120;
+    loser.x = Math.max(safeMinX, Math.min(safeMaxX, loser.x));
+    loser.y = GAME_CONFIG.GROUND_Y;
+    loser.vx = 0;
+    loser.vy = 0;
+    loser.currentAttack = null;
+    loser.currentAttackKey = null;
+    loser.state = FIGHTER_STATES.DIZZY;
+    loser.stateFrame = 0;
+    loser.hiddenByFinisher = false;
+
+    const facing = loser.x > winner.x ? 1 : loser.x < winner.x ? -1 : winner.facing;
+    winner.facing = facing;
+    loser.facing = -facing;
+
+    winner.y = GAME_CONFIG.GROUND_Y;
+    winner.vx = 0;
+    winner.vy = 0;
+    winner.currentAttack = null;
+    winner.currentAttackKey = null;
+    winner.afterimages = [];
+    winner.state = FIGHTER_STATES.FINISHER;
+    winner.stateFrame = 0;
+    winner.finisherFrameIndex = 0;
+
+    const contactOffset = Number(finCfg.contactOffset ?? 56);
+    const contactX = Math.max(
+      GAME_CONFIG.STAGE_PADDING + 60,
+      Math.min(GAME_CONFIG.STAGE_WIDTH - GAME_CONFIG.STAGE_PADDING - 60, loser.x - facing * contactOffset)
+    );
+
+    const steps = this.#buildFinisherSteps(finCfg);
+
+    this.finisherCinematic = {
+      winnerIdx,
+      loserIdx,
+      finisherName: finCfg.name || 'KENGAN FINISH',
+      steps,
+      stepIndex: 0,
+      stepFrame: 0,
+      startX: winner.x,
+      contactX,
+      targetZoom: steps[0].zoom || 1.14,
+      focusX: (winner.x + loser.x) * 0.5,
+      focusY: GAME_CONFIG.GROUND_Y - 102,
+      darkFlashFrames: 0,
+      maxDarkFlashFrames: 4,
+      hitFlashFrames: 0,
+      maxHitFlashFrames: 3,
+      hitFlashColor: '#ffffff',
+      showFinishBanner: false,
+      finishBannerAge: 0,
+      trainingPostVictoryFrames: 0
+    };
+
+    this.#applyFinisherStepEffects(steps[0]);
+  }
+
+  #applyFinisherStepEffects(step) {
+    if (!step || !this.finisherCinematic) return;
+    const { winnerIdx, loserIdx } = this.finisherCinematic;
+    const winner = this.fighters[winnerIdx];
+    const loser = this.fighters[loserIdx];
+
+    winner.finisherFrameIndex = step.frame;
+    loser.hiddenByFinisher = Boolean(step.hideOpponent);
+    this.finisherCinematic.targetZoom = step.zoom || 1.18;
+
+    if (step.frame === 1) {
+      winner.x = this.finisherCinematic.contactX;
+    }
+    if (step.shiftX) {
+      const nextX = winner.x + winner.facing * step.shiftX;
+      winner.x = Math.max(
+        GAME_CONFIG.STAGE_PADDING + 80,
+        Math.min(GAME_CONFIG.STAGE_WIDTH - GAME_CONFIG.STAGE_PADDING - 80, nextX)
+      );
+    }
+
+    this.finisherCinematic.focusX = step.hideOpponent
+      ? winner.x + (step.frame <= 6 ? winner.facing * 24 : 0)
+      : (winner.x + loser.x) * 0.5;
+    this.finisherCinematic.focusY = GAME_CONFIG.GROUND_Y - (step.frame >= 7 && step.frame <= 9 ? 94 : 108);
+
+    if (step.darkFlash) {
+      this.finisherCinematic.darkFlashFrames = step.darkFlash;
+      this.finisherCinematic.maxDarkFlashFrames = step.darkFlash;
+    }
+
+    if (Array.isArray(step.hitFlash)) {
+      this.finisherCinematic.hitFlashFrames = step.hitFlash[0];
+      this.finisherCinematic.maxHitFlashFrames = step.hitFlash[0];
+      this.finisherCinematic.hitFlashColor = step.hitFlash[1] || '#ffffff';
+    }
+
+    if (step.sfx) {
+      this.audioSystem?.playSystemCue(step.sfx);
+    }
+
+    if (Array.isArray(step.shake)) {
+      this.renderer.triggerShake(step.shake[0], step.shake[1]);
+    }
+
+    if (Array.isArray(step.spark)) {
+      const [ox, oy, color] = step.spark;
+      this.renderer.spawnSpark(winner.x + winner.facing * ox, winner.y + oy, color || '#fde047', 16);
+    }
+
+    if (step.bloodBurst === 'rip') {
+      this.renderer.spawnBloodSplatter(winner.x, winner.y - 118, 38, 1.25);
+    } else if (step.bloodBurst === 'halves') {
+      this.renderer.spawnBloodSplatter(winner.x - 56, winner.y - 108, 22, 0.9);
+      this.renderer.spawnBloodSplatter(winner.x + 56, winner.y - 108, 22, 0.9);
+    }
+
+    if (step.showFinishBanner) {
+      this.finisherCinematic.showFinishBanner = true;
+      this.finisherCinematic.finishBannerAge = 0;
+    }
+
+    if (step.impact) {
+      const ix = winner.x + winner.facing * (step.impact.offsetX || 0);
+      const iy = winner.y + (step.impact.offsetY ?? -116);
+      this.impactFrame = {
+        framesLeft: step.impact.totalFrames,
+        totalFrames: step.impact.totalFrames,
+        type: step.impact.type,
+        x: ix,
+        y: iy,
+        accentColor: step.impact.accentColor || '#ff1e38',
+        painted: false
+      };
+    }
+  }
+
+  #stepFinisherCinematic() {
+    const cin = this.finisherCinematic;
+    if (!cin) return;
+
+    const winner = this.fighters[cin.winnerIdx];
+    const loser = this.fighters[cin.loserIdx];
+
+    // Fase post-F12 en Modo Entrenamiento: mantener F12 unos frames y lanzar fundido a negro de 18f
+    if (cin.trainingPostVictoryFrames > 0) {
+      cin.trainingPostVictoryFrames -= 1;
+      if (cin.showFinishBanner) {
+        cin.finishBannerAge += 1;
+      }
+      if (cin.trainingPostVictoryFrames <= 0) {
+        this.trainingFade = { phase: 'out', frame: 0, halfDuration: 9 };
+      }
+      return;
+    }
+
+    if (cin.darkFlashFrames > 0) {
+      cin.darkFlashFrames -= 1;
+    }
+    if (cin.hitFlashFrames > 0) {
+      cin.hitFlashFrames -= 1;
+    }
+    if (cin.showFinishBanner) {
+      cin.finishBannerAge += 1;
+    }
+
+    const step = cin.steps[cin.stepIndex];
+    if (!step) return;
+
+    // Interpolación rápida durante F1 (Dash cerrando distancia hasta el rival real)
+    if (step.dashToTarget) {
+      const t = Math.min(1, (cin.stepFrame + 1) / Math.max(1, step.duration));
+      const eased = 1 - (1 - t) * (1 - t);
+      winner.x = cin.startX + (cin.contactX - cin.startX) * eased;
+      cin.focusX = (winner.x + loser.x) * 0.5;
+    }
+
+    // F9: micro-temblor y zoom progresivo en aumento construyendo tensión hasta F10
+    if (Array.isArray(step.progressiveTremor)) {
+      const progress = Math.min(1, cin.stepFrame / Math.max(1, step.duration - 1));
+      const [minShake, maxShake] = step.progressiveTremor;
+      this.renderer.triggerShake(minShake + (maxShake - minShake) * progress, 2);
+      if (step.zoomEnd) {
+        cin.targetZoom = (step.zoom || 1.26) + (step.zoomEnd - (step.zoom || 1.26)) * progress;
+      }
+      if (cin.stepFrame === Math.floor(step.duration * 0.52)) {
+        this.audioSystem?.playSystemCue('finisher_tension_peak');
+      }
+    } else if (step.continuousTremor) {
+      this.renderer.triggerShake(step.continuousTremor, 2);
+    }
+
+    // Ráfagas escalonadas de sangre pixel-art en F10 y F11
+    if (Array.isArray(step.extraBloodFrames) && step.extraBloodFrames.includes(cin.stepFrame)) {
+      if (step.bloodBurst === 'rip') {
+        this.renderer.spawnBloodSplatter(winner.x, winner.y - 118, 24, 1.15);
+        this.renderer.triggerShake(12, 8);
+      } else if (step.bloodBurst === 'halves') {
+        this.renderer.spawnBloodSplatter(winner.x - 58, winner.y - 106, 16, 0.85);
+        this.renderer.spawnBloodSplatter(winner.x + 58, winner.y - 106, 16, 0.85);
+        this.audioSystem?.playSystemCue('finisher_splat');
+      }
+    }
+
+    // Goteo pixel-art continuo en F11 mientras sostiene ambas mitades
+    if (step.bloodDrip && cin.stepFrame > 0 && cin.stepFrame % 5 === 0) {
+      this.renderer.spawnBloodSplatter(winner.x - 58, winner.y - 98, 4, 0.35);
+      this.renderer.spawnBloodSplatter(winner.x + 58, winner.y - 98, 4, 0.35);
+    }
+
+    cin.stepFrame += 1;
+    if (cin.stepFrame >= step.duration) {
+      cin.stepIndex += 1;
+      cin.stepFrame = 0;
+
+      if (cin.stepIndex < cin.steps.length) {
+        this.#applyFinisherStepEffects(cin.steps[cin.stepIndex]);
+        return;
+      }
+
+      // Fin de los 12 frames -> anclar al ganador en F12 (sheetC) y mantener oculto al rival derrotado
+      const lastFrameIdx = Math.max(0, (winner.finisher?.rects?.length || 12) - 1);
+      winner.state = FIGHTER_STATES.FINISHER;
+      winner.finisherFrameIndex = lastFrameIdx;
+      winner.holdFinisherEndPose = true;
+
+      loser.hiddenByFinisher = true;
+      loser.hp = 0;
+      loser.state = FIGHTER_STATES.KO;
+      loser.stateFrame = 0;
+      this.finisherCompleted = true;
+
+      if (this.isTraining) {
+        // Conservar F12 y el banner KENGAN FINISH antes del fundido limpio a negro (18 frames)
+        cin.targetZoom = 1.15;
+        cin.trainingPostVictoryFrames = 24;
+        return;
+      }
+
+      // En combate normal: conservar zoom suave y ambiente dramático sobre F12 sin salto visual
+      cin.targetZoom = 1.15;
+      this.#finishRound('ko', { fromFinisher: true });
+    }
+  }
+
+  #finishRound(trigger = 'ko', options = {}) {
+    const [f1, f2] = this.fighters;
+    const { fromFinisher = false } = options;
     this.hitstopFrames = 0;
     this.phase = 'KO_DELAY';
-    this.phaseTimer = 1.9;
+    this.phaseTimer = fromFinisher ? 1.5 : 1.9;
 
     // 1. Doble K.O.
     if (f1.hp <= 0 && f2.hp <= 0) {
@@ -432,15 +1247,26 @@ export class GameEngine {
       return;
     }
 
-    // 2. K.O. estándar
+    // 2. K.O. estándar o Remate Cinematográfico (KENGAN FINISH)
     if (f1.hp <= 0 || f2.hp <= 0) {
       const winnerIdx = f1.hp <= 0 ? 1 : 0;
       const loserIdx = 1 - winnerIdx;
       this.roundWins[winnerIdx] += 1;
-      this.lastRoundOutcome = { type: 'ko', winnerIdx, reason: 'Victoria por K.O.' };
-      this.bannerText = 'K.O.!';
-      this.#haltFighterOnRoundEnd(this.fighters[winnerIdx], true);
+      this.lastRoundOutcome = {
+        type: 'ko',
+        winnerIdx,
+        reason: fromFinisher
+          ? `Remate ${this.fighters[winnerIdx].config.finisher?.name || 'Kengan Finish'}`
+          : 'Victoria por K.O.'
+      };
+      this.bannerText = fromFinisher ? '' : 'K.O.!';
+      this.#haltFighterOnRoundEnd(this.fighters[winnerIdx], true, {
+        preserveFinisherPose: fromFinisher
+      });
       this.#haltFighterOnRoundEnd(this.fighters[loserIdx], false);
+      if (fromFinisher) {
+        this.fighters[loserIdx].hiddenByFinisher = true;
+      }
       return;
     }
 
@@ -504,7 +1330,7 @@ export class GameEngine {
 
       const winnerIdx = this.roundWins[0] > this.roundWins[1] ? 0 : 1;
       const winner = this.fighters[winnerIdx];
-      this.bannerText = `${winner.config.name.toUpperCase()} GANA!`;
+      this.bannerText = this.finisherCompleted ? '' : `${winner.config.name.toUpperCase()} GANA!`;
       if (this.onMatchEnd) {
         this.onMatchEnd({
           winnerIndex: winnerIdx,

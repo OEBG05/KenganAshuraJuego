@@ -31,6 +31,10 @@ export class Fighter {
     return this.config.stances[this.activeStanceId] || null;
   }
 
+  get finisher() {
+    return this.config.finisher || null;
+  }
+
   resetForRound(startX, facing) {
     this.x = startX;
     this.y = GAME_CONFIG.GROUND_Y;
@@ -68,6 +72,9 @@ export class Fighter {
     this.invulnFrames = 0;
     this.stateActivateFrames = 0;
     this.comboCount = 0;
+    this.hiddenByFinisher = false;
+    this.holdFinisherEndPose = false;
+    this.finisherFrameIndex = 0;
 
     this.activeSpecialState = null;
     this.afterimages = [];
@@ -103,6 +110,15 @@ export class Fighter {
     this.spriteSheet = sheet;
     this.extraSpriteSheets = extraSheets;
     this.animator = new SpriteAnimator(spriteCfg, sheet, extraSheets);
+
+    if (this.config.finisher) {
+      const finSheetKey = this.config.finisher.sheet || 'sheetC';
+      if (!this.extraSpriteSheets[finSheetKey]?.canvas) {
+        console.warn(
+          `[Finisher] ${this.config.name}: la hoja "${finSheetKey}" (${spriteCfg.extraSheets?.[finSheetKey] || 'no definida'}) no cargó correctamente.`
+        );
+      }
+    }
   }
 
   getEffectiveStat(statName) {
@@ -333,7 +349,17 @@ export class Fighter {
       this.facing = opponent.x >= this.x ? 1 : -1;
     }
 
-    // Estados terminales o bloqueados
+    // Estados terminales, mareo de ¡ACÁBALO! o cinemática/pose final de Finisher
+    if (this.state === FIGHTER_STATES.FINISHER || this.holdFinisherEndPose) {
+      return;
+    }
+
+    if (this.state === FIGHTER_STATES.DIZZY) {
+      this.vx *= 0.8;
+      this.#applyPhysics();
+      return;
+    }
+
     if (this.state === FIGHTER_STATES.KO || this.state === FIGHTER_STATES.VICTORY) {
       this.#applyPhysics();
       return;
@@ -755,6 +781,14 @@ export class Fighter {
 
   #resolveAnimKey() {
     const frames = this.config.render.sprite.frames;
+    if ((this.state === FIGHTER_STATES.FINISHER || this.holdFinisherEndPose) && frames?.finisher) {
+      return 'finisher';
+    }
+    if (this.state === FIGHTER_STATES.DIZZY) {
+      return Math.floor(this.stateFrame / 14) % 2 === 0 && frames?.hitstun
+        ? 'hitstun'
+        : 'idle';
+    }
     if (this.state === FIGHTER_STATES.ATTACK && this.currentAttack) {
       return !this.isGrounded() && frames?.[`${this.currentAttack.animation}_air`]
         ? `${this.currentAttack.animation}_air`
@@ -811,6 +845,7 @@ export class Fighter {
   }
 
   render(ctx, options = {}) {
+    if (this.hiddenByFinisher) return;
     const { showHitboxes = false, useDemoChroma = false, impactMode = false } = options;
 
     const animKey = this.#resolveAnimKey();

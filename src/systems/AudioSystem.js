@@ -311,6 +311,14 @@ export class AudioSystem {
     return true;
   }
 
+  playSystemCue(cue) {
+    if (!this.enabled || !cue) return false;
+    if (!this.#canTrigger(`sys:${cue}`, 18)) return false;
+    this.#playRetroSynthCue(cue);
+    this.triggeredCount += 1;
+    return true;
+  }
+
   playFighterCue(fighterConfig, cue) {
     if (!this.enabled || !cue) return false;
 
@@ -694,6 +702,99 @@ export class AudioSystem {
           this.#synthTone(ctx, { type: 'square', freqStart: freq, freqEnd: freq, startAt: t, duration: dur, gainPeak: 0.13 });
           this.#synthTone(ctx, { type: 'triangle', freqStart: freq * 0.5, freqEnd: freq * 0.5, startAt: t, duration: dur, gainPeak: 0.12 });
         });
+        return;
+      }
+
+      case 'finish_him': {
+        // Gong ominoso + golpe dramático arcade para ¡ACÁBALO!
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1900, freqEnd: 320, q: 1.5, startAt: now, duration: 0.22, gainPeak: 0.32 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 146.83, freqEnd: 73.42, startAt: now, duration: 0.52, gainPeak: 0.28 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 220, freqEnd: 110, startAt: now + 0.04, duration: 0.48, gainPeak: 0.32 });
+        this.#synthTone(ctx, { type: 'square', freqStart: 440, freqEnd: 293.66, startAt: now + 0.09, duration: 0.36, gainPeak: 0.16 });
+        return;
+      }
+
+      case 'finisher_hit': {
+        // Impacto seco contundente del combo Kure (F2-F4)
+        const j = jitter(0.05);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 158 * j, freqEnd: 44 * j, startAt: now, duration: 0.13, gainPeak: 0.44 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 290 * j, freqEnd: 68 * j, startAt: now, duration: 0.09, gainPeak: 0.2 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1650 * j, freqEnd: 520 * j, q: 0.95, startAt: now, duration: 0.085, gainPeak: 0.34 });
+        return;
+      }
+
+      case 'finisher_grab': {
+        // Agarre pesado al cuello / mandíbula (F7)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 128, freqEnd: 52, startAt: now, duration: 0.14, gainPeak: 0.36 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 980, freqEnd: 260, q: 1.3, startAt: now, duration: 0.12, gainPeak: 0.28 });
+        return;
+      }
+
+      case 'finisher_tension': {
+        // Tensión muscular + crujido progresivo en F9 (42 frames ~0.70s)
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 62, freqEnd: 178, startAt: now, duration: 0.68, gainPeak: 0.24 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 94, freqEnd: 248, startAt: now, duration: 0.68, gainPeak: 0.22 });
+        [0.02, 0.14, 0.26, 0.37, 0.47, 0.56].forEach((offset, idx) => {
+          const f = 820 + idx * 210;
+          this.#synthNoise(ctx, {
+            filterType: 'bandpass',
+            freqStart: f,
+            freqEnd: f * 0.55,
+            q: 2.5,
+            startAt: now + offset,
+            duration: 0.05,
+            gainPeak: 0.2 + idx * 0.025
+          });
+        });
+        return;
+      }
+
+      case 'finisher_tension_peak': {
+        // Segundo tramo ascendente de crujido justo antes del desgarre F10
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 138, freqEnd: 265, startAt: now, duration: 0.32, gainPeak: 0.22 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1950, freqEnd: 780, q: 2.2, startAt: now, duration: 0.1, gainPeak: 0.26 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2400, freqEnd: 920, q: 2.4, startAt: now + 0.15, duration: 0.1, gainPeak: 0.3 });
+        return;
+      }
+
+      case 'finisher_rip': {
+        // Desgarre visceral + estruendo grave prolongado en F10 (45f + 16f impact)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 170, freqEnd: 22, startAt: now, duration: 0.72, gainPeak: 0.54 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 390, freqEnd: 34, startAt: now, duration: 0.48, gainPeak: 0.3 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2900, freqEnd: 240, q: 0.75, startAt: now, duration: 0.54, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2300, freqEnd: 760, q: 1.1, startAt: now + 0.04, duration: 0.32, gainPeak: 0.34 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1600, freqEnd: 340, q: 0.9, startAt: now + 0.22, duration: 0.26, gainPeak: 0.3 });
+        return;
+      }
+
+      case 'finisher_splat': {
+        // Salpicadura pesada al abrir ambas mitades en F11
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 112, freqEnd: 36, startAt: now, duration: 0.2, gainPeak: 0.36 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1450, freqEnd: 360, q: 1.1, startAt: now, duration: 0.22, gainPeak: 0.32 });
+        return;
+      }
+
+      case 'finisher_chord': {
+        // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
+        const chord = [
+          { freq: 73.42, delay: 0, dur: 1.35, type: 'sawtooth', gain: 0.24 },
+          { freq: 146.83, delay: 0, dur: 1.35, type: 'triangle', gain: 0.28 },
+          { freq: 220.0, delay: 0.06, dur: 1.22, type: 'square', gain: 0.16 },
+          { freq: 293.66, delay: 0.12, dur: 1.15, type: 'square', gain: 0.17 },
+          { freq: 349.23, delay: 0.18, dur: 1.1, type: 'sawtooth', gain: 0.16 },
+          { freq: 587.33, delay: 0.26, dur: 1.05, type: 'triangle', gain: 0.2 }
+        ];
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2100, freqEnd: 380, q: 1.4, startAt: now, duration: 0.22, gainPeak: 0.26 });
+        for (const n of chord) {
+          this.#synthTone(ctx, {
+            type: n.type,
+            freqStart: n.freq,
+            freqEnd: n.freq * 0.992,
+            startAt: now + n.delay,
+            duration: n.dur,
+            gainPeak: n.gain
+          });
+        }
         return;
       }
 

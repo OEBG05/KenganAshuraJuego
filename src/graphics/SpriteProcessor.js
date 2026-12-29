@@ -80,6 +80,34 @@ export class SpriteProcessor {
     const imageData = srcCtx.getImageData(0, 0, width, height);
     const data = imageData.data;
 
+    // Si la hoja ya viene como PNG con canal alfa transparente en el fondo/esquinas,
+    // respetarla intacta sin re-aplicar heurísticas de croma ni despill destructivo.
+    const borderSamples = [
+      0,
+      Math.max(0, width - 1),
+      Math.max(0, (height - 1) * width),
+      Math.max(0, height * width - 1),
+      Math.floor(width * 0.5),
+      Math.max(0, (height - 1) * width + Math.floor(width * 0.5)),
+      Math.floor(height * 0.5) * width,
+      Math.floor(height * 0.5) * width + Math.max(0, width - 1)
+    ];
+    let transparentBorderHits = 0;
+    for (const pxIdx of borderSamples) {
+      if (data[pxIdx * 4 + 3] === 0) {
+        transparentBorderHits += 1;
+      }
+    }
+    if (transparentBorderHits >= 4) {
+      outCtx.putImageData(imageData, 0, 0);
+      return {
+        canvas: outCanvas,
+        width,
+        height,
+        removedPixels: 0
+      };
+    }
+
     let removedPixels = 0;
     const isGreenChroma = keyRgb.g > keyRgb.r + 60 && keyRgb.g > keyRgb.b + 60;
     const featherMax = tolerance + Math.max(1, feather);
@@ -98,13 +126,20 @@ export class SpriteProcessor {
 
       // Evita borrar blancos/grises claros o rayos cian cuando la clave es verde puro
       const greenDominant = !isGreenChroma || (g > r + 24 && g > b + 24);
-      // Limpia también sombras verde oscuro pintadas directamente sobre el croma #00FF00
+      // Limpia sombras verde oscuro y bordes negros comprimidos en .jpg sobre croma #00FF00
       const darkGreenShadow =
-        isGreenChroma && g > 58 && r < 40 && b < 36 && g > r * 2.4 && g > b * 2.8;
+        isGreenChroma && g > 54 && r < 40 && b < 36 && g > r * 2.3 && g > b * 2.6;
+      const jpegBlackGreenFringe =
+        isGreenChroma && g > 24 && r < 30 && b < 28 && g > r * 2.0 && g > b * 2.2;
 
       if ((dist <= tolerance && greenDominant) || darkGreenShadow) {
         data[i + 3] = 0;
         removedPixels += 1;
+      } else if (jpegBlackGreenFringe) {
+        const maxRB = Math.max(r, b);
+        const greenExcess = g - maxRB;
+        data[i + 1] = maxRB;
+        data[i + 3] = Math.round(a * Math.max(0, 1 - greenExcess / 42));
       } else if (dist <= featherMax && greenDominant) {
         const factor = Math.max(0.05, Math.min(1, (dist - tolerance) / (featherMax - tolerance)));
         data[i + 3] = Math.round(a * factor);
@@ -119,8 +154,9 @@ export class SpriteProcessor {
         } else if (despill) {
           data[i + 1] = Math.min(g, Math.max(r, b));
         }
-      } else if (despill && isGreenChroma && g > Math.max(r, b) + 18 && dist < featherMax * 1.45) {
-        data[i + 1] = Math.min(g, Math.round((Math.max(r, b) + g) * 0.5));
+      } else if (despill && isGreenChroma && g > Math.max(r, b) + 14 && dist < featherMax * 1.55) {
+        const maxRB = Math.max(r, b);
+        data[i + 1] = Math.min(g, Math.round(maxRB * 0.85 + g * 0.15));
       }
     }
 

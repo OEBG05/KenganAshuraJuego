@@ -34,8 +34,14 @@ export class SpriteAnimator {
     if (Array.isArray(entry.rects) && entry.rects.length > 0) {
       let idx = 0;
 
-      // Selección dinámica por fase vertical del salto (despegue -> ascenso -> cumbre -> caída)
-      if (entry.byVerticalVelocity && fighter && entry.rects.length >= 4) {
+      // Control directo por índice de paso durante cinemática de Finisher (F1..F12) y pose final fija
+      if (animKey === 'finisher' && fighter) {
+        if (fighter.holdFinisherEndPose) {
+          idx = entry.rects.length - 1;
+        } else if (Number.isInteger(fighter.finisherFrameIndex)) {
+          idx = Math.max(0, Math.min(entry.rects.length - 1, fighter.finisherFrameIndex));
+        }
+      } else if (entry.byVerticalVelocity && fighter && entry.rects.length >= 4) {
         const vy = Number(fighter.vy ?? 0);
         if (stateFrame < 4) {
           idx = 0; // Impulso inicial
@@ -182,7 +188,11 @@ export class SpriteAnimator {
     const dy = Math.round(-drawH * anchorY + (rect.offsetY || 0) * scale);
 
     const vfx = activeState?.visualEffects;
-    const useTint = !impactMode && Boolean(vfx?.spriteTint?.enabled && vfx.spriteTint.opacity > 0);
+    const isFinisherPose = animKey === 'finisher';
+    const useTint =
+      !impactMode &&
+      !isFinisherPose &&
+      Boolean(vfx?.spriteTint?.enabled && vfx.spriteTint.opacity > 0);
     const useSubCanvas = useTint || Array.isArray(rect.maskOut);
     const sourceCanvas = useSubCanvas
       ? this.#prepareTintedSubCanvas(

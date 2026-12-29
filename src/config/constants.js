@@ -12,6 +12,16 @@ export const GAME_CONFIG = Object.freeze({
   MAX_METER: 100
 });
 
+export const MATCH_PHASES = Object.freeze({
+  IDLE: 'IDLE',
+  INTRO: 'INTRO',
+  FIGHT: 'FIGHT',
+  FINISHER_WINDOW: 'FINISHER_WINDOW',
+  FINISHER_CINEMATIC: 'FINISHER_CINEMATIC',
+  KO_DELAY: 'KO_DELAY',
+  MATCH_END: 'MATCH_END'
+});
+
 export const FIGHTER_STATES = Object.freeze({
   IDLE: 'idle',
   WALK_FORWARD: 'walk_forward',
@@ -26,6 +36,8 @@ export const FIGHTER_STATES = Object.freeze({
   HITSTUN: 'hitstun',
   KNOCKDOWN: 'knockdown',
   WAKEUP: 'wakeup',
+  DIZZY: 'dizzy',
+  FINISHER: 'finisher',
   KO: 'ko',
   VICTORY: 'victory',
   STATE_ACTIVATE: 'state_activate'

@@ -8,8 +8,11 @@ export class Renderer {
     this.shakeFrames = 0;
     this.shakeMagnitude = 0;
     this.particles = [];
+    this.bloodParticles = [];
     this.callouts = [];
     this.hpTrails = [1, 1];
+    this.finisherZoom = 1;
+    this.uiTick = 0;
 
     // Canvas temporal reutilizable para siluetas manga de alto contraste (0 asignaciones por frame)
     this.silhouetteCanvas = null;
@@ -50,8 +53,11 @@ export class Renderer {
     this.shakeFrames = 0;
     this.shakeMagnitude = 0;
     this.particles = [];
+    this.bloodParticles = [];
     this.callouts = [];
     this.hpTrails = [1, 1];
+    this.finisherZoom = 1;
+    this.uiTick = 0;
   }
 
   triggerShake(magnitude = 8, frames = 10) {
@@ -76,6 +82,26 @@ export class Renderer {
     }
   }
 
+  spawnBloodSplatter(x, y, count = 28, spreadScale = 1) {
+    const palette = ['#dc2626', '#991b1b', '#ef4444', '#7f1d1d', '#450a0a'];
+    for (let i = 0; i < count; i += 1) {
+      const angle = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
+      const speed = (3.5 + Math.random() * 9.5) * spreadScale;
+      const size = 3 + Math.floor(Math.random() * 6);
+      this.bloodParticles.push({
+        x: x + (Math.random() - 0.5) * 20,
+        y: y + (Math.random() - 0.5) * 22,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.4,
+        life: 36 + Math.floor(Math.random() * 34),
+        maxLife: 70,
+        size,
+        color: palette[i % palette.length],
+        grounded: false
+      });
+    }
+  }
+
   spawnCallout(x, y, text, color = '#fde68a') {
     this.callouts.push({
       x,
@@ -88,6 +114,7 @@ export class Renderer {
   }
 
   updateEffects() {
+    this.uiTick += 1;
     if (this.shakeFrames > 0) {
       this.shakeFrames -= 1;
       if (this.shakeFrames === 0) this.shakeMagnitude = 0;
@@ -100,6 +127,24 @@ export class Renderer {
       p.vy += 0.28;
       p.life -= 1;
       if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.bloodParticles.length - 1; i >= 0; i -= 1) {
+      const bp = this.bloodParticles[i];
+      if (!bp.grounded) {
+        bp.x += bp.vx;
+        bp.y += bp.vy;
+        bp.vx *= 0.97;
+        bp.vy += 0.46;
+        if (bp.y >= GAME_CONFIG.GROUND_Y + 2) {
+          bp.y = GAME_CONFIG.GROUND_Y + 2 + (i % 3);
+          bp.vx = 0;
+          bp.vy = 0;
+          bp.grounded = true;
+        }
+      }
+      bp.life -= 1;
+      if (bp.life <= 0) this.bloodParticles.splice(i, 1);
     }
 
     for (let i = this.callouts.length - 1; i >= 0; i -= 1) {
@@ -118,7 +163,10 @@ export class Renderer {
       bannerText,
       showHitboxes,
       useDemoChroma,
-      impactFrame
+      impactFrame,
+      finisherWindow,
+      finisherCinematic,
+      screenFadeAlpha = 0
     } = matchState;
     const ctx = this.ctx;
     const W = GAME_CONFIG.CANVAS_WIDTH;
@@ -126,45 +174,97 @@ export class Renderer {
 
     const [f1, f2] = fighters;
 
-    // Cámara centrada entre ambos luchadores
-    const midpoint = (f1.x + f2.x) * 0.5;
+    // Cámara centrada entre ambos luchadores o enfocada en el ejecutor del Finisher
+    const rawFocusX = finisherCinematic
+      ? finisherCinematic.focusX
+      : (f1.x + f2.x) * 0.5;
     const minCam = W * 0.5;
     const maxCam = GAME_CONFIG.STAGE_WIDTH - W * 0.5;
-    const targetCam = Math.max(minCam, Math.min(maxCam, midpoint));
-    this.cameraX += (targetCam - this.cameraX) * 0.16;
+    const targetCam = Math.max(minCam, Math.min(maxCam, rawFocusX));
+    this.cameraX += (targetCam - this.cameraX) * (finisherCinematic ? 0.22 : 0.16);
+
+    const desiredZoom = finisherCinematic ? (finisherCinematic.targetZoom || 1.18) : 1;
+    this.finisherZoom += (desiredZoom - this.finisherZoom) * 0.18;
+    if (Math.abs(this.finisherZoom - 1) < 0.002 && !finisherCinematic) {
+      this.finisherZoom = 1;
+    }
 
     const shakeX = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
     const shakeY = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
     const camOffsetX = W * 0.5 - this.cameraX + shakeX;
     const camOffsetY = shakeY;
 
-    // Ordenar para que quien ataca se dibuje encima
-    const ordered = f1.state === FIGHTER_STATES.ATTACK && f2.state !== FIGHTER_STATES.ATTACK
-      ? [f2, f1]
-      : [f1, f2];
+    // Ordenar para que quien ataca o ejecuta el Finisher se dibuje encima
+    const p1OnTop =
+      f1.state === FIGHTER_STATES.FINISHER ||
+      f1.holdFinisherEndPose ||
+      (f1.state === FIGHTER_STATES.ATTACK &&
+        f2.state !== FIGHTER_STATES.ATTACK &&
+        f2.state !== FIGHTER_STATES.FINISHER &&
+        !f2.holdFinisherEndPose);
+    const ordered = p1OnTop ? [f2, f1] : [f1, f2];
 
     ctx.save();
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Mundo: Impact Frame estilo manga/anime o escenario normal
+    // 1. Mundo: Impact Frame estilo manga/anime o escenario (con cámara cinematográfica si hay Finisher)
     if (impactFrame && impactFrame.framesLeft > 0) {
       this.#renderImpactWorld(ctx, matchState, ordered, camOffsetX, camOffsetY);
     } else {
+      const focusScreenX = Math.max(80, Math.min(W - 80, rawFocusX + camOffsetX));
+      const focusScreenY =
+        (finisherCinematic?.focusY ?? GAME_CONFIG.GROUND_Y - 104) + camOffsetY;
+
       ctx.save();
+      if (this.finisherZoom > 1.002) {
+        ctx.translate(focusScreenX, focusScreenY);
+        ctx.scale(this.finisherZoom, this.finisherZoom);
+        ctx.translate(-focusScreenX, -focusScreenY);
+      }
+
       ctx.translate(camOffsetX, camOffsetY);
       this.#drawArena(ctx);
+
+      if (finisherWindow) {
+        const dizzyLoser = fighters[finisherWindow.loserIdx];
+        this.#drawFinisherStageDim(ctx, dizzyLoser?.x ?? rawFocusX, 0.45, '#dc2626');
+      } else if (finisherCinematic) {
+        const execWinner = fighters[finisherCinematic.winnerIdx];
+        this.#drawFinisherStageDim(ctx, execWinner?.x ?? rawFocusX, 0.68, '#e11d48');
+      }
+
       this.#drawShadows(ctx, fighters);
 
       for (const fighter of ordered) {
+        if (fighter.hiddenByFinisher) continue;
         fighter.render(ctx, { showHitboxes, useDemoChroma });
       }
 
+      if (finisherWindow) {
+        const dizzyLoser = fighters[finisherWindow.loserIdx];
+        if (dizzyLoser && !dizzyLoser.hiddenByFinisher) {
+          this.#drawDizzyStars(ctx, dizzyLoser);
+        }
+      }
+
+      this.#drawBloodParticles(ctx);
       this.#drawParticles(ctx);
       this.#drawCallouts(ctx);
       ctx.restore();
+
+      if (finisherCinematic) {
+        this.#drawCinematicVignette(
+          ctx,
+          W,
+          H,
+          finisherCinematic.darkFlashFrames,
+          finisherCinematic.hitFlashFrames,
+          finisherCinematic.hitFlashColor
+        );
+      }
     }
 
-    // 2. HUD fijo en pantalla (siempre legible encima del Impact Frame)
+    // 2. HUD fijo en pantalla (siempre legible encima)
     this.#drawHud(
       ctx,
       f1,
@@ -176,9 +276,21 @@ export class Renderer {
       matchState.mode
     );
 
-    // 3. Banner central de ronda / K.O.
-    if (bannerText) {
+    // 3. Banners retro de Finisher (¡ACÁBALO! / KENGAN FINISH) o banner central estándar
+    if (finisherWindow) {
+      this.#drawFinishHimBanner(ctx, finisherWindow);
+    } else if (finisherCinematic?.showFinishBanner) {
+      this.#drawKenganFinishBanner(ctx, finisherCinematic);
+    } else if (bannerText) {
       this.#drawCenterBanner(ctx, bannerText);
+    }
+
+    // 4. Fundido a negro suave (usado en el reinicio post-Fatality de Modo Entrenamiento)
+    if (screenFadeAlpha > 0.005) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, screenFadeAlpha)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     }
 
     ctx.restore();
@@ -201,10 +313,12 @@ export class Renderer {
     // - special_t (6f): blanco 2f -> negro 4f
     // - parry (5f): blanco 2f -> negro 3f
     let isWhiteBg = false;
+    const koBlockSize = total >= 16 ? 4 : 3;
+    const superWhiteThreshold = total >= 8 ? 3 : 2;
     if (type === 'ko') {
-      isWhiteBg = Math.floor(elapsed / 3) % 2 === 0;
+      isWhiteBg = Math.floor(elapsed / koBlockSize) % 2 === 0;
     } else if (type === 'super') {
-      isWhiteBg = elapsed < 3;
+      isWhiteBg = elapsed < superWhiteThreshold;
     } else {
       isWhiteBg = elapsed < 2;
     }
@@ -213,7 +327,7 @@ export class Renderer {
     const sx = Math.max(56, Math.min(W - 56, impactFrame.x + camOffsetX));
     const sy = Math.max(56, Math.min(H - 56, impactFrame.y + camOffsetY));
 
-    // Micro-zoom calibrado por nivel: ko 1.09x > super 1.07x > special_t 1.05x > parry 1.035x
+    // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
       type === 'ko'
         ? 1.09
@@ -231,8 +345,14 @@ export class Renderer {
             ? 1.06
             : 0.92;
     const progressRatio = left / total;
-    const zoom = 1 + (peakZoom - 1) * (0.68 + 0.32 * progressRatio);
-    const panelBlock = type === 'ko' ? Math.floor(elapsed / 3) : elapsed < (type === 'super' ? 3 : 2) ? 0 : 1;
+    const baseZoom = matchState.finisherCinematic ? Math.max(1, this.finisherZoom) : 1;
+    const zoom = baseZoom * (1 + (peakZoom - 1) * (0.68 + 0.32 * progressRatio));
+    const panelBlock =
+      type === 'ko'
+        ? Math.floor(elapsed / koBlockSize)
+        : elapsed < (type === 'super' ? superWhiteThreshold : 2)
+          ? 0
+          : 1;
 
     // 1. Fondo manga sólido (blanco puro o negro tinta, ocultando al 100% el escenario)
     ctx.fillStyle = isWhiteBg ? '#ffffff' : '#050505';
@@ -394,6 +514,7 @@ export class Renderer {
 
       // Procesar cada luchador por separado para que al superponerse no se fundan en una sola mancha
       for (const fighter of ordered) {
+        if (fighter.hiddenByFinisher) continue;
         silCtx.setTransform(1, 0, 0, 1, 0, 0);
         silCtx.globalCompositeOperation = 'source-over';
         silCtx.clearRect(0, 0, W, H);
@@ -650,6 +771,7 @@ export class Renderer {
 
   #drawShadows(ctx, fighters) {
     for (const f of fighters) {
+      if (f.hiddenByFinisher) continue;
       const heightOff = Math.max(0, GAME_CONFIG.GROUND_Y - f.y);
       const scale = Math.max(0.45, 1 - heightOff / 260);
       ctx.save();
@@ -659,6 +781,207 @@ export class Renderer {
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  #drawBloodParticles(ctx) {
+    if (this.bloodParticles.length === 0) return;
+    ctx.save();
+    for (const bp of this.bloodParticles) {
+      const alpha = Math.min(1, (bp.life / bp.maxLife) * 1.4);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bp.color;
+      // Pixel-art cuadrado nítido para salpicadura estilo arcade 16-bit
+      const px = Math.round(bp.x - bp.size * 0.5);
+      const py = Math.round(bp.y - bp.size * 0.5);
+      const h = bp.grounded ? Math.max(2, Math.round(bp.size * 0.45)) : bp.size;
+      const w = bp.grounded ? Math.round(bp.size * 1.55) : bp.size;
+      ctx.fillRect(px, py, w, h);
+    }
+    ctx.restore();
+  }
+
+  #drawFinisherStageDim(ctx, spotWorldX, dimAlpha = 0.55, spotColor = '#e11d48') {
+    const SW = GAME_CONFIG.STAGE_WIDTH;
+    const H = GAME_CONFIG.CANVAS_HEIGHT;
+    const GY = GAME_CONFIG.GROUND_Y;
+
+    ctx.save();
+    ctx.fillStyle = `rgba(4, 3, 10, ${dimAlpha})`;
+    ctx.fillRect(-120, -80, SW + 240, H + 160);
+
+    // Foco dramático cenital sobre la víctima / ejecutor
+    const cone = ctx.createRadialGradient(spotWorldX, GY - 95, 24, spotWorldX, GY - 80, 290);
+    cone.addColorStop(0, 'rgba(225, 29, 72, 0.22)');
+    cone.addColorStop(0.5, 'rgba(147, 51, 234, 0.11)');
+    cone.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = cone;
+    ctx.fillRect(spotWorldX - 310, 0, 620, H);
+
+    ctx.strokeStyle = spotColor;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(spotWorldX, GY + 3, 115, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  #drawCinematicVignette(ctx, W, H, darkFlashFrames = 0, hitFlashFrames = 0, hitFlashColor = '#ffffff') {
+    ctx.save();
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.54, H * 0.22, W * 0.5, H * 0.54, W * 0.68);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(0.68, 'rgba(5, 3, 12, 0.28)');
+    vig.addColorStop(1, 'rgba(2, 2, 7, 0.78)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Barras letterbox sutiles arriba y abajo sin tapar el HUD
+    ctx.fillStyle = 'rgba(3, 3, 8, 0.42)';
+    ctx.fillRect(0, 0, W, 14);
+    ctx.fillRect(0, H - 14, W, 14);
+
+    // Micro-destello oscuro/carmesí en la transición F1 -> F2 al ocultar al rival real
+    if (darkFlashFrames > 0) {
+      const ratio = Math.min(1, darkFlashFrames / 4);
+      ctx.fillStyle = `rgba(10, 3, 14, ${0.72 * ratio})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `rgba(255, 30, 56, ${0.85 * ratio})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(4, 4, W - 8, H - 8);
+    }
+
+    // Micro-destello blanco/rojo al inicio de cada golpe del combo (F2–F6)
+    if (hitFlashFrames > 0) {
+      const ratio = Math.min(1, hitFlashFrames / 3);
+      ctx.globalAlpha = 0.28 * ratio;
+      ctx.fillStyle = hitFlashColor;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 0.7 * ratio;
+      ctx.strokeStyle = hitFlashColor;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, W - 8, H - 8);
+    }
+    ctx.restore();
+  }
+
+  #drawDizzyStars(ctx, fighter) {
+    const box = fighter.getWorldHurtbox();
+    const cx = fighter.x;
+    const cy = box.y - 16;
+    const t = this.uiTick * 0.13;
+
+    ctx.save();
+    for (let i = 0; i < 3; i += 1) {
+      const angle = t + (i * Math.PI * 2) / 3;
+      const sx = cx + Math.cos(angle) * 26;
+      const sy = cy + Math.sin(angle) * 7;
+      ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#f87171';
+      ctx.strokeStyle = '#050505';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  #drawFinishHimBanner(ctx, finisherWindow) {
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const centerY = 166;
+    const pulse = 1 + 0.045 * Math.sin(this.uiTick * 0.28);
+    const ratio = Math.max(0, Math.min(1, finisherWindow.framesLeft / Math.max(1, finisherWindow.totalFrames)));
+
+    ctx.save();
+    // Franja arcade oscura con bordes carmesí/dorado
+    ctx.fillStyle = 'rgba(7, 4, 12, 0.82)';
+    ctx.fillRect(W * 0.5 - 310, centerY - 46, 620, 102);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(W * 0.5 - 310, centerY - 46, 620, 102);
+
+    // Barra de tiempo restante de la ventana ¡ACÁBALO!
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(W * 0.5 - 240, centerY + 42, 480, 5);
+    ctx.fillStyle = ratio > 0.3 ? '#ef4444' : '#fbbf24';
+    ctx.fillRect(W * 0.5 - 240, centerY + 42, 480 * ratio, 5);
+
+    // Título retro ¡ACÁBALO!
+    ctx.save();
+    ctx.translate(W * 0.5, centerY - 6);
+    ctx.scale(pulse, pulse);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 54px Impact, "Arial Black", "Segoe UI", sans-serif';
+
+    ctx.fillStyle = '#050505';
+    ctx.fillText('¡ACÁBALO!', 5, 5);
+    ctx.strokeStyle = '#050505';
+    ctx.lineWidth = 8;
+    ctx.strokeText('¡ACÁBALO!', 0, 0);
+
+    const textGrad = ctx.createLinearGradient(0, -26, 0, 26);
+    textGrad.addColorStop(0, '#fef08a');
+    textGrad.addColorStop(0.45, '#f97316');
+    textGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = textGrad;
+    ctx.fillText('¡ACÁBALO!', 0, 0);
+    ctx.restore();
+
+    // Comando discreto debajo
+    ctx.textAlign = 'center';
+    ctx.font = '800 14px Consolas, "Courier New", monospace';
+    ctx.fillStyle = '#fca5a5';
+    ctx.fillText(finisherWindow.commandHint || '↓ ↓ → + R', W * 0.5, centerY + 29);
+
+    ctx.restore();
+  }
+
+  #drawKenganFinishBanner(ctx, finisherCinematic) {
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const age = Math.max(0, finisherCinematic.finishBannerAge || 0);
+    const slamT = Math.min(1, age / 9);
+    const scale = 1.48 - 0.48 * (1 - (1 - slamT) * (1 - slamT));
+    const centerY = 172;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(5, 3, 10, 0.86)';
+    ctx.fillRect(0, centerY - 56, W, 114);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, centerY - 58, W, 4);
+    ctx.fillRect(0, centerY + 56, W, 4);
+
+    ctx.save();
+    ctx.translate(W * 0.5, centerY - 6);
+    ctx.scale(scale, scale);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 62px Impact, "Arial Black", "Segoe UI", sans-serif';
+
+    // Sombra retro escalonada estilo arcade 90s
+    ctx.fillStyle = '#450a0a';
+    ctx.fillText('KENGAN FINISH', 6, 6);
+    ctx.strokeStyle = '#050505';
+    ctx.lineWidth = 9;
+    ctx.strokeText('KENGAN FINISH', 0, 0);
+
+    const grad = ctx.createLinearGradient(0, -30, 0, 30);
+    grad.addColorStop(0, '#fef9c3');
+    grad.addColorStop(0.35, '#f59e0b');
+    grad.addColorStop(0.75, '#ef4444');
+    grad.addColorStop(1, '#991b1b');
+    ctx.fillStyle = grad;
+    ctx.fillText('KENGAN FINISH', 0, 0);
+    ctx.restore();
+
+    if (finisherCinematic.finisherName) {
+      ctx.textAlign = 'center';
+      ctx.font = '800 14px Consolas, "Courier New", monospace';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(`★  ${finisherCinematic.finisherName.toUpperCase()}  ★`, W * 0.5, centerY + 38);
+    }
+
+    ctx.restore();
   }
 
   #drawParticles(ctx) {

@@ -341,6 +341,60 @@ function normalizeSpriteFrames(rawFrames) {
   return frames;
 }
 
+function normalizeFinisherRect(rect, defaultSheet) {
+  if (!rect || typeof rect !== 'object') return null;
+  const out = {
+    sheet: String(rect.sheet || defaultSheet || 'sheetC'),
+    x: Math.round(Number(rect.x ?? 0)),
+    y: Math.round(Number(rect.y ?? 0)),
+    width: Math.max(1, Math.round(Number(rect.width ?? 96))),
+    height: Math.max(1, Math.round(Number(rect.height ?? 96)))
+  };
+  if (rect.scale !== undefined) out.scale = Number(rect.scale);
+  if (rect.anchorX !== undefined) out.anchorX = Number(rect.anchorX);
+  if (rect.anchorY !== undefined) out.anchorY = Number(rect.anchorY);
+  if (rect.offsetX !== undefined) out.offsetX = Number(rect.offsetX);
+  if (rect.offsetY !== undefined) out.offsetY = Number(rect.offsetY);
+  if (Array.isArray(rect.maskOut) && rect.maskOut.length > 0) {
+    out.maskOut = rect.maskOut.map((m) => ({
+      x: Math.round(Number(m.x ?? 0)),
+      y: Math.round(Number(m.y ?? 0)),
+      width: Math.max(1, Math.round(Number(m.width ?? 1))),
+      height: Math.max(1, Math.round(Number(m.height ?? 1)))
+    }));
+  }
+  return out;
+}
+
+function normalizeFinisher(rawFinisher) {
+  if (!rawFinisher || typeof rawFinisher !== 'object') return null;
+  const sheet = String(rawFinisher.sheet || 'sheetC');
+  const rects = Array.isArray(rawFinisher.rects)
+    ? rawFinisher.rects.map((r) => normalizeFinisherRect(r, sheet)).filter(Boolean)
+    : [];
+  if (rects.length === 0) return null;
+
+  return {
+    name: String(rawFinisher.name || 'KENGAN FINISHER'),
+    command:
+      Array.isArray(rawFinisher.command) && rawFinisher.command.length > 0
+        ? rawFinisher.command.map((c) => String(c))
+        : ['down', 'down', 'forward', 'super'],
+    commandLabel: String(rawFinisher.commandLabel || '↓ ↓ → + R'),
+    maxRange: Math.max(80, Number(rawFinisher.maxRange ?? 340)),
+    sheet,
+    scale: rawFinisher.scale !== undefined ? Number(rawFinisher.scale) : null,
+    contactOffset: Number(rawFinisher.contactOffset ?? 78),
+    kneelShiftX: Number(rawFinisher.kneelShiftX ?? 42),
+    hideOpponentFromStep: Math.max(0, Math.round(Number(rawFinisher.hideOpponentFromStep ?? 1))),
+    stepDurations: Array.isArray(rawFinisher.stepDurations)
+      ? rawFinisher.stepDurations.map((d) => Math.max(1, Math.round(Number(d) || 12)))
+      : null,
+    rects,
+    steps: Array.isArray(rawFinisher.steps) ? rawFinisher.steps.map((s) => ({ ...s })) : null
+  };
+}
+
 export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
   if (!raw || typeof raw !== 'object') {
     throw new Error(`${sourceFile}: El archivo no contiene un objeto JSON válido.`);
@@ -426,6 +480,16 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
       }
     : null;
 
+  const finisher = normalizeFinisher(raw.finisher);
+  if (finisher && !render.sprite.frames.finisher) {
+    render.sprite.frames.finisher = {
+      sheet: finisher.sheet,
+      fps: 10,
+      loop: false,
+      rects: finisher.rects
+    };
+  }
+
   return {
     sourceFile,
     id: String(raw.id),
@@ -441,6 +505,7 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
     audio,
     attacks,
     specialStates,
+    finisher,
     stances: normalizeStances(raw.stances),
     defaultStance: raw.defaultStance ? String(raw.defaultStance) : null
   };

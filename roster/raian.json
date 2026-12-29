@@ -1153,7 +1153,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/raian2.jpg"
+        "sheetB": "./assets/sprites/raian2.jpg",
+        "sheetC": "./assets/sprites/raian_finisher.png"
       }
     }
   },
@@ -1561,5 +1562,196 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "KURE CLAN FINISHER",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.978,
+    "contactOffset": 64,
+    "kneelShiftX": 38,
+    "hideOpponentFromStep": 1,
+    "stepDurations": [12, 18, 18, 18, 18, 26, 28, 30, 42, 45, 38, 95],
+    "rects": [
+      {
+        "x": 12,
+        "y": 110,
+        "width": 141,
+        "height": 140,
+        "anchorX": 0.589,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 136,
+            "y": 115,
+            "width": 5,
+            "height": 23
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 147,
+        "y": 98,
+        "width": 196,
+        "height": 153,
+        "anchorX": 0.333,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 0,
+            "y": 40,
+            "width": 5,
+            "height": 25
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 346,
+        "y": 98,
+        "width": 168,
+        "height": 153,
+        "anchorX": 0.32,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 163,
+            "y": 128,
+            "width": 5,
+            "height": 21
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 508,
+        "y": 104,
+        "width": 160,
+        "height": 147,
+        "anchorX": 0.38,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 0,
+            "y": 39,
+            "width": 5,
+            "height": 25
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 675,
+        "y": 91,
+        "width": 181,
+        "height": 161,
+        "anchorX": 0.289,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 174,
+            "y": 135,
+            "width": 7,
+            "height": 22
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 848,
+        "y": 86,
+        "width": 168,
+        "height": 166,
+        "anchorX": 0.318,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 0,
+            "y": 37,
+            "width": 7,
+            "height": 19
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 12,
+        "y": 363,
+        "width": 149,
+        "height": 171,
+        "anchorX": 0.341,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 191,
+        "y": 372,
+        "width": 137,
+        "height": 163,
+        "anchorX": 0.401,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 361,
+        "y": 380,
+        "width": 138,
+        "height": 158,
+        "anchorX": 0.384,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 525,
+        "y": 329,
+        "width": 139,
+        "height": 209,
+        "anchorX": 0.522,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 675,
+        "y": 347,
+        "width": 187,
+        "height": 188,
+        "anchorX": 0.492,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 179,
+            "y": 153,
+            "width": 8,
+            "height": 21
+          }
+        ],
+        "sheet": "sheetC"
+      },
+      {
+        "x": 853,
+        "y": 345,
+        "width": 165,
+        "height": 193,
+        "anchorX": 0.524,
+        "anchorY": 0.99,
+        "maskOut": [
+          {
+            "x": 0,
+            "y": 50,
+            "width": 8,
+            "height": 49
+          }
+        ],
+        "sheet": "sheetC"
+      }
+    ]
+  }
 }
