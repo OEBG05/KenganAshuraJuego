@@ -109,6 +109,10 @@ export class InputManager {
     const tapLeft = this.doubleTapFlags.has(playerIndex === 0 ? 'p1Left' : 'p2Left');
     const tapRight = this.doubleTapFlags.has(playerIndex === 0 ? 'p1Right' : 'p2Right');
 
+    const leftJustPressed = this.justPressed.has(map.left);
+    const rightJustPressed = this.justPressed.has(map.right);
+    const backJustPressed = facing === 1 ? leftJustPressed : rightJustPressed;
+
     const dashPressed = this.justPressed.has(map.dash);
     const dashForward = (facing === 1 ? tapRight : tapLeft) || (dashPressed && !back);
     const dashBack = (facing === 1 ? tapLeft : tapRight) || (dashPressed && back);
@@ -116,6 +120,8 @@ export class InputManager {
     return {
       forward,
       back,
+      backJustPressed,
+      dashKeyPressed: dashPressed,
       up: this.held.has(map.up),
       down: this.held.has(map.down),
       dashForward,

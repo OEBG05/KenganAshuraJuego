@@ -44,6 +44,8 @@ export class Fighter {
 
     this.currentAttack = null;
     this.currentAttackKey = null;
+    this.isAirAttack = false;
+    this.hasUsedAirAttack = false;
     this.attackHitCount = 0;
     this.hasHitCurrentSwing = false;
     this.attackArmorHitsLeft = 0;
@@ -51,10 +53,17 @@ export class Fighter {
 
     this.hitstunFrames = 0;
     this.blockstunFrames = 0;
+    this.crouchBlocking = false;
+    this.wasHoldingBack = false;
+    this.parryWindowFrames = 0;
+    this.parryCooldownFrames = 0;
+    this.parryStateFrames = 0;
+    this.parryGraceFrames = 0;
     this.dashTimer = 0;
     this.knockdownFrames = 0;
     this.wakeupFrames = 0;
     this.landingFrames = 0;
+    this.landingLockFrames = 0;
     this.holdingDown = false;
     this.invulnFrames = 0;
     this.stateActivateFrames = 0;
@@ -152,7 +161,17 @@ export class Fighter {
     if (!this.isGrounded()) {
       return this.getWorldBox(this.config.hurtboxes.airborne);
     }
-    if (this.state === FIGHTER_STATES.CROUCH || this.state === FIGHTER_STATES.KNOCKDOWN) {
+    const isCrouchAttack =
+      this.state === FIGHTER_STATES.ATTACK &&
+      (this.currentAttackKey === 'crouch_light' || this.currentAttackKey === 'crouch_heavy');
+    const isCrouchBlock =
+      this.state === FIGHTER_STATES.BLOCK && (this.crouchBlocking || this.holdingDown);
+    if (
+      this.state === FIGHTER_STATES.CROUCH ||
+      this.state === FIGHTER_STATES.KNOCKDOWN ||
+      isCrouchAttack ||
+      isCrouchBlock
+    ) {
       return this.getWorldBox(this.config.hurtboxes.crouching);
     }
     return this.getWorldBox(this.config.hurtboxes.standing);
@@ -206,6 +225,7 @@ export class Fighter {
   }
 
   canAct() {
+    if (this.landingLockFrames > 0) return false;
     return (
       this.state === FIGHTER_STATES.IDLE ||
       this.state === FIGHTER_STATES.WALK_FORWARD ||
@@ -215,10 +235,25 @@ export class Fighter {
     );
   }
 
+  canGuardOrParry() {
+    if (!this.isGrounded()) return false;
+    return (
+      this.state === FIGHTER_STATES.IDLE ||
+      this.state === FIGHTER_STATES.WALK_FORWARD ||
+      this.state === FIGHTER_STATES.WALK_BACK ||
+      this.state === FIGHTER_STATES.CROUCH ||
+      this.state === FIGHTER_STATES.BLOCK ||
+      this.state === FIGHTER_STATES.PARRY
+    );
+  }
+
   startAttack(attackKey) {
     const attack = this.getEffectiveAttack(attackKey);
     if (!attack) return false;
     if (attack.meterCost > 0 && this.meter < attack.meterCost) return false;
+
+    const airborne = !this.isGrounded();
+    if (airborne && this.hasUsedAirAttack) return false;
 
     if (attack.meterCost > 0) {
       this.meter = Math.max(0, this.meter - attack.meterCost);
@@ -228,12 +263,19 @@ export class Fighter {
     this.stateFrame = 0;
     this.currentAttack = attack;
     this.currentAttackKey = attackKey;
+    this.isAirAttack = airborne;
+    if (airborne) {
+      this.hasUsedAirAttack = true;
+    }
+    this.crouchBlocking = false;
+    this.parryWindowFrames = 0;
+    this.parryGraceFrames = 0;
     this.hasHitCurrentSwing = false;
     this.attackHitCount = 0;
     this.lastMultiHitIndex = -1;
     this.attackArmorHitsLeft = attack.superArmor ? attack.superArmor.maxHits : 0;
 
-    if (this.isGrounded() && !attack.movement) {
+    if (!airborne && !attack.movement) {
       this.vx = 0;
     }
     this.pendingAudioCues.push(`swing_${attackKey}`);
@@ -252,6 +294,24 @@ export class Fighter {
     if (this.flashFrames > 0) this.flashFrames -= 1;
     if (this.invulnFrames > 0) this.invulnFrames -= 1;
     if (this.landingFrames > 0) this.landingFrames -= 1;
+    if (this.landingLockFrames > 0) this.landingLockFrames -= 1;
+
+    // Ventana de Just Guard / Parry (7 frames) con cooldown anti-spam (15 frames)
+    if (this.parryWindowFrames > 0) this.parryWindowFrames -= 1;
+    if (this.parryCooldownFrames > 0) this.parryCooldownFrames -= 1;
+    if (this.parryGraceFrames > 0) this.parryGraceFrames -= 1;
+
+    const holdingBackNow = Boolean(input?.back);
+    const startedHoldingBack = Boolean(holdingBackNow && (!this.wasHoldingBack || input?.backJustPressed));
+    if (startedHoldingBack) {
+      if (this.parryCooldownFrames <= 0 && this.canGuardOrParry()) {
+        this.parryWindowFrames = 7;
+      }
+      this.parryCooldownFrames = 15;
+    } else if (!holdingBackNow) {
+      this.parryWindowFrames = 0;
+    }
+    this.wasHoldingBack = holdingBackNow;
 
     // Actualizar estelas (afterimages)
     for (let i = this.afterimages.length - 1; i >= 0; i -= 1) {
@@ -304,8 +364,41 @@ export class Fighter {
     if (this.state === FIGHTER_STATES.BLOCK) {
       this.blockstunFrames -= 1;
       this.vx *= 0.82;
+      if (this.holdingDown) {
+        this.crouchBlocking = true;
+      }
       if (this.blockstunFrames <= 0) {
-        this.state = FIGHTER_STATES.IDLE;
+        this.crouchBlocking = false;
+        this.state = this.holdingDown ? FIGHTER_STATES.CROUCH : FIGHTER_STATES.IDLE;
+        this.stateFrame = 0;
+      }
+      this.#applyPhysics();
+      return;
+    }
+
+    if (this.state === FIGHTER_STATES.PARRY) {
+      this.parryStateFrames -= 1;
+      this.vx *= 0.82;
+
+      // Cancelable en contraataque o estado especial tras los primeros 3 frames
+      if (this.stateFrame >= 3) {
+        if (input?.specialState && specialStateSystem && this.isGrounded()) {
+          const evt = specialStateSystem.tryActivate(this, 0);
+          if (evt) {
+            this.pendingCallout = evt;
+            this.pendingAudioCues.push('special_state');
+            this.#applyPhysics();
+            return;
+          }
+        }
+        if (this.#tryStartGroundedOrAirAttack(input)) {
+          this.#applyPhysics();
+          return;
+        }
+      }
+
+      if (this.parryStateFrames <= 0) {
+        this.state = this.holdingDown ? FIGHTER_STATES.CROUCH : FIGHTER_STATES.IDLE;
         this.stateFrame = 0;
       }
       this.#applyPhysics();
@@ -372,7 +465,7 @@ export class Fighter {
     }
 
     // Estados neutrales (Idle, Walk, Crouch, Jump)
-    this.#handleNeutralInput(input, specialStateSystem);
+    this.#handleNeutralInput(input, opponent, specialStateSystem);
     this.#applyPhysics();
   }
 
@@ -410,10 +503,22 @@ export class Fighter {
 
     // Cancelación en impacto (Hit-Cancel)
     const cancelOrder = ['super', 'special', 'heavy', 'light'];
+    const crouching = this.isGrounded() && Boolean(input?.down);
     for (const key of cancelOrder) {
-      if (input[key] && this.canCancelInto(key)) {
-        if (this.startAttack(key)) {
-          return;
+      if (input[key]) {
+        if (crouching && key === 'heavy' && this.getEffectiveAttack('crouch_heavy')) {
+          if (this.canCancelInto('crouch_heavy') || this.canCancelInto('heavy')) {
+            if (this.startAttack('crouch_heavy')) return;
+          }
+        }
+        if (this.canCancelInto(key)) {
+          const targetKey =
+            crouching && (key === 'light' || key === 'heavy') && this.getEffectiveAttack(`crouch_${key}`)
+              ? `crouch_${key}`
+              : key;
+          if (this.startAttack(targetKey)) {
+            return;
+          }
         }
       }
     }
@@ -421,12 +526,54 @@ export class Fighter {
     if (this.stateFrame >= totalFrames) {
       this.currentAttack = null;
       this.currentAttackKey = null;
-      this.state = this.isGrounded() ? FIGHTER_STATES.IDLE : FIGHTER_STATES.JUMP;
+      this.isAirAttack = false;
+      if (!this.isGrounded()) {
+        this.state = FIGHTER_STATES.JUMP;
+      } else {
+        this.state = input?.down ? FIGHTER_STATES.CROUCH : FIGHTER_STATES.IDLE;
+      }
       this.stateFrame = 0;
     }
   }
 
-  #handleNeutralInput(input, specialStateSystem) {
+  #tryStartGroundedOrAirAttack(input) {
+    if (!input) return false;
+    const grounded = this.isGrounded();
+
+    if (!grounded) {
+      if (this.hasUsedAirAttack) return false;
+      const airOrder = ['heavy', 'light'];
+      for (const key of airOrder) {
+        if (input[key]) {
+          const airKey = this.getEffectiveAttack(`${key}_air`) ? `${key}_air` : key;
+          if (this.startAttack(airKey)) return true;
+        }
+      }
+      return false;
+    }
+
+    const crouching = Boolean(input.down || this.state === FIGHTER_STATES.CROUCH);
+    const attackPriority = ['super', 'special', 'throw', 'heavy', 'light'];
+    for (const key of attackPriority) {
+      if (input[key]) {
+        let resolvedKey = key;
+        if (crouching && (key === 'light' || key === 'heavy') && this.getEffectiveAttack(`crouch_${key}`)) {
+          resolvedKey = `crouch_${key}`;
+        }
+        if (this.startAttack(resolvedKey)) return true;
+      }
+    }
+    return false;
+  }
+
+  #handleNeutralInput(input, opponent, specialStateSystem) {
+    if (this.landingLockFrames > 0) {
+      if (this.isGrounded()) {
+        this.vx *= 0.78;
+      }
+      return;
+    }
+
     if (input.specialState && specialStateSystem && this.isGrounded()) {
       const evt = specialStateSystem.tryActivate(this, 0);
       if (evt) {
@@ -436,23 +583,22 @@ export class Fighter {
       }
     }
 
-    // Ataques prioritarios (con variantes agachado si el luchador las define)
-    const crouching = this.isGrounded() && (input.down || this.state === FIGHTER_STATES.CROUCH);
-    const attackPriority = ['super', 'special', 'throw', 'heavy', 'light'];
-    for (const key of attackPriority) {
-      if (input[key]) {
-        if (key === 'throw' && !this.isGrounded()) continue;
-        let resolvedKey = key;
-        if (crouching && (key === 'light' || key === 'heavy') && this.getEffectiveAttack(`crouch_${key}`)) {
-          resolvedKey = `crouch_${key}`;
-        }
-        if (this.startAttack(resolvedKey)) return;
-      }
+    // Ataques en suelo (incluyendo crouch_light / crouch_heavy) y en aire (1 por salto)
+    if (this.#tryStartGroundedOrAirAttack(input)) {
+      return;
     }
 
-    // Dashes en tierra
+    // Dashes en tierra (no interrumpen el agachado; evita backdash accidental al hacer Just Guard de cerca)
     if (this.isGrounded()) {
-      if (input.dashForward) {
+      const closeActiveThreat =
+        Boolean(
+          opponent &&
+            opponent.state === FIGHTER_STATES.ATTACK &&
+            opponent.currentAttack &&
+            opponent.currentAttack.type !== 'throw' &&
+            Math.abs(opponent.x - this.x) < 185
+        ) && !input.dashKeyPressed;
+      if (!input.down && input.dashForward) {
         this.state = FIGHTER_STATES.DASH_FORWARD;
         this.stateFrame = 0;
         this.dashTimer = this.config.stats.dashDuration;
@@ -460,7 +606,7 @@ export class Fighter {
         this.pendingAudioCues.push('dash');
         return;
       }
-      if (input.dashBack) {
+      if (!input.down && input.dashBack && !closeActiveThreat) {
         this.state = FIGHTER_STATES.DASH_BACK;
         this.stateFrame = 0;
         this.dashTimer = this.config.stats.dashDuration;
@@ -478,6 +624,8 @@ export class Fighter {
             : 0;
         this.state = FIGHTER_STATES.JUMP;
         this.stateFrame = 0;
+        this.hasUsedAirAttack = false;
+        this.isAirAttack = false;
         this.pendingAudioCues.push('jump');
         return;
       }
@@ -574,13 +722,27 @@ export class Fighter {
     if (this.y >= GAME_CONFIG.GROUND_Y) {
       this.y = GAME_CONFIG.GROUND_Y;
       this.vy = 0;
+      this.hasUsedAirAttack = false;
+
       if (this.state === FIGHTER_STATES.JUMP) {
-        this.state = FIGHTER_STATES.IDLE;
+        this.state = this.holdingDown ? FIGHTER_STATES.CROUCH : FIGHTER_STATES.IDLE;
         this.stateFrame = 0;
         this.vx = 0;
         if (this.config.render.sprite.frames?.jump_land) {
           this.landingFrames = 5;
         }
+      } else if (this.state === FIGHTER_STATES.ATTACK && this.isAirAttack) {
+        // Landing cancel clásico: cancela animación de ataque aéreo al aterrizar
+        this.currentAttack = null;
+        this.currentAttackKey = null;
+        this.isAirAttack = false;
+        this.state = this.holdingDown ? FIGHTER_STATES.CROUCH : FIGHTER_STATES.IDLE;
+        this.stateFrame = 0;
+        this.vx = 0;
+        if (this.config.render.sprite.frames?.jump_land) {
+          this.landingFrames = 6;
+        }
+        this.landingLockFrames = 4;
       }
     }
 
@@ -597,10 +759,21 @@ export class Fighter {
         ? `${this.currentAttack.animation}_air`
         : this.currentAttack.animation;
     }
-    if (this.state === FIGHTER_STATES.IDLE && this.landingFrames > 0 && frames?.jump_land) {
+    if (this.state === FIGHTER_STATES.PARRY && frames?.parry) {
+      return 'parry';
+    }
+    if (
+      (this.state === FIGHTER_STATES.IDLE || this.state === FIGHTER_STATES.CROUCH) &&
+      this.landingFrames > 0 &&
+      frames?.jump_land
+    ) {
       return 'jump_land';
     }
-    if (this.state === FIGHTER_STATES.BLOCK && this.holdingDown && frames?.crouch_block) {
+    if (
+      this.state === FIGHTER_STATES.BLOCK &&
+      (this.crouchBlocking || this.holdingDown) &&
+      frames?.crouch_block
+    ) {
       return 'crouch_block';
     }
     return this.state;
@@ -631,7 +804,8 @@ export class Fighter {
       this.state === FIGHTER_STATES.IDLE ||
       this.state === FIGHTER_STATES.WALK_BACK ||
       this.state === FIGHTER_STATES.CROUCH ||
-      this.state === FIGHTER_STATES.BLOCK
+      this.state === FIGHTER_STATES.BLOCK ||
+      this.state === FIGHTER_STATES.PARRY
     );
   }
 

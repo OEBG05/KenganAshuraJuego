@@ -108,7 +108,7 @@ export class CombatSystem {
     };
   }
 
-  #applyImpact(attacker, defender, impact) {
+  #applyImpact(attacker, defender, impact, defenderInput = null) {
     const events = [];
     const { attack, hitSlot, impactX, impactY, defenderHoldingBack } = impact;
 
@@ -185,13 +185,53 @@ export class CombatSystem {
       return events;
     }
 
-    // 3. Bloqueo
+    // 3. Just Guard / Parry (ventana de 7 frames al iniciar guardia) y Bloqueo normal
     if (defenderHoldingBack) {
+      const freshParry = defender.parryWindowFrames > 0;
+      const multiHitParryGrace =
+        defender.state === FIGHTER_STATES.PARRY && defender.parryGraceFrames > 0;
+
+      if (freshParry || multiHitParryGrace) {
+        defender.state = FIGHTER_STATES.PARRY;
+        defender.stateFrame = 0;
+        defender.parryStateFrames = 11;
+        defender.parryGraceFrames = 7;
+        defender.parryWindowFrames = 0;
+        defender.parryCooldownFrames = 0;
+        defender.blockstunFrames = 0;
+        defender.crouchBlocking = false;
+        defender.vx = attacker.facing * 1.4;
+        defender.triggerFlash('#38bdf8', 7);
+
+        if (freshParry) {
+          defender.meter = Math.min(defender.maxMeter, defender.meter + 15);
+        }
+
+        events.push({
+          type: 'parry',
+          attacker,
+          defender,
+          attackKey: attack.key,
+          x: impactX,
+          y: impactY,
+          color: '#38bdf8',
+          shake: 7,
+          hitstop: 6,
+          callout: freshParry ? 'PARRY!' : null
+        });
+        return events;
+      }
+
       const chip = attack.chipDamage || 0;
       defender.hp = Math.max(1, defender.hp - chip);
       defender.state = FIGHTER_STATES.BLOCK;
       defender.stateFrame = 0;
       defender.blockstunFrames = attack.blockstun;
+      defender.crouchBlocking = Boolean(
+        defender.holdingDown ||
+          defenderInput?.down ||
+          defender.crouchBlocking
+      );
       defender.vx = attacker.facing * Math.max(2.5, attack.knockback.x * 0.45);
       defender.triggerFlash('#60a5fa', 4);
 

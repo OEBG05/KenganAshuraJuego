@@ -292,7 +292,8 @@ export class GameEngine {
       f2.hp < prevF2Hp ||
       f2.state === FIGHTER_STATES.HITSTUN ||
       f2.state === FIGHTER_STATES.KNOCKDOWN ||
-      f2.state === FIGHTER_STATES.BLOCK;
+      f2.state === FIGHTER_STATES.BLOCK ||
+      f2.state === FIGHTER_STATES.PARRY;
 
     if (dummyTookHit) {
       this.trainingDummyIdleSec = 0;

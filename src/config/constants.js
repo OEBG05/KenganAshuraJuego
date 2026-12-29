@@ -22,6 +22,7 @@ export const FIGHTER_STATES = Object.freeze({
   DASH_BACK: 'dash_back',
   ATTACK: 'attack',
   BLOCK: 'block',
+  PARRY: 'parry',
   HITSTUN: 'hitstun',
   KNOCKDOWN: 'knockdown',
   WAKEUP: 'wakeup',

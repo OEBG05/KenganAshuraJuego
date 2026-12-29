@@ -67,6 +67,13 @@ function normalizeAttack(key, raw) {
       }
     : null;
 
+  const defaultCancels =
+    key === 'crouch_light'
+      ? ['crouch_heavy', 'heavy', 'special', 'super']
+      : key === 'crouch_heavy'
+        ? ['special', 'super']
+        : [];
+
   return {
     key,
     name: String(raw.name || key),
@@ -87,7 +94,7 @@ function normalizeAttack(key, raw) {
     movement,
     superArmor,
     multiHit,
-    cancelInto: Array.isArray(raw.cancelInto) ? raw.cancelInto.map(String) : [],
+    cancelInto: Array.isArray(raw.cancelInto) ? raw.cancelInto.map(String) : defaultCancels,
     animation: String(raw.animation || key)
   };
 }
@@ -205,6 +212,135 @@ function normalizeStances(rawStances) {
   return normalized;
 }
 
+function deriveDefaultAirAttack(key, baseAttack) {
+  const isHeavy = key === 'heavy_air';
+  const hits = baseAttack?.multiHit?.hits ?? 1;
+  const baseTotal = Math.max(24, (baseAttack?.damage ?? (isHeavy ? 110 : 50)) * hits);
+  const baseBox = baseAttack?.hitbox || { offsetX: 16, offsetY: -116, width: isHeavy ? 96 : 80, height: 48 };
+
+  if (isHeavy) {
+    return normalizeAttack('heavy_air', {
+      name: `${baseAttack?.name || 'Ataque Pesado'} (Aéreo)`,
+      type: 'strike',
+      startup: Math.max(6, Math.min(9, (baseAttack?.startup ?? 8) - 1)),
+      active: 8,
+      recovery: 13,
+      damage: Math.max(40, Math.round(baseTotal * 0.85)),
+      chipDamage: Math.max(6, Math.round((baseAttack?.chipDamage ?? 10) * 0.85)),
+      hitstun: 20,
+      blockstun: 14,
+      hitstop: 7,
+      meterGain: Math.max(8, Math.round((baseAttack?.meterGain ?? 10) * 0.9)),
+      meterCost: 0,
+      knockdown: false,
+      knockback: { x: 7.4, y: 0 },
+      hitbox: {
+        offsetX: Math.max(10, baseBox.offsetX - 2),
+        offsetY: -94,
+        width: Math.max(88, Math.round(baseBox.width * 0.98)),
+        height: 76
+      },
+      cancelInto: [],
+      animation: 'heavy_air'
+    });
+  }
+
+  return normalizeAttack('light_air', {
+    name: `${baseAttack?.name || 'Ataque Ligero'} (Aéreo)`,
+    type: 'strike',
+    startup: Math.max(4, Math.min(6, baseAttack?.startup ?? 5)),
+    active: 7,
+    recovery: 10,
+    damage: Math.max(18, Math.round(baseTotal * 0.85)),
+    chipDamage: Math.max(3, Math.round((baseAttack?.chipDamage ?? 6) * 0.85)),
+    hitstun: 16,
+    blockstun: 11,
+    hitstop: 4,
+    meterGain: Math.max(5, Math.round((baseAttack?.meterGain ?? 7) * 0.85)),
+    meterCost: 0,
+    knockdown: false,
+    knockback: { x: 4.8, y: 0 },
+    hitbox: {
+      offsetX: Math.max(10, baseBox.offsetX - 2),
+      offsetY: -88,
+      width: Math.max(76, Math.round(baseBox.width * 0.96)),
+      height: 68
+    },
+    cancelInto: [],
+    animation: 'light_air'
+  });
+}
+
+function withEntrySheet(rect, entry) {
+  if (!rect || typeof rect !== 'object') return null;
+  if (entry?.sheet && !rect.sheet) {
+    return { ...rect, sheet: entry.sheet };
+  }
+  return { ...rect };
+}
+
+function normalizeSpriteFrames(rawFrames) {
+  const frames = rawFrames && typeof rawFrames === 'object' ? { ...rawFrames } : {};
+
+  const idle0 = withEntrySheet(frames.idle?.rects?.[0], frames.idle);
+  const crouch0 = withEntrySheet(frames.crouch?.rects?.[0], frames.crouch);
+  const blockRects = Array.isArray(frames.block?.rects)
+    ? frames.block.rects.map((r) => withEntrySheet(r, frames.block)).filter(Boolean)
+    : [];
+
+  if (!frames.parry) {
+    const super0 = withEntrySheet(frames.super?.rects?.[0], frames.super);
+    if (super0 && super0.sheet && super0.sheet !== 'main') {
+      const follow = blockRects[blockRects.length - 1] || super0;
+      frames.parry = { fps: 14, loop: false, rects: [super0, follow] };
+    } else if (blockRects.length > 0) {
+      const lead = blockRects[blockRects.length - 1];
+      const follow = blockRects[0];
+      frames.parry = { fps: 14, loop: false, rects: [lead, follow] };
+    } else if (idle0) {
+      frames.parry = { fps: 12, loop: false, rects: [idle0] };
+    }
+  }
+
+  if (!frames.crouch_block && crouch0) {
+    frames.crouch_block = { fps: 8, loop: true, rects: [crouch0] };
+  }
+
+  if (!frames.jump_land && (crouch0 || idle0)) {
+    frames.jump_land = {
+      fps: 16,
+      loop: false,
+      rects: [crouch0 || idle0, idle0 || crouch0].filter(Boolean)
+    };
+  }
+
+  if (!frames.crouch_light && frames.light?.rects?.length) {
+    const lightMid = withEntrySheet(
+      frames.light.rects[Math.min(1, frames.light.rects.length - 1)],
+      frames.light
+    );
+    frames.crouch_light = {
+      fps: 24,
+      loop: false,
+      rects: [crouch0 || lightMid, lightMid, lightMid, crouch0 || lightMid].filter(Boolean)
+    };
+  }
+
+  if (!frames.crouch_heavy && frames.heavy?.rects?.length) {
+    const heavyMid = withEntrySheet(
+      frames.heavy.rects[Math.min(2, frames.heavy.rects.length - 1)],
+      frames.heavy
+    );
+    frames.crouch_heavy = {
+      fps: 14,
+      loop: false,
+      rects: [crouch0 || heavyMid, heavyMid, heavyMid, crouch0 || heavyMid].filter(Boolean)
+    };
+  }
+
+  return frames;
+}
+
 export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
   if (!raw || typeof raw !== 'object') {
     throw new Error(`${sourceFile}: El archivo no contiene un objeto JSON válido.`);
@@ -262,13 +398,19 @@ export function normalizeFighterData(raw, sourceFile = 'unknown.json') {
         x: Number(rawSprite.anchor?.x ?? 0.5),
         y: Number(rawSprite.anchor?.y ?? 1)
       },
-      frames: rawSprite.frames && typeof rawSprite.frames === 'object' ? rawSprite.frames : {}
+      frames: normalizeSpriteFrames(rawSprite.frames)
     }
   };
 
   const attacks = {};
   for (const [key, attackRaw] of Object.entries(raw.attacks)) {
     attacks[key] = normalizeAttack(key, attackRaw);
+  }
+  if (!attacks.light_air && attacks.light) {
+    attacks.light_air = deriveDefaultAirAttack('light_air', attacks.light);
+  }
+  if (!attacks.heavy_air && (attacks.heavy || attacks.light)) {
+    attacks.heavy_air = deriveDefaultAirAttack('heavy_air', attacks.heavy || attacks.light);
   }
 
   const specialStates = Array.isArray(raw.specialStates)

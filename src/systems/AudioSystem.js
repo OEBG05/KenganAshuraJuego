@@ -632,6 +632,14 @@ export class AudioSystem {
         return;
       }
 
+      case 'parry': {
+        const j = jitter(0.03);
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 580 * j, freqEnd: 1180 * j, startAt: now, duration: 0.11, gainPeak: 0.3 });
+        this.#synthTone(ctx, { type: 'sine', freqStart: 1320 * j, freqEnd: 1760 * j, startAt: now + 0.015, duration: 0.16, gainPeak: 0.24 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2400 * j, freqEnd: 1100 * j, q: 2.2, startAt: now, duration: 0.08, gainPeak: 0.22 });
+        return;
+      }
+
       case 'parry_block':
       case 'blade_blocked': {
         const j = jitter(0.05);
@@ -709,6 +717,15 @@ export class AudioSystem {
     const defenderCfg = ev.defender?.config || null;
     const attackerHasAudio = this.hasFighterAudio(attackerCfg);
     const defenderHasAudio = this.hasFighterAudio(defenderCfg);
+
+    if (ev.type === 'parry') {
+      if (defenderHasAudio) {
+        this.playFighterCue(defenderCfg, 'parry_block');
+      } else {
+        this.playFighterCue(defenderCfg, 'parry');
+      }
+      return;
+    }
 
     if (ev.type === 'block') {
       if (defenderHasAudio) {
