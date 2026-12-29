@@ -1705,7 +1705,7 @@
       "recovery": 8,
       "damage": 52,
       "chipDamage": 8,
-      "hitstun": 14,
+      "hitstun": 13,
       "blockstun": 10,
       "hitstop": 4,
       "meterGain": 9,
@@ -1811,7 +1811,7 @@
       "startup": 5,
       "active": 5,
       "recovery": 18,
-      "damage": 156,
+      "damage": 149,
       "chipDamage": 0,
       "hitstun": 30,
       "blockstun": 0,
@@ -1837,7 +1837,7 @@
       "startup": 8,
       "active": 13,
       "recovery": 22,
-      "damage": 114,
+      "damage": 99,
       "chipDamage": 28,
       "hitstun": 32,
       "blockstun": 21,
@@ -1881,8 +1881,8 @@
       "startup": 5,
       "active": 4,
       "recovery": 9,
-      "hitstun": 13,
-      "blockstun": 8,
+      "hitstun": 14,
+      "blockstun": 11,
       "knockback": {
         "x": 4.8,
         "y": 0
@@ -1988,14 +1988,110 @@
       "attackOverrides": {
         "light": {
           "name": "Recto Explosivo (Rey de los Atletas)",
+          "type": "strike",
+          "startup": 4,
+          "active": 4,
+          "recovery": 8,
+          "damage": 52,
+          "chipDamage": 8,
+          "hitstun": 12,
+          "blockstun": 9,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.6,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -128,
+            "width": 90,
+            "height": 50
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_king_of_athletes"
         },
         "heavy": {
           "name": "Patada Alta Olimpica (Rey de los Atletas)",
-          "animation": "heavy_king_of_athletes"
+          "type": "strike",
+          "startup": 8,
+          "active": 10,
+          "recovery": 15,
+          "damage": 74,
+          "chipDamage": 13,
+          "hitstun": 23,
+          "blockstun": 15,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.2,
+            "y": -5.2
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -134,
+            "width": 104,
+            "height": 68
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_king_of_athletes",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 7.5
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Impacto Inmensurable (Rey de los Atletas)",
+          "type": "dashStrike",
+          "startup": 7,
+          "active": 12,
+          "recovery": 17,
+          "damage": 86,
+          "chipDamage": 22,
+          "hitstun": 27,
+          "blockstun": 19,
+          "hitstop": 8,
+          "meterGain": 14,
+          "meterCost": 15,
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          },
+          "knockdown": true,
+          "knockback": {
+            "x": 15.0,
+            "y": -6.2
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 13,
+            "vx": 20.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -132,
+            "width": 132,
+            "height": 70
+          },
+          "cancelInto": [
+            "super"
+          ],
           "animation": "special_king_of_athletes"
         }
       }

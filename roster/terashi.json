@@ -1699,8 +1699,8 @@
       "recovery": 8,
       "damage": 46,
       "chipDamage": 8,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 13,
+      "blockstun": 9,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -1876,7 +1876,7 @@
       "active": 4,
       "recovery": 8,
       "hitstun": 13,
-      "blockstun": 8,
+      "blockstun": 9,
       "knockback": {
         "x": 4.8,
         "y": 0
@@ -1982,15 +1982,111 @@
       "attackOverrides": {
         "light": {
           "name": "Empujon de Palma (Shivering)",
+          "type": "strike",
+          "startup": 5,
+          "active": 4,
+          "recovery": 8,
+          "damage": 46,
+          "chipDamage": 8,
+          "hitstun": 12,
+          "blockstun": 9,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 5.0,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -136,
+            "width": 108,
+            "height": 52
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_shivering"
         },
         "heavy": {
           "name": "Patada Larga Vibratoria (Shivering)",
-          "animation": "heavy_shivering"
+          "type": "strike",
+          "startup": 9,
+          "active": 10,
+          "recovery": 16,
+          "damage": 70,
+          "chipDamage": 14,
+          "hitstun": 23,
+          "blockstun": 16,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.8,
+            "y": -4.8
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -142,
+            "width": 134,
+            "height": 70
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_shivering",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 5.2
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Onda de Choque Shivering (Shivering)",
-          "animation": "special_shivering"
+          "type": "dashStrike",
+          "startup": 8,
+          "active": 11,
+          "recovery": 17,
+          "damage": 84,
+          "chipDamage": 28,
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 8,
+          "meterGain": 15,
+          "meterCost": 15,
+          "knockdown": true,
+          "knockback": {
+            "x": 14.0,
+            "y": -5.4
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 14.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -138,
+            "width": 144,
+            "height": 64
+          },
+          "cancelInto": [
+            "super"
+          ],
+          "animation": "special_shivering",
+          "multiHit": {
+            "hits": 2,
+            "interval": 4
+          }
         }
       }
     }

@@ -1457,7 +1457,7 @@
       "startup": 17,
       "active": 8,
       "recovery": 26,
-      "damage": 275,
+      "damage": 325,
       "chipDamage": 52,
       "hitstun": 38,
       "blockstun": 24,
@@ -1563,7 +1563,7 @@
       "armorHits": 4,
       "modifiers": {
         "damageMultiplier": 1.22,
-        "damageTakenMultiplier": 0.5,
+        "damageTakenMultiplier": 0.68,
         "speedMultiplier": 1.07,
         "dashSpeedMultiplier": 1.12
       },
@@ -1621,8 +1621,8 @@
           "recovery": 9,
           "damage": 78,
           "chipDamage": 16,
-          "hitstun": 17,
-          "blockstun": 13,
+          "hitstun": 14,
+          "blockstun": 11,
           "hitstop": 6,
           "meterGain": 9,
           "meterCost": 0,

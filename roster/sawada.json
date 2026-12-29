@@ -1597,8 +1597,8 @@
       "recovery": 7,
       "damage": 46,
       "chipDamage": 7,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 12,
+      "blockstun": 9,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -1665,7 +1665,7 @@
       "startup": 7,
       "active": 12,
       "recovery": 17,
-      "damage": 74,
+      "damage": 65,
       "chipDamage": 22,
       "hitstun": 26,
       "blockstun": 18,
@@ -1729,7 +1729,7 @@
       "startup": 7,
       "active": 13,
       "recovery": 21,
-      "damage": 104,
+      "damage": 96,
       "chipDamage": 28,
       "hitstun": 32,
       "blockstun": 20,
@@ -1774,7 +1774,7 @@
       "active": 4,
       "recovery": 8,
       "hitstun": 13,
-      "blockstun": 8,
+      "blockstun": 10,
       "knockback": {
         "x": 4.4,
         "y": 0
@@ -1880,14 +1880,110 @@
       "attackOverrides": {
         "light": {
           "name": "Estocada 2G (Pajaro de la Oscuridad)",
+          "type": "strike",
+          "startup": 4,
+          "active": 4,
+          "recovery": 7,
+          "damage": 46,
+          "chipDamage": 7,
+          "hitstun": 11,
+          "blockstun": 8,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.4,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -122,
+            "width": 90,
+            "height": 50
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_bird_of_darkness"
         },
         "heavy": {
           "name": "Patada Vertical 2G (Pajaro de la Oscuridad)",
-          "animation": "heavy_bird_of_darkness"
+          "type": "strike",
+          "startup": 8,
+          "active": 10,
+          "recovery": 15,
+          "damage": 70,
+          "chipDamage": 12,
+          "hitstun": 22,
+          "blockstun": 15,
+          "hitstop": 6,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.0,
+            "y": -5.2
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -132,
+            "width": 112,
+            "height": 74
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_bird_of_darkness",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 6.8
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Patada Centrifuga 2G Final (Pajaro de la Oscuridad)",
+          "type": "dashStrike",
+          "startup": 7,
+          "active": 12,
+          "recovery": 17,
+          "damage": 65,
+          "chipDamage": 22,
+          "hitstun": 26,
+          "blockstun": 18,
+          "hitstop": 7,
+          "meterGain": 14,
+          "meterCost": 15,
+          "multiHit": {
+            "hits": 3,
+            "interval": 4
+          },
+          "knockdown": true,
+          "knockback": {
+            "x": 15.5,
+            "y": -6.0
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 13,
+            "vx": 17.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -126,
+            "width": 124,
+            "height": 68
+          },
+          "cancelInto": [
+            "super"
+          ],
           "animation": "special_bird_of_darkness"
         }
       }

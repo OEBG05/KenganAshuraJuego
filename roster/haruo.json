@@ -7,10 +7,10 @@
   "affiliation": "Nentendo",
   "bio": "El gigante mas descomunal del torneo con 242 cm y 315 kg, antiguo guerrero Gurkha del Himalaya. Combina una resistencia colosal con saltos y embestidas sorprendentemente agiles; al despertar el Modo Indra desata su instinto ancestral.",
   "stats": {
-    "maxHp": 1370,
+    "maxHp": 1340,
     "walkSpeed": 3.7,
     "backWalkSpeed": 3.0,
-    "dashSpeed": 13.0,
+    "dashSpeed": 11.4,
     "dashDuration": 12,
     "jumpForce": 18.2,
     "weight": 1.55,
@@ -1859,8 +1859,8 @@
       "recovery": 9,
       "damage": 60,
       "chipDamage": 10,
-      "hitstun": 16,
-      "blockstun": 11,
+      "hitstun": 14,
+      "blockstun": 10,
       "hitstop": 5,
       "meterGain": 8,
       "meterCost": 0,
@@ -1887,7 +1887,7 @@
       "startup": 10,
       "active": 10,
       "recovery": 17,
-      "damage": 86,
+      "damage": 81,
       "chipDamage": 16,
       "hitstun": 25,
       "blockstun": 17,
@@ -1926,7 +1926,7 @@
       "startup": 9,
       "active": 12,
       "recovery": 19,
-      "damage": 94,
+      "damage": 88,
       "chipDamage": 28,
       "hitstun": 28,
       "blockstun": 21,
@@ -1964,7 +1964,7 @@
       "startup": 6,
       "active": 5,
       "recovery": 19,
-      "damage": 172,
+      "damage": 145,
       "chipDamage": 0,
       "hitstun": 32,
       "blockstun": 0,
@@ -1990,7 +1990,7 @@
       "startup": 9,
       "active": 13,
       "recovery": 23,
-      "damage": 130,
+      "damage": 111,
       "chipDamage": 34,
       "hitstun": 34,
       "blockstun": 22,
@@ -2034,8 +2034,8 @@
       "startup": 6,
       "active": 4,
       "recovery": 10,
-      "hitstun": 14,
-      "blockstun": 9,
+      "hitstun": 15,
+      "blockstun": 11,
       "knockback": {
         "x": 5.6,
         "y": 0
@@ -2086,7 +2086,7 @@
       "minHpThreshold": 1,
       "activationFrames": 14,
       "modifiers": {
-        "damageMultiplier": 1.34,
+        "damageMultiplier": 1.28,
         "damageTakenMultiplier": 0.82,
         "speedMultiplier": 1.24,
         "dashSpeedMultiplier": 1.32,
@@ -2141,14 +2141,109 @@
       "attackOverrides": {
         "light": {
           "name": "Recto Relampago de Indra (Modo Indra)",
+          "type": "strike",
+          "startup": 6,
+          "active": 4,
+          "recovery": 9,
+          "damage": 60,
+          "chipDamage": 10,
+          "hitstun": 13,
+          "blockstun": 10,
+          "hitstop": 5,
+          "meterGain": 8,
+          "meterCost": 0,
+          "knockback": {
+            "x": 5.6,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 20,
+            "offsetY": -150,
+            "width": 104,
+            "height": 60
+          },
+          "cancelInto": [
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_indra_mode"
         },
         "heavy": {
           "name": "Patada Agil del Avatar (Modo Indra)",
-          "animation": "heavy_indra_mode"
+          "type": "strike",
+          "startup": 10,
+          "active": 10,
+          "recovery": 17,
+          "damage": 81,
+          "chipDamage": 16,
+          "hitstun": 25,
+          "blockstun": 17,
+          "hitstop": 8,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 13.0,
+            "y": -5.6
+          },
+          "hitbox": {
+            "offsetX": 18,
+            "offsetY": -156,
+            "width": 124,
+            "height": 90
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_indra_mode",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 3,
+            "endFrame": 13,
+            "vx": 5.2
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Detonacion de Indra (Modo Indra)",
+          "type": "dashStrike",
+          "startup": 9,
+          "active": 12,
+          "recovery": 19,
+          "damage": 94,
+          "chipDamage": 28,
+          "hitstun": 28,
+          "blockstun": 21,
+          "hitstop": 9,
+          "meterGain": 14,
+          "meterCost": 15,
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          },
+          "knockdown": true,
+          "knockback": {
+            "x": 16.0,
+            "y": -6.5
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 13,
+            "vx": 15.5
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -154,
+            "width": 132,
+            "height": 86
+          },
+          "cancelInto": [
+            "super"
+          ],
           "animation": "special_indra_mode"
         }
       }

@@ -1749,8 +1749,8 @@
       "recovery": 7,
       "damage": 50,
       "chipDamage": 7,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 12,
+      "blockstun": 8,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -1926,7 +1926,7 @@
       "active": 4,
       "recovery": 8,
       "hitstun": 13,
-      "blockstun": 8,
+      "blockstun": 9,
       "knockback": {
         "x": 4.4,
         "y": 0
@@ -2032,15 +2032,111 @@
       "attackOverrides": {
         "light": {
           "name": "Golpe Rotatorio (Pre-Iniciativa)",
+          "type": "strike",
+          "startup": 4,
+          "active": 4,
+          "recovery": 7,
+          "damage": 50,
+          "chipDamage": 7,
+          "hitstun": 11,
+          "blockstun": 8,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.4,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -124,
+            "width": 88,
+            "height": 50
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_pre_initiative"
         },
         "heavy": {
           "name": "Patada Alta Silat (Pre-Iniciativa)",
-          "animation": "heavy_pre_initiative"
+          "type": "strike",
+          "startup": 8,
+          "active": 10,
+          "recovery": 15,
+          "damage": 74,
+          "chipDamage": 13,
+          "hitstun": 23,
+          "blockstun": 16,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.2,
+            "y": -4.6
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -130,
+            "width": 104,
+            "height": 64
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_pre_initiative",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 5.6
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Impacto del Rey del Purgatorio (Pre-Iniciativa)",
-          "animation": "special_pre_initiative"
+          "type": "dashStrike",
+          "startup": 7,
+          "active": 11,
+          "recovery": 16,
+          "damage": 90,
+          "chipDamage": 22,
+          "hitstun": 26,
+          "blockstun": 18,
+          "hitstop": 7,
+          "meterGain": 14,
+          "meterCost": 15,
+          "knockdown": true,
+          "knockback": {
+            "x": 12.6,
+            "y": -5.2
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 16.0
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -126,
+            "width": 112,
+            "height": 60
+          },
+          "cancelInto": [
+            "super"
+          ],
+          "animation": "special_pre_initiative",
+          "multiHit": {
+            "hits": 2,
+            "interval": 4
+          }
         }
       }
     }

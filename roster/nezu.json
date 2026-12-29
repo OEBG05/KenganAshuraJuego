@@ -1425,8 +1425,8 @@
       "recovery": 8,
       "damage": 50,
       "chipDamage": 7,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 13,
+      "blockstun": 9,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -1493,7 +1493,7 @@
       "startup": 8,
       "active": 12,
       "recovery": 17,
-      "damage": 78,
+      "damage": 65,
       "chipDamage": 20,
       "hitstun": 26,
       "blockstun": 18,
@@ -1531,7 +1531,7 @@
       "startup": 6,
       "active": 5,
       "recovery": 18,
-      "damage": 152,
+      "damage": 142,
       "chipDamage": 0,
       "hitstun": 30,
       "blockstun": 0,
@@ -1557,7 +1557,7 @@
       "startup": 8,
       "active": 13,
       "recovery": 22,
-      "damage": 112,
+      "damage": 103,
       "chipDamage": 28,
       "hitstun": 32,
       "blockstun": 21,
@@ -1601,8 +1601,8 @@
       "startup": 5,
       "active": 4,
       "recovery": 9,
-      "hitstun": 13,
-      "blockstun": 8,
+      "hitstun": 14,
+      "blockstun": 10,
       "knockback": {
         "x": 5.0,
         "y": 0
@@ -1708,14 +1708,110 @@
       "attackOverrides": {
         "light": {
           "name": "Recto de Bishamon (Furia de la Tierra de los Suenos)",
+          "type": "strike",
+          "startup": 5,
+          "active": 4,
+          "recovery": 8,
+          "damage": 50,
+          "chipDamage": 7,
+          "hitstun": 12,
+          "blockstun": 9,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.8,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -146,
+            "width": 98,
+            "height": 54
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_dreamland_fury"
         },
         "heavy": {
           "name": "Patada Alta de Bishamon (Furia de la Tierra de los Suenos)",
-          "animation": "heavy_dreamland_fury"
+          "type": "strike",
+          "startup": 9,
+          "active": 10,
+          "recovery": 16,
+          "damage": 74,
+          "chipDamage": 13,
+          "hitstun": 23,
+          "blockstun": 15,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.8,
+            "y": -5.0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -154,
+            "width": 140,
+            "height": 76
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_dreamland_fury",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 3,
+            "endFrame": 13,
+            "vx": 5.8
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Rompesuenos Total (Furia de la Tierra de los Suenos)",
+          "type": "dashStrike",
+          "startup": 8,
+          "active": 12,
+          "recovery": 17,
+          "damage": 65,
+          "chipDamage": 20,
+          "hitstun": 26,
+          "blockstun": 18,
+          "hitstop": 7,
+          "meterGain": 14,
+          "meterCost": 15,
+          "multiHit": {
+            "hits": 3,
+            "interval": 4
+          },
+          "knockdown": true,
+          "knockback": {
+            "x": 13.0,
+            "y": -5.4
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 14.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -150,
+            "width": 145,
+            "height": 74
+          },
+          "cancelInto": [
+            "super"
+          ],
           "animation": "special_dreamland_fury"
         }
       }

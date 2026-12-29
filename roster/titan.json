@@ -2614,8 +2614,8 @@
       "recovery": 9,
       "damage": 58,
       "chipDamage": 9,
-      "hitstun": 16,
-      "blockstun": 11,
+      "hitstun": 14,
+      "blockstun": 10,
       "hitstop": 5,
       "meterGain": 8,
       "meterCost": 0,
@@ -2642,7 +2642,7 @@
       "startup": 10,
       "active": 10,
       "recovery": 17,
-      "damage": 84,
+      "damage": 80,
       "chipDamage": 16,
       "hitstun": 25,
       "blockstun": 17,
@@ -2719,7 +2719,7 @@
       "startup": 6,
       "active": 5,
       "recovery": 19,
-      "damage": 164,
+      "damage": 145,
       "chipDamage": 0,
       "hitstun": 31,
       "blockstun": 0,
@@ -2745,7 +2745,7 @@
       "startup": 9,
       "active": 13,
       "recovery": 23,
-      "damage": 126,
+      "damage": 110,
       "chipDamage": 34,
       "hitstun": 34,
       "blockstun": 22,
@@ -2789,8 +2789,8 @@
       "startup": 6,
       "active": 4,
       "recovery": 10,
-      "hitstun": 14,
-      "blockstun": 9,
+      "hitstun": 15,
+      "blockstun": 11,
       "knockback": {
         "x": 5.4,
         "y": 0
@@ -2896,14 +2896,109 @@
       "attackOverrides": {
         "light": {
           "name": "Recto de Cristal (Endurecimiento)",
+          "type": "strike",
+          "startup": 5,
+          "active": 4,
+          "recovery": 9,
+          "damage": 58,
+          "chipDamage": 9,
+          "hitstun": 13,
+          "blockstun": 10,
+          "hitstop": 5,
+          "meterGain": 8,
+          "meterCost": 0,
+          "knockback": {
+            "x": 5.4,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 18,
+            "offsetY": -144,
+            "width": 106,
+            "height": 58
+          },
+          "cancelInto": [
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_hardened"
         },
         "heavy": {
           "name": "Patada Alta Cristalizada (Endurecimiento)",
-          "animation": "heavy_hardened"
+          "type": "strike",
+          "startup": 10,
+          "active": 10,
+          "recovery": 17,
+          "damage": 80,
+          "chipDamage": 16,
+          "hitstun": 25,
+          "blockstun": 17,
+          "hitstop": 8,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 12.8,
+            "y": -5.4
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -150,
+            "width": 128,
+            "height": 86
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_hardened",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 3,
+            "endFrame": 13,
+            "vx": 5.2
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Estallido Cristalino Total (Endurecimiento)",
+          "type": "dashStrike",
+          "startup": 9,
+          "active": 12,
+          "recovery": 18,
+          "damage": 92,
+          "chipDamage": 26,
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 9,
+          "meterGain": 14,
+          "meterCost": 15,
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          },
+          "knockdown": true,
+          "knockback": {
+            "x": 15.5,
+            "y": -6.2
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 13,
+            "vx": 15.0
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -148,
+            "width": 138,
+            "height": 82
+          },
+          "cancelInto": [
+            "super"
+          ],
           "animation": "special_hardened"
         }
       }

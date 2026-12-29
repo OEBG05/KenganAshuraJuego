@@ -1851,8 +1851,8 @@
       "recovery": 7,
       "damage": 48,
       "chipDamage": 7,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 12,
+      "blockstun": 8,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -1983,7 +1983,7 @@
       "startup": 7,
       "active": 13,
       "recovery": 21,
-      "damage": 106,
+      "damage": 104,
       "chipDamage": 30,
       "hitstun": 32,
       "blockstun": 20,
@@ -2028,7 +2028,7 @@
       "active": 4,
       "recovery": 8,
       "hitstun": 13,
-      "blockstun": 8,
+      "blockstun": 9,
       "knockback": {
         "x": 4.4,
         "y": 0
@@ -2075,7 +2075,7 @@
       "duration": 8.0,
       "cooldown": 2.0,
       "meterDrainPerSec": 8.5,
-      "hpDrainPerSec": 8,
+      "hpDrainPerSec": 5,
       "minHpThreshold": 40,
       "activationFrames": 16,
       "modifiers": {
@@ -2134,15 +2134,111 @@
       "attackOverrides": {
         "light": {
           "name": "Recto Explosivo (Demonio Divino)",
+          "type": "strike",
+          "startup": 4,
+          "active": 4,
+          "recovery": 7,
+          "damage": 48,
+          "chipDamage": 7,
+          "hitstun": 11,
+          "blockstun": 8,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.4,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -126,
+            "width": 92,
+            "height": 50
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_divine_demon"
         },
         "heavy": {
           "name": "Patada Devastadora (Demonio Divino)",
-          "animation": "heavy_divine_demon"
+          "type": "strike",
+          "startup": 8,
+          "active": 10,
+          "recovery": 15,
+          "damage": 74,
+          "chipDamage": 13,
+          "hitstun": 23,
+          "blockstun": 16,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 11.2,
+            "y": -4.8
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -132,
+            "width": 108,
+            "height": 68
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_divine_demon",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 5.8
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Obliteracion Maxima (Demonio Divino)",
-          "animation": "special_divine_demon"
+          "type": "dashStrike",
+          "startup": 7,
+          "active": 11,
+          "recovery": 16,
+          "damage": 92,
+          "chipDamage": 24,
+          "hitstun": 26,
+          "blockstun": 18,
+          "hitstop": 8,
+          "meterGain": 14,
+          "meterCost": 15,
+          "knockdown": true,
+          "knockback": {
+            "x": 13.5,
+            "y": -5.5
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 16.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -128,
+            "width": 116,
+            "height": 62
+          },
+          "cancelInto": [
+            "super"
+          ],
+          "animation": "special_divine_demon",
+          "multiHit": {
+            "hits": 2,
+            "interval": 4
+          }
         }
       }
     }

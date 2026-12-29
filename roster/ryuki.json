@@ -2228,8 +2228,8 @@
       "recovery": 7,
       "damage": 46,
       "chipDamage": 7,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 12,
+      "blockstun": 9,
       "hitstop": 4,
       "meterGain": 9,
       "meterCost": 0,
@@ -2360,7 +2360,7 @@
       "startup": 6,
       "active": 13,
       "recovery": 21,
-      "damage": 108,
+      "damage": 98,
       "chipDamage": 30,
       "hitstun": 32,
       "blockstun": 20,
@@ -2405,7 +2405,7 @@
       "active": 4,
       "recovery": 8,
       "hitstun": 13,
-      "blockstun": 8,
+      "blockstun": 10,
       "knockback": {
         "x": 4.2,
         "y": 0
@@ -2511,15 +2511,111 @@
       "attackOverrides": {
         "light": {
           "name": "Estocada Asesina (Intencion Asesina)",
+          "type": "strike",
+          "startup": 4,
+          "active": 4,
+          "recovery": 7,
+          "damage": 46,
+          "chipDamage": 7,
+          "hitstun": 11,
+          "blockstun": 8,
+          "hitstop": 4,
+          "meterGain": 9,
+          "meterCost": 0,
+          "knockback": {
+            "x": 4.2,
+            "y": 0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -118,
+            "width": 88,
+            "height": 48
+          },
+          "cancelInto": [
+            "light",
+            "heavy",
+            "special",
+            "super"
+          ],
           "animation": "light_killing_intent"
         },
         "heavy": {
           "name": "Patada Letal Gaoh (Intencion Asesina)",
-          "animation": "heavy_killing_intent"
+          "type": "strike",
+          "startup": 8,
+          "active": 10,
+          "recovery": 15,
+          "damage": 70,
+          "chipDamage": 12,
+          "hitstun": 22,
+          "blockstun": 15,
+          "hitstop": 7,
+          "meterGain": 10,
+          "meterCost": 0,
+          "knockback": {
+            "x": 10.8,
+            "y": -5.0
+          },
+          "hitbox": {
+            "offsetX": 16,
+            "offsetY": -132,
+            "width": 106,
+            "height": 74
+          },
+          "cancelInto": [
+            "special",
+            "super"
+          ],
+          "animation": "heavy_killing_intent",
+          "knockdown": true,
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 6.4
+          },
+          "multiHit": {
+            "hits": 2,
+            "interval": 5
+          }
         },
         "special": {
           "name": "Perforacion Mortal (Intencion Asesina)",
-          "animation": "special_killing_intent"
+          "type": "dashStrike",
+          "startup": 6,
+          "active": 11,
+          "recovery": 16,
+          "damage": 88,
+          "chipDamage": 24,
+          "hitstun": 25,
+          "blockstun": 18,
+          "hitstop": 7,
+          "meterGain": 14,
+          "meterCost": 15,
+          "knockdown": true,
+          "knockback": {
+            "x": 12.6,
+            "y": -5.2
+          },
+          "movement": {
+            "startFrame": 2,
+            "endFrame": 12,
+            "vx": 17.5
+          },
+          "hitbox": {
+            "offsetX": 14,
+            "offsetY": -120,
+            "width": 116,
+            "height": 58
+          },
+          "cancelInto": [
+            "super"
+          ],
+          "animation": "special_killing_intent",
+          "multiHit": {
+            "hits": 2,
+            "interval": 4
+          }
         }
       }
     }

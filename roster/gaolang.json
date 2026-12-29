@@ -1333,8 +1333,8 @@
       "recovery": 7,
       "damage": 21,
       "chipDamage": 4,
-      "hitstun": 15,
-      "blockstun": 10,
+      "hitstun": 17,
+      "blockstun": 14,
       "hitstop": 3,
       "meterGain": 4,
       "meterCost": 0,
@@ -1349,7 +1349,7 @@
       "hitbox": {
         "offsetX": 18,
         "offsetY": -128,
-        "width": 88,
+        "width": 92,
         "height": 38
       },
       "cancelInto": [
@@ -1365,7 +1365,7 @@
       "startup": 8,
       "active": 6,
       "recovery": 13,
-      "damage": 116,
+      "damage": 128,
       "chipDamage": 18,
       "hitstun": 21,
       "blockstun": 14,
@@ -1384,7 +1384,7 @@
       "hitbox": {
         "offsetX": 18,
         "offsetY": -132,
-        "width": 94,
+        "width": 100,
         "height": 48
       },
       "cancelInto": [
@@ -1399,7 +1399,7 @@
       "startup": 7,
       "active": 8,
       "recovery": 16,
-      "damage": 142,
+      "damage": 164,
       "chipDamage": 22,
       "hitstun": 25,
       "blockstun": 15,
@@ -1419,7 +1419,7 @@
       "hitbox": {
         "offsetX": 14,
         "offsetY": -138,
-        "width": 84,
+        "width": 96,
         "height": 64
       },
       "cancelInto": [
@@ -1433,7 +1433,7 @@
       "startup": 6,
       "active": 3,
       "recovery": 19,
-      "damage": 115,
+      "damage": 133,
       "chipDamage": 0,
       "hitstun": 28,
       "blockstun": 0,
@@ -1459,7 +1459,7 @@
       "startup": 8,
       "active": 8,
       "recovery": 21,
-      "damage": 262,
+      "damage": 292,
       "chipDamage": 40,
       "hitstun": 35,
       "blockstun": 20,
@@ -1498,8 +1498,8 @@
       "recovery": 7,
       "damage": 44,
       "chipDamage": 6,
-      "hitstun": 14,
-      "blockstun": 10,
+      "hitstun": 12,
+      "blockstun": 9,
       "hitstop": 4,
       "meterGain": 7,
       "meterCost": 0,
@@ -1568,7 +1568,8 @@
         "speedMultiplier": 1.24,
         "dashSpeedMultiplier": 1.28,
         "startupMultiplier": 0.82,
-        "recoveryMultiplier": 0.82
+        "recoveryMultiplier": 0.82,
+        "damageTakenMultiplier": 0.9
       },
       "visualEffects": {
         "callout": "DIOS DE LA GUERRA!",
@@ -1625,7 +1626,7 @@
           "damage": 26,
           "chipDamage": 4,
           "hitstun": 15,
-          "blockstun": 10,
+          "blockstun": 12,
           "hitstop": 3,
           "meterGain": 4,
           "meterCost": 0,

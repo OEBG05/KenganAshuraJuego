@@ -1441,8 +1441,8 @@
       "recovery": 9,
       "damage": 56,
       "chipDamage": 9,
-      "hitstun": 16,
-      "blockstun": 11,
+      "hitstun": 14,
+      "blockstun": 10,
       "hitstop": 5,
       "meterGain": 8,
       "meterCost": 0,
@@ -1483,7 +1483,7 @@
       "hitbox": {
         "offsetX": 16,
         "offsetY": -142,
-        "width": 146,
+        "width": 136,
         "height": 68
       },
       "cancelInto": [
@@ -1532,7 +1532,7 @@
       "hitbox": {
         "offsetX": 14,
         "offsetY": -140,
-        "width": 158,
+        "width": 138,
         "height": 68
       },
       "cancelInto": [
@@ -1546,7 +1546,7 @@
       "startup": 6,
       "active": 5,
       "recovery": 19,
-      "damage": 155,
+      "damage": 145,
       "chipDamage": 0,
       "hitstun": 30,
       "blockstun": 0,
@@ -1572,7 +1572,7 @@
       "startup": 9,
       "active": 13,
       "recovery": 23,
-      "damage": 116,
+      "damage": 107,
       "chipDamage": 30,
       "hitstun": 32,
       "blockstun": 21,
@@ -1615,8 +1615,8 @@
       "recovery": 9,
       "damage": 52,
       "chipDamage": 8,
-      "hitstun": 15,
-      "blockstun": 11,
+      "hitstun": 14,
+      "blockstun": 10,
       "hitstop": 5,
       "meterGain": 8,
       "meterCost": 0,
@@ -1742,8 +1742,8 @@
           "recovery": 8,
           "damage": 68,
           "chipDamage": 16,
-          "hitstun": 17,
-          "blockstun": 12,
+          "hitstun": 12,
+          "blockstun": 9,
           "hitstop": 5,
           "meterGain": 8,
           "meterCost": 0,
@@ -1770,7 +1770,7 @@
           "startup": 9,
           "active": 7,
           "recovery": 15,
-          "damage": 146,
+          "damage": 164,
           "chipDamage": 24,
           "hitstun": 25,
           "blockstun": 17,
@@ -1829,7 +1829,7 @@
           "hitbox": {
             "offsetX": 16,
             "offsetY": -142,
-            "width": 176,
+            "width": 144,
             "height": 72
           },
           "cancelInto": [
