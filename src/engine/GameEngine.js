@@ -34,6 +34,8 @@ export class GameEngine {
     this.phase = 'IDLE'; // INTRO | FIGHT | KO_DELAY | MATCH_END
     this.phaseTimer = 0;
     this.hitstopFrames = 0;
+    this.impactFrame = null;
+    this.pendingKoFinish = false;
     this.bannerText = '';
     this.matchConfig = null;
     this.lastRoundOutcome = null;
@@ -109,6 +111,8 @@ export class GameEngine {
 
     this.renderer.reset();
     this.hitstopFrames = 0;
+    this.impactFrame = null;
+    this.pendingKoFinish = false;
     this.lastRoundOutcome = null;
     this.trainingDummyIdleSec = 0;
     this.trainingMeterDelaySec = 0;
@@ -150,25 +154,61 @@ export class GameEngine {
       bannerText: this.bannerText,
       showHitboxes: this.showHitboxes,
       useDemoChroma: this.useDemoChroma,
-      mode: this.mode
+      mode: this.mode,
+      impactFrame: this.impactFrame
     });
 
+    // Garantizar que cada Impact Frame se haya pintado en pantalla antes de descontar framesLeft
+    if (this.impactFrame) {
+      this.impactFrame.painted = true;
+    }
+
     this.rafId = requestAnimationFrame((t) => this.#loop(t));
+  }
+
+  #getImpactPriority(type) {
+    switch (type) {
+      case 'ko':
+        return 4;
+      case 'super':
+        return 3;
+      case 'special_t':
+        return 2;
+      case 'parry':
+        return 1;
+      default:
+        return 0;
+    }
   }
 
   #stepFixed(dt) {
     this.renderer.updateEffects();
 
-    // En combates con reloj, si el tiempo llega a 0 durante un hitstop, resolver de inmediato
-    if (!this.isTraining && this.phase === 'FIGHT' && this.timerSeconds <= 0) {
+    if (this.impactFrame && this.impactFrame.painted) {
+      this.impactFrame.painted = false;
+      this.impactFrame.framesLeft -= 1;
+      if (this.impactFrame.framesLeft <= 0) {
+        this.impactFrame = null;
+      }
+    }
+
+    // En combates con reloj, si el tiempo llega a 0 durante un hitstop sin KO pendiente, resolver de inmediato
+    if (!this.isTraining && this.phase === 'FIGHT' && this.timerSeconds <= 0 && !this.pendingKoFinish) {
       this.hitstopFrames = 0;
+      this.impactFrame = null;
       this.#finishRound('timeout');
       this.inputManager.endFrame();
       return;
     }
 
-    if (this.hitstopFrames > 0) {
-      this.hitstopFrames -= 1;
+    if (this.hitstopFrames > 0 || this.impactFrame) {
+      if (this.hitstopFrames > 0) {
+        this.hitstopFrames -= 1;
+      }
+      if (this.hitstopFrames === 0 && !this.impactFrame && this.pendingKoFinish) {
+        this.pendingKoFinish = false;
+        this.#finishRound('ko');
+      }
       this.inputManager.endFrame();
       return;
     }
@@ -255,7 +295,26 @@ export class GameEngine {
     for (const ev of events) {
       this.audioSystem?.playCombatEvent(ev);
       this.renderer.spawnSpark(ev.x, ev.y, ev.color, ev.type === 'block' ? 7 : 14);
-      if (ev.shake > 0) this.renderer.triggerShake(ev.shake, 10);
+
+      const candidateImpact =
+        this.isTraining && ev.impactFrame?.type === 'ko' && prevF2Hp <= 1
+          ? ev.fallbackImpactFrame
+          : ev.impactFrame;
+
+      if (candidateImpact && candidateImpact.framesLeft > 0) {
+        const nextPrio = this.#getImpactPriority(candidateImpact.type);
+        const curPrio = this.impactFrame ? this.#getImpactPriority(this.impactFrame.type) : 0;
+        if (nextPrio >= curPrio) {
+          this.impactFrame = { ...candidateImpact, painted: false };
+        }
+      }
+
+      if (ev.shake > 0) {
+        const shakeDuration = candidateImpact
+          ? Math.max(8, ev.hitstop || 10)
+          : 10;
+        this.renderer.triggerShake(ev.shake, shakeDuration);
+      }
       if (ev.hitstop > 0) this.hitstopFrames = Math.max(this.hitstopFrames, ev.hitstop);
       if (ev.callout && !(this.isTraining && ev.type === 'ko')) {
         this.renderer.spawnCallout(ev.x, ev.y - 36, ev.callout, ev.color);
@@ -268,9 +327,13 @@ export class GameEngine {
       return;
     }
 
-    // Comprobar fin de ronda por KO o Tiempo
+    // Comprobar fin de ronda por KO o Tiempo (esperando el hitstop dramático si hubo KO)
     if (f1.hp <= 0 || f2.hp <= 0 || this.timerSeconds <= 0) {
-      this.#finishRound(f1.hp <= 0 || f2.hp <= 0 ? 'ko' : 'timeout');
+      if ((f1.hp <= 0 || f2.hp <= 0) && this.hitstopFrames > 0) {
+        this.pendingKoFinish = true;
+      } else {
+        this.#finishRound(f1.hp <= 0 || f2.hp <= 0 ? 'ko' : 'timeout');
+      }
     }
 
     this.inputManager.endFrame();

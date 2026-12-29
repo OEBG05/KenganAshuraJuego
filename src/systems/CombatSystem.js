@@ -119,6 +119,7 @@ export class CombatSystem {
     // 1. Defensa con Counter (ej. Demonsbane)
     if (attack.type !== 'throw' && defender.isCounterActive()) {
       const counterAtk = defender.currentAttack;
+      const counterKey = counterAtk.key || 'special';
       defender.hasHitCurrentSwing = true;
       defender.attackHitCount += 1;
       defender.triggerFlash('#38bdf8', 10);
@@ -139,17 +140,44 @@ export class CombatSystem {
       attacker.comboCount += 1;
       attacker.triggerFlash('#ffffff', 8);
 
+      const firstCleanConnect = defender.impactTriggeredSwing !== counterAtk;
+      const { impactFrame, fallbackImpactFrame } = this.#resolveHitImpactFrames(
+        defender,
+        attacker,
+        counterAtk,
+        counterKey,
+        firstCleanConnect,
+        impactX,
+        impactY
+      );
+      const hitstop = impactFrame?.type === 'ko'
+        ? Math.max(counterAtk.hitstop, 16)
+        : impactFrame?.type === 'super'
+          ? Math.max(counterAtk.hitstop, 12)
+          : impactFrame?.type === 'special_t'
+            ? Math.max(counterAtk.hitstop, 10)
+            : counterAtk.hitstop;
+      const shake = impactFrame?.type === 'ko'
+        ? 24
+        : impactFrame?.type === 'super'
+          ? 18
+          : impactFrame?.type === 'special_t'
+            ? 14
+            : 14;
+
       events.push({
         type: 'counter',
         attacker: defender,
         defender: attacker,
-        attackKey: counterAtk.key || 'special',
+        attackKey: counterKey,
         x: impactX,
         y: impactY,
         color: '#38bdf8',
-        shake: 14,
-        hitstop: counterAtk.hitstop,
-        callout: 'COUNTER!'
+        shake,
+        hitstop,
+        callout: attacker.hp <= 0 ? 'K.O.!' : 'COUNTER!',
+        impactFrame,
+        fallbackImpactFrame
       });
       return events;
     }
@@ -170,17 +198,24 @@ export class CombatSystem {
       this.#grantMeter(attacker, attack.meterGain);
       this.#grantMeter(defender, 6);
 
+      const isKo = defender.hp <= 0;
+      const impactFrame = isKo
+        ? this.#buildImpactFrame('ko', impactX, impactY, '#ff1e38', 12)
+        : null;
+
       events.push({
-        type: 'throw',
+        type: isKo ? 'ko' : 'throw',
         attacker,
         defender,
         attackKey: attack.key,
         x: impactX,
         y: impactY,
         color: '#34d399',
-        shake: 10,
-        hitstop: attack.hitstop,
-        callout: 'AGARRE!'
+        shake: isKo ? 24 : 10,
+        hitstop: isKo ? Math.max(attack.hitstop, 16) : attack.hitstop,
+        callout: isKo ? 'K.O.!' : 'AGARRE!',
+        impactFrame,
+        fallbackImpactFrame: null
       });
       return events;
     }
@@ -194,7 +229,7 @@ export class CombatSystem {
       if (freshParry || multiHitParryGrace) {
         defender.state = FIGHTER_STATES.PARRY;
         defender.stateFrame = 0;
-        defender.parryStateFrames = 11;
+        defender.parryStateFrames = 12;
         defender.parryGraceFrames = 7;
         defender.parryWindowFrames = 0;
         defender.parryCooldownFrames = 0;
@@ -207,6 +242,10 @@ export class CombatSystem {
           defender.meter = Math.min(defender.maxMeter, defender.meter + 15);
         }
 
+        const impactFrame = freshParry
+          ? this.#buildImpactFrame('parry', impactX, impactY, '#00f0ff', 5)
+          : null;
+
         events.push({
           type: 'parry',
           attacker,
@@ -214,10 +253,12 @@ export class CombatSystem {
           attackKey: attack.key,
           x: impactX,
           y: impactY,
-          color: '#38bdf8',
-          shake: 7,
-          hitstop: 6,
-          callout: freshParry ? 'PARRY!' : null
+          color: '#00f0ff',
+          shake: freshParry ? 10 : 5,
+          hitstop: freshParry ? 8 : 6,
+          callout: freshParry ? 'PARRY!' : null,
+          impactFrame,
+          fallbackImpactFrame: null
         });
         return events;
       }
@@ -277,17 +318,44 @@ export class CombatSystem {
       this.#grantMeter(attacker, attack.meterGain * 0.7);
       this.#grantMeter(defender, 8);
 
+      const firstArmorConnect = attacker.impactTriggeredSwing !== attack;
+      const { impactFrame, fallbackImpactFrame } = this.#resolveHitImpactFrames(
+        attacker,
+        defender,
+        attack,
+        attack.key,
+        firstArmorConnect,
+        impactX,
+        impactY
+      );
+      const armorHitstop = impactFrame?.type === 'ko'
+        ? Math.max(attack.hitstop, 16)
+        : impactFrame?.type === 'super'
+          ? Math.max(attack.hitstop, 12)
+          : impactFrame?.type === 'special_t'
+            ? Math.max(attack.hitstop, 10)
+            : attack.hitstop;
+      const armorShake = impactFrame?.type === 'ko'
+        ? 24
+        : impactFrame?.type === 'super'
+          ? 18
+          : impactFrame?.type === 'special_t'
+            ? 14
+            : 6;
+
       events.push({
-        type: 'armor',
+        type: defender.hp <= 0 ? 'ko' : 'armor',
         attacker,
         defender,
         attackKey: attack.key,
         x: impactX,
         y: impactY,
         color: '#fbbf24',
-        shake: 6,
-        hitstop: attack.hitstop,
-        callout: 'SUPER ARMOR!'
+        shake: armorShake,
+        hitstop: armorHitstop,
+        callout: defender.hp <= 0 ? 'K.O.!' : 'SUPER ARMOR!',
+        impactFrame,
+        fallbackImpactFrame
       });
       return events;
     }
@@ -310,6 +378,7 @@ export class CombatSystem {
     }
 
     const isLastMultiHit = !attack.multiHit || attacker.attackHitCount >= attack.multiHit.hits;
+    const firstCleanConnect = attacker.impactTriggeredSwing !== attack;
     const causeKnockdown = Boolean(attack.knockdown && isLastMultiHit);
 
     if (defender.hp <= 0) {
@@ -328,6 +397,32 @@ export class CombatSystem {
     this.#grantMeter(attacker, attack.meterGain);
     this.#grantMeter(defender, 7);
 
+    const { impactFrame, fallbackImpactFrame } = this.#resolveHitImpactFrames(
+      attacker,
+      defender,
+      attack,
+      attack.key,
+      firstCleanConnect,
+      impactX,
+      impactY
+    );
+    const hitstop = impactFrame?.type === 'ko'
+      ? Math.max(attack.hitstop, 16)
+      : impactFrame?.type === 'super'
+        ? Math.max(attack.hitstop, 12)
+        : impactFrame?.type === 'special_t'
+          ? Math.max(attack.hitstop, 10)
+          : attack.hitstop;
+    const shake = impactFrame?.type === 'ko'
+      ? 24
+      : impactFrame?.type === 'super'
+        ? 18
+        : impactFrame?.type === 'special_t'
+          ? 14
+          : attack.key === 'super' || causeKnockdown
+            ? 11
+            : 5;
+
     events.push({
       type: defender.hp <= 0 ? 'ko' : 'hit',
       attacker,
@@ -336,12 +431,82 @@ export class CombatSystem {
       x: impactX,
       y: impactY,
       color: attack.key === 'super' ? '#ef4444' : '#f97316',
-      shake: attack.key === 'super' || causeKnockdown ? 11 : 5,
-      hitstop: attack.hitstop,
-      callout: defender.hp <= 0 ? 'K.O.!' : null
+      shake,
+      hitstop,
+      callout: defender.hp <= 0 ? 'K.O.!' : null,
+      impactFrame,
+      fallbackImpactFrame
     });
 
     return events;
+  }
+
+  #buildImpactFrame(type, x, y, accentColor, totalFrames) {
+    return {
+      framesLeft: totalFrames,
+      totalFrames,
+      type,
+      x,
+      y,
+      accentColor,
+      painted: false
+    };
+  }
+
+  #resolveSuperAccent(fighter) {
+    const colors = fighter?.config?.render?.colors || {};
+    const candidates = [
+      fighter?.activeSpecialState?.visuals?.auraColor,
+      colors.aura,
+      colors.accent,
+      colors.secondary
+    ];
+
+    for (const hex of candidates) {
+      if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) continue;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      // Seleccionar acento rojo o dorado brillante según el tono dominante del atacante
+      if (r >= 175 && r > b * 1.25) {
+        return g >= 115 ? '#fbbf24' : '#ff2442';
+      }
+      if (r >= 180 && g >= 130) {
+        return '#fbbf24';
+      }
+    }
+
+    const archId = fighter?.config?.archetype || '';
+    return archId === 'Rushdown' || archId === 'Powerhouse' ? '#ff2442' : '#fbbf24';
+  }
+
+  #resolveHitImpactFrames(striker, victim, attackObj, attackKey, isPrimaryHit, x, y) {
+    let nonKoImpact = null;
+    if (attackKey === 'super' && isPrimaryHit) {
+      striker.impactTriggeredSwing = attackObj;
+      nonKoImpact = this.#buildImpactFrame(
+        'super',
+        x,
+        y,
+        this.#resolveSuperAccent(striker),
+        8
+      );
+    } else if (attackKey === 'special' && Boolean(striker.activeSpecialState) && isPrimaryHit) {
+      striker.impactTriggeredSwing = attackObj;
+      nonKoImpact = this.#buildImpactFrame('special_t', x, y, '#ff2a4b', 6);
+    }
+
+    if (victim.hp <= 0) {
+      return {
+        impactFrame: this.#buildImpactFrame('ko', x, y, '#ff1e38', 12),
+        fallbackImpactFrame: nonKoImpact
+      };
+    }
+
+    return {
+      impactFrame: nonKoImpact,
+      fallbackImpactFrame: null
+    };
   }
 
   #grantMeter(fighter, amount) {

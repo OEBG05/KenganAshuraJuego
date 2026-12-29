@@ -271,6 +271,7 @@ export class Fighter {
     this.parryWindowFrames = 0;
     this.parryGraceFrames = 0;
     this.hasHitCurrentSwing = false;
+    this.impactTriggeredSwing = null;
     this.attackHitCount = 0;
     this.lastMultiHitIndex = -1;
     this.attackArmorHitsLeft = attack.superArmor ? attack.superArmor.maxHits : 0;
@@ -810,7 +811,7 @@ export class Fighter {
   }
 
   render(ctx, options = {}) {
-    const { showHitboxes = false, useDemoChroma = false } = options;
+    const { showHitboxes = false, useDemoChroma = false, impactMode = false } = options;
 
     const animKey = this.#resolveAnimKey();
 
@@ -818,6 +819,19 @@ export class Fighter {
       this.animator?.sheet &&
       (this.config.render.mode === 'sprite' ||
         (this.config.render.mode === 'auto' && (useDemoChroma || this.config.render.sprite.sheet)));
+
+    if (impactMode) {
+      let drewImpactSprite = false;
+      if (shouldUseSprite) {
+        drewImpactSprite = this.animator.draw(ctx, this, animKey, this.stateFrame, {
+          impactMode: true
+        });
+      }
+      if (!drewImpactSprite) {
+        this.#drawColorBoxBody(ctx);
+      }
+      return;
+    }
 
     // 1. Estelas fantasma (afterimages de sprite o caja)
     for (const img of this.afterimages) {
@@ -892,6 +906,10 @@ export class Fighter {
     if (showHitboxes) {
       this.#drawDebugBoxes(ctx);
     }
+  }
+
+  renderDebugBoxes(ctx) {
+    this.#drawDebugBoxes(ctx);
   }
 
   #drawAuraParticles(ctx, frontLayer) {

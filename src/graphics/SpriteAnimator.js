@@ -158,8 +158,9 @@ export class SpriteAnimator {
     return true;
   }
 
-  draw(ctx, fighter, animKey, stateFrame) {
+  draw(ctx, fighter, animKey, stateFrame, options = {}) {
     if (!this.sheet || !this.sheet.canvas) return false;
+    const { impactMode = false } = options;
 
     const activeState = fighter.activeSpecialState;
     const activeStateId = activeState?.id || null;
@@ -181,7 +182,7 @@ export class SpriteAnimator {
     const dy = Math.round(-drawH * anchorY + (rect.offsetY || 0) * scale);
 
     const vfx = activeState?.visualEffects;
-    const useTint = Boolean(vfx?.spriteTint?.enabled && vfx.spriteTint.opacity > 0);
+    const useTint = !impactMode && Boolean(vfx?.spriteTint?.enabled && vfx.spriteTint.opacity > 0);
     const useSubCanvas = useTint || Array.isArray(rect.maskOut);
     const sourceCanvas = useSubCanvas
       ? this.#prepareTintedSubCanvas(
@@ -203,27 +204,29 @@ export class SpriteAnimator {
       ctx.imageSmoothingQuality = 'high';
     }
 
-    if (vfx?.aura?.enabled && vfx.aura.glowBlur > 0) {
-      const tick = fighter.effectTick || stateFrame;
-      const pulse = 0.5 + 0.5 * Math.sin(tick * vfx.aura.pulseSpeed);
-      const outerBlur = vfx.aura.glowBlur * (0.85 + 0.4 * pulse);
+    if (!impactMode) {
+      if (vfx?.aura?.enabled && vfx.aura.glowBlur > 0) {
+        const tick = fighter.effectTick || stateFrame;
+        const pulse = 0.5 + 0.5 * Math.sin(tick * vfx.aura.pulseSpeed);
+        const outerBlur = vfx.aura.glowBlur * (0.85 + 0.4 * pulse);
 
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, 0.82 * vfx.aura.intensity);
-      ctx.shadowColor = vfx.aura.secondaryColor || vfx.aura.color;
-      ctx.shadowBlur = outerBlur;
-      ctx.drawImage(sourceCanvas, sx, sy, rect.width, rect.height, dx, dy, drawW, drawH);
-      ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 0.82 * vfx.aura.intensity);
+        ctx.shadowColor = vfx.aura.secondaryColor || vfx.aura.color;
+        ctx.shadowBlur = outerBlur;
+        ctx.drawImage(sourceCanvas, sx, sy, rect.width, rect.height, dx, dy, drawW, drawH);
+        ctx.restore();
 
-      ctx.shadowColor = vfx.aura.color;
-      ctx.shadowBlur = Math.max(6, vfx.aura.glowBlur * 0.5);
-    } else if (fighter.hasActiveSuperArmor()) {
-      ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 14;
-    }
+        ctx.shadowColor = vfx.aura.color;
+        ctx.shadowBlur = Math.max(6, vfx.aura.glowBlur * 0.5);
+      } else if (fighter.hasActiveSuperArmor()) {
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 14;
+      }
 
-    if (fighter.flashFrames > 0) {
-      ctx.filter = 'brightness(1.75) saturate(1.25)';
+      if (fighter.flashFrames > 0) {
+        ctx.filter = 'brightness(1.75) saturate(1.25)';
+      }
     }
 
     ctx.drawImage(sourceCanvas, sx, sy, rect.width, rect.height, dx, dy, drawW, drawH);

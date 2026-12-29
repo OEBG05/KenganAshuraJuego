@@ -10,6 +10,39 @@ export class Renderer {
     this.particles = [];
     this.callouts = [];
     this.hpTrails = [1, 1];
+
+    // Canvas temporal reutilizable para siluetas manga de alto contraste (0 asignaciones por frame)
+    this.silhouetteCanvas = null;
+    this.silhouetteCtx = null;
+    if (typeof document !== 'undefined') {
+      this.silhouetteCanvas = document.createElement('canvas');
+      this.silhouetteCanvas.width = GAME_CONFIG.CANVAS_WIDTH;
+      this.silhouetteCanvas.height = GAME_CONFIG.CANVAS_HEIGHT;
+      this.silhouetteCtx = this.silhouetteCanvas.getContext('2d');
+    }
+
+    // Geometría radial precalculada para manga speedlines gruesas (evita GC y Math.random por frame)
+    this.speedlineRays = this.#buildSpeedlineTable(88);
+  }
+
+  #buildSpeedlineTable(count) {
+    const rays = [];
+    for (let i = 0; i < count; i += 1) {
+      const h1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+      const frac1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(i * 93.9898 + 19.137) * 24634.6345;
+      const frac2 = h2 - Math.floor(h2);
+
+      const step = (Math.PI * 2) / count;
+      rays.push({
+        angle: i * step + (frac1 - 0.5) * step * 0.62,
+        halfSpread: 0.013 + frac2 * 0.035,
+        innerFactor: 0.72 + frac1 * 0.68,
+        isAccent: i % 4 === 0,
+        isHeavyEdge: i % 3 === 0
+      });
+    }
+    return rays;
   }
 
   reset() {
@@ -78,7 +111,15 @@ export class Renderer {
   }
 
   render(matchState) {
-    const { fighters, timerSeconds, roundNumber, bannerText, showHitboxes, useDemoChroma } = matchState;
+    const {
+      fighters,
+      timerSeconds,
+      roundNumber,
+      bannerText,
+      showHitboxes,
+      useDemoChroma,
+      impactFrame
+    } = matchState;
     const ctx = this.ctx;
     const W = GAME_CONFIG.CANVAS_WIDTH;
     const H = GAME_CONFIG.CANVAS_HEIGHT;
@@ -94,30 +135,36 @@ export class Renderer {
 
     const shakeX = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
     const shakeY = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
-
-    ctx.save();
-    ctx.clearRect(0, 0, W, H);
-
-    // 1. Escenario en coordenadas del mundo
-    ctx.save();
-    ctx.translate(W * 0.5 - this.cameraX + shakeX, shakeY);
-    this.#drawArena(ctx);
-    this.#drawShadows(ctx, fighters);
+    const camOffsetX = W * 0.5 - this.cameraX + shakeX;
+    const camOffsetY = shakeY;
 
     // Ordenar para que quien ataca se dibuje encima
     const ordered = f1.state === FIGHTER_STATES.ATTACK && f2.state !== FIGHTER_STATES.ATTACK
       ? [f2, f1]
       : [f1, f2];
 
-    for (const fighter of ordered) {
-      fighter.render(ctx, { showHitboxes, useDemoChroma });
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Mundo: Impact Frame estilo manga/anime o escenario normal
+    if (impactFrame && impactFrame.framesLeft > 0) {
+      this.#renderImpactWorld(ctx, matchState, ordered, camOffsetX, camOffsetY);
+    } else {
+      ctx.save();
+      ctx.translate(camOffsetX, camOffsetY);
+      this.#drawArena(ctx);
+      this.#drawShadows(ctx, fighters);
+
+      for (const fighter of ordered) {
+        fighter.render(ctx, { showHitboxes, useDemoChroma });
+      }
+
+      this.#drawParticles(ctx);
+      this.#drawCallouts(ctx);
+      ctx.restore();
     }
 
-    this.#drawParticles(ctx);
-    this.#drawCallouts(ctx);
-    ctx.restore();
-
-    // 2. HUD fijo en pantalla
+    // 2. HUD fijo en pantalla (siempre legible encima del Impact Frame)
     this.#drawHud(
       ctx,
       f1,
@@ -133,6 +180,394 @@ export class Renderer {
     if (bannerText) {
       this.#drawCenterBanner(ctx, bannerText);
     }
+
+    ctx.restore();
+  }
+
+  #renderImpactWorld(ctx, matchState, ordered, camOffsetX, camOffsetY) {
+    const { impactFrame, showHitboxes, useDemoChroma } = matchState;
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const H = GAME_CONFIG.CANVAS_HEIGHT;
+
+    const total = Math.max(1, impactFrame.totalFrames || 5);
+    const left = Math.max(1, impactFrame.framesLeft || 1);
+    const elapsed = Math.max(0, total - left);
+    const type = impactFrame.type || 'super';
+    const accentColor = impactFrame.accentColor || '#ff1e38';
+
+    // Bloques legibles en blanco puro (#ffffff) y negro tinta (#050505):
+    // - ko (12f): blanco 3f -> negro 3f -> blanco 3f -> negro 3f
+    // - super (8f): blanco 3f -> negro 5f
+    // - special_t (6f): blanco 2f -> negro 4f
+    // - parry (5f): blanco 2f -> negro 3f
+    let isWhiteBg = false;
+    if (type === 'ko') {
+      isWhiteBg = Math.floor(elapsed / 3) % 2 === 0;
+    } else if (type === 'super') {
+      isWhiteBg = elapsed < 3;
+    } else {
+      isWhiteBg = elapsed < 2;
+    }
+
+    // Punto de impacto en coordenadas de pantalla
+    const sx = Math.max(56, Math.min(W - 56, impactFrame.x + camOffsetX));
+    const sy = Math.max(56, Math.min(H - 56, impactFrame.y + camOffsetY));
+
+    // Micro-zoom calibrado por nivel: ko 1.09x > super 1.07x > special_t 1.05x > parry 1.035x
+    const peakZoom =
+      type === 'ko'
+        ? 1.09
+        : type === 'super'
+          ? 1.07
+          : type === 'special_t'
+            ? 1.05
+            : 1.035;
+    const tierScale =
+      type === 'ko'
+        ? 1.38
+        : type === 'super'
+          ? 1.2
+          : type === 'special_t'
+            ? 1.06
+            : 0.92;
+    const progressRatio = left / total;
+    const zoom = 1 + (peakZoom - 1) * (0.68 + 0.32 * progressRatio);
+    const panelBlock = type === 'ko' ? Math.floor(elapsed / 3) : elapsed < (type === 'super' ? 3 : 2) ? 0 : 1;
+
+    // 1. Fondo manga sólido (blanco puro o negro tinta, ocultando al 100% el escenario)
+    ctx.fillStyle = isWhiteBg ? '#ffffff' : '#050505';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-sx, -sy);
+
+    // 2. Manga speedlines radiales gruesas en bordes convergiendo al punto (sx, sy)
+    this.#drawMangaSpeedlines(ctx, sx, sy, isWhiteBg, accentColor, tierScale, panelBlock);
+
+    // 3. Doble anillo de onda expansiva trasero con el color de acento
+    this.#drawImpactShockRing(ctx, sx, sy, isWhiteBg, accentColor, tierScale, elapsed);
+
+    // 4. Luchadores separados en doble contraste con contorno/resplandor exterior en accentColor
+    this.#drawMangaFighters(
+      ctx,
+      ordered,
+      camOffsetX,
+      camOffsetY,
+      isWhiteBg,
+      accentColor,
+      tierScale,
+      useDemoChroma
+    );
+
+    // 5. Estrella y tajo de impacto grandes con contorno marcado en accentColor sobre (sx, sy)
+    this.#drawImpactStarburst(ctx, sx, sy, isWhiteBg, accentColor, type, tierScale, elapsed, panelBlock);
+
+    // 6. Callouts flotantes ("PARRY!", "COUNTER!", "K.O.!") y cajas debug opcionales
+    ctx.save();
+    ctx.translate(camOffsetX, camOffsetY);
+    if (showHitboxes) {
+      for (const fighter of ordered) {
+        fighter.renderDebugBoxes(ctx);
+      }
+    }
+    this.#drawCallouts(ctx);
+    ctx.restore();
+
+    ctx.restore();
+
+    // 7. Marco de viñeta manga de alto impacto en los bordes de pantalla (sin tapar el HUD)
+    this.#drawMangaPanelBorder(ctx, W, H, isWhiteBg, accentColor, tierScale);
+  }
+
+  #drawMangaPanelBorder(ctx, W, H, isWhiteBg, accentColor, tierScale) {
+    ctx.save();
+    ctx.strokeStyle = isWhiteBg ? '#050505' : accentColor;
+    ctx.lineWidth = Math.round(8 * tierScale);
+    ctx.strokeRect(0, 0, W, H);
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(6, 6, W - 12, H - 12);
+    ctx.restore();
+  }
+
+  #drawMangaSpeedlines(ctx, cx, cy, isWhiteBg, accentColor, tierScale, panelBlock) {
+    const outerR = 1750;
+    const baseInnerR = 128 * tierScale;
+    const phaseRot = panelBlock * 0.43;
+    const inkColor = isWhiteBg ? '#050505' : '#ffffff';
+
+    ctx.save();
+
+    // Trazos principales de tinta gruesos en los bordes exteriores
+    ctx.fillStyle = inkColor;
+    ctx.beginPath();
+    for (let i = 0; i < this.speedlineRays.length; i += 1) {
+      const ray = this.speedlineRays[i];
+      if (ray.isAccent) continue;
+      const a = ray.angle + phaseRot;
+      const innerR = baseInnerR * ray.innerFactor;
+      const edgeBoost = ray.isHeavyEdge ? 1.45 : 1.0;
+      const spread = ray.halfSpread * edgeBoost * (0.95 + 0.25 * tierScale);
+
+      ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+      ctx.lineTo(cx + Math.cos(a - spread) * outerR, cy + Math.sin(a - spread) * outerR);
+      ctx.lineTo(cx + Math.cos(a + spread) * outerR, cy + Math.sin(a + spread) * outerR);
+      ctx.closePath();
+    }
+    ctx.fill();
+
+    // Cuñas perimetrales extra gruesas en los bordes de pantalla para efecto splash manga
+    ctx.beginPath();
+    for (let i = 0; i < this.speedlineRays.length; i += 2) {
+      const ray = this.speedlineRays[i];
+      const a = ray.angle + phaseRot + 0.035;
+      const perimeterInner = Math.max(360, 430 * (0.82 + 0.25 * ray.innerFactor));
+      const spread = ray.halfSpread * 1.75;
+
+      ctx.moveTo(cx + Math.cos(a) * perimeterInner, cy + Math.sin(a) * perimeterInner);
+      ctx.lineTo(cx + Math.cos(a - spread) * outerR, cy + Math.sin(a - spread) * outerR);
+      ctx.lineTo(cx + Math.cos(a + spread) * outerR, cy + Math.sin(a + spread) * outerR);
+      ctx.closePath();
+    }
+    ctx.fill();
+
+    // Rayos de energía en accentColor penetrando hacia el punto exacto de impacto
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    for (let i = 0; i < this.speedlineRays.length; i += 1) {
+      const ray = this.speedlineRays[i];
+      if (!ray.isAccent) continue;
+      const a = ray.angle + phaseRot;
+      const innerR = baseInnerR * ray.innerFactor * 0.72;
+      const spread = ray.halfSpread * 1.55 * tierScale;
+
+      ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+      ctx.lineTo(cx + Math.cos(a - spread) * outerR, cy + Math.sin(a - spread) * outerR);
+      ctx.lineTo(cx + Math.cos(a + spread) * outerR, cy + Math.sin(a + spread) * outerR);
+      ctx.closePath();
+    }
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  #drawImpactShockRing(ctx, cx, cy, isWhiteBg, accentColor, tierScale, elapsed) {
+    const ringRadius = (88 + elapsed * 24) * tierScale;
+    ctx.save();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = Math.max(5, (13 - elapsed * 0.8) * tierScale);
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = isWhiteBg ? '#050505' : '#ffffff';
+    ctx.lineWidth = Math.max(2, 4 * tierScale);
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringRadius * 0.84, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  #drawMangaFighters(
+    ctx,
+    ordered,
+    camOffsetX,
+    camOffsetY,
+    isWhiteBg,
+    accentColor,
+    tierScale,
+    useDemoChroma
+  ) {
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const H = GAME_CONFIG.CANVAS_HEIGHT;
+    const silCanvas = this.silhouetteCanvas;
+    const silCtx = this.silhouetteCtx;
+
+    if (silCanvas && silCtx) {
+      const rim = Math.max(4, Math.round(4.8 * tierScale));
+      const diag = Math.max(3, Math.round(rim * 0.72));
+      const innerSep = 2;
+      const bodyInk = isWhiteBg ? '#050505' : '#ffffff';
+      const contrastHalo = isWhiteBg ? '#ffffff' : '#050505';
+
+      // Procesar cada luchador por separado para que al superponerse no se fundan en una sola mancha
+      for (const fighter of ordered) {
+        silCtx.setTransform(1, 0, 0, 1, 0, 0);
+        silCtx.globalCompositeOperation = 'source-over';
+        silCtx.clearRect(0, 0, W, H);
+
+        silCtx.save();
+        silCtx.translate(camOffsetX, camOffsetY);
+        fighter.render(silCtx, {
+          showHitboxes: false,
+          useDemoChroma,
+          impactMode: true
+        });
+        silCtx.restore();
+
+        // Pasada 1: Resplandor + contorno exterior grueso en accentColor (8 direcciones)
+        silCtx.globalCompositeOperation = 'source-in';
+        silCtx.fillStyle = accentColor;
+        silCtx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = Math.round(16 * tierScale);
+        ctx.drawImage(silCanvas, 0, 0);
+        ctx.restore();
+
+        ctx.drawImage(silCanvas, -rim, 0);
+        ctx.drawImage(silCanvas, rim, 0);
+        ctx.drawImage(silCanvas, 0, -rim);
+        ctx.drawImage(silCanvas, 0, rim);
+        ctx.drawImage(silCanvas, -diag, -diag);
+        ctx.drawImage(silCanvas, diag, -diag);
+        ctx.drawImage(silCanvas, -diag, diag);
+        ctx.drawImage(silCanvas, diag, diag);
+
+        // Pasada 2: Doble contraste intermedio para separar nítidamente silueta y contorno de acento
+        silCtx.fillStyle = contrastHalo;
+        silCtx.fillRect(0, 0, W, H);
+        ctx.drawImage(silCanvas, -innerSep, 0);
+        ctx.drawImage(silCanvas, innerSep, 0);
+        ctx.drawImage(silCanvas, 0, -innerSep);
+        ctx.drawImage(silCanvas, 0, innerSep);
+
+        // Pasada 3: Silueta sólida principal (negro puro sobre blanco / blanco puro sobre negro)
+        silCtx.fillStyle = bodyInk;
+        silCtx.fillRect(0, 0, W, H);
+        silCtx.globalCompositeOperation = 'source-over';
+
+        // Doble estampado para endurecer bordes con feather de chroma key
+        ctx.drawImage(silCanvas, 0, 0);
+        ctx.drawImage(silCanvas, 0, 0);
+      }
+      return;
+    }
+
+    // Fallback seguro con ctx.filter si no existiera canvas temporal
+    ctx.save();
+    ctx.translate(camOffsetX, camOffsetY);
+    try {
+      ctx.filter = isWhiteBg
+        ? 'brightness(0) contrast(300%)'
+        : 'brightness(0) invert(1)';
+    } catch {
+      // Fallback sin filtro
+    }
+    for (const fighter of ordered) {
+      fighter.render(ctx, {
+        showHitboxes: false,
+        useDemoChroma,
+        impactMode: true
+      });
+    }
+    ctx.restore();
+  }
+
+  #drawImpactStarburst(ctx, cx, cy, isWhiteBg, accentColor, type, tierScale, elapsed, panelBlock) {
+    const spikes = type === 'ko' ? 16 : type === 'parry' ? 12 : 14;
+    const outerBase = (122 + Math.min(4, elapsed) * 10) * tierScale;
+    const innerBase = 28 * tierScale;
+    const rot = panelBlock * 0.48 + (type === 'parry' ? Math.PI * 0.25 : 0.2);
+    const contrastInk = isWhiteBg ? '#050505' : '#ffffff';
+    const coreBgInk = isWhiteBg ? '#ffffff' : '#050505';
+
+    ctx.save();
+
+    // Tajo cruzado dramático de impacto centrado en (cx, cy) para los 4 niveles
+    const mainSlashLen =
+      (type === 'ko' ? 620 : type === 'super' ? 470 : type === 'special_t' ? 360 : 260) *
+      (1 + Math.min(4, elapsed) * 0.05);
+    const crossSlashLen = mainSlashLen * (type === 'parry' ? 0.82 : 0.52);
+    const slashThick = (type === 'ko' ? 20 : type === 'super' ? 15 : 12) * tierScale;
+    const slashAngle = type === 'parry' ? -Math.PI * 0.25 : panelBlock % 2 === 1 ? 0.34 : -0.36;
+
+    const drawSlash = (len, thick, angle) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      // Contorno exterior de contraste
+      ctx.fillStyle = contrastInk;
+      ctx.beginPath();
+      ctx.moveTo(-len * 1.04, 0);
+      ctx.lineTo(0, -thick * 1.28);
+      ctx.lineTo(len * 1.04, 0);
+      ctx.lineTo(0, thick * 1.28);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hoja principal en accentColor
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.moveTo(-len, 0);
+      ctx.lineTo(0, -thick);
+      ctx.lineTo(len, 0);
+      ctx.lineTo(0, thick);
+      ctx.closePath();
+      ctx.fill();
+
+      // Filo interior incandescente
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.84, 0);
+      ctx.lineTo(0, -thick * 0.38);
+      ctx.lineTo(len * 0.84, 0);
+      ctx.lineTo(0, thick * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    drawSlash(mainSlashLen, slashThick, slashAngle);
+    drawSlash(crossSlashLen, slashThick * 0.68, slashAngle + Math.PI * 0.5);
+
+    // 1. Contorno exterior marcado de la estrella de choque (contraste puro)
+    const traceStar = (scaleOuter, scaleInner) => {
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i += 1) {
+        const a = rot + (i * Math.PI) / spikes;
+        const isTip = i % 2 === 0;
+        const tipBoost = i % 4 === 0 ? 1.38 : 0.9;
+        const r = isTip
+          ? outerBase * scaleOuter * tipBoost
+          : innerBase * scaleInner * (i % 4 === 1 ? 0.82 : 1.14);
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = contrastInk;
+    traceStar(1.13, 1.18);
+    ctx.fill();
+
+    // 2. Estrella principal grande en accentColor
+    ctx.fillStyle = accentColor;
+    traceStar(1.0, 1.0);
+    ctx.fill();
+
+    // 3. Núcleo interior de doble contraste
+    ctx.fillStyle = coreBgInk;
+    traceStar(0.56, 0.54);
+    ctx.fill();
+
+    // 4. Punto focal incandescente con anillo accentColor
+    ctx.fillStyle = contrastInk;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(9, 14 * tierScale), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(5, 7.5 * tierScale), 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }
