@@ -31,6 +31,7 @@ export class GameEngine {
     this.rafId = null;
     this.lastTime = 0;
     this.accumulator = 0;
+    this.paused = false;
 
     this.roundNumber = 1;
     this.roundWins = [0, 0];
@@ -146,6 +147,34 @@ export class GameEngine {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.paused = false;
+  }
+
+  canPause() {
+    if (this.rafId === null || this.fighters.length !== 2) return false;
+    return (
+      this.phase !== MATCH_PHASES.IDLE &&
+      this.phase !== MATCH_PHASES.FINISHER_CINEMATIC &&
+      this.phase !== MATCH_PHASES.MATCH_END
+    );
+  }
+
+  isPaused() {
+    return this.paused;
+  }
+
+  setPaused(paused) {
+    const next = Boolean(paused);
+    if (next && !this.canPause()) return false;
+    if (this.paused === next) return true;
+
+    this.paused = next;
+    this.inputManager.clearTransientState();
+    if (!this.paused) {
+      this.lastTime = performance.now();
+      this.accumulator = 0;
+    }
+    return true;
   }
 
   setShowHitboxes(enabled) {
@@ -202,6 +231,13 @@ export class GameEngine {
   }
 
   #loop(now) {
+    if (this.paused) {
+      this.lastTime = now;
+      this.accumulator = 0;
+      this.rafId = requestAnimationFrame((t) => this.#loop(t));
+      return;
+    }
+
     const frameTime = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.accumulator += frameTime;

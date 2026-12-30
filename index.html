@@ -27,10 +27,11 @@
           <input type="checkbox" id="toggle-hitboxes" />
           <span>Ver Hitboxes</span>
         </label>
-        <label class="toggle-chip" title="Activa o silencia los efectos de sonido de combate">
-          <input type="checkbox" id="toggle-audio" checked />
-          <span>Sonido</span>
-        </label>
+        <div class="audio-control-chip" title="Silenciar o ajustar volumen de efectos de combate">
+          <button type="button" id="header-audio-mute-btn" class="audio-mute-btn" aria-label="Silenciar o activar sonido">🔊</button>
+          <input type="range" id="header-volume-slider" class="audio-slider" min="0" max="100" value="88" aria-label="Volumen de audio" />
+          <span id="header-volume-label" class="audio-vol-label">88%</span>
+        </div>
         <span id="roster-count-badge" class="count-badge">0 Luchadores</span>
       </div>
     </header>
@@ -208,12 +209,101 @@
         <button type="button" id="back-to-select-btn" class="secondary-btn">← Selección de Luchadores</button>
         <div class="battle-meta">
           <span id="battle-mode-label" class="count-badge">1P vs CPU</span>
+          <button type="button" id="battle-pause-btn" class="secondary-btn pause-trigger-btn" title="Pausar combate (ESC o P)">ESC · PAUSA</button>
           <button type="button" id="rematch-btn" class="secondary-btn">Reiniciar Combate</button>
         </div>
       </div>
 
       <div class="canvas-stage-wrap">
         <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Pause Modal Overlay -->
+        <div id="pause-overlay" class="pause-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="pause-modal">
+            <div class="pause-header">
+              <div>
+                <p class="pause-kicker">SISTEMA DE COMBATE</p>
+                <h2 id="pause-title">COMBATE EN PAUSA</h2>
+                <p id="pause-subtitle" class="substyle">1P vs CPU</p>
+              </div>
+              <span class="pause-key-hint">ESC para volver / reanudar</span>
+            </div>
+
+            <!-- View 1: Main Pause Menu -->
+            <div id="pause-view-menu" class="pause-view">
+              <div class="pause-menu-list" role="menu">
+                <button type="button" id="pause-resume-btn" class="pause-menu-btn primary" role="menuitem">Reanudar Combate</button>
+                <button type="button" id="pause-movelist-btn" class="pause-menu-btn" role="menuitem">Lista de Movimientos</button>
+                <button type="button" id="pause-audio-btn" class="pause-menu-btn" role="menuitem">Audio y Controles</button>
+                <button type="button" id="pause-restart-btn" class="pause-menu-btn" role="menuitem">Reiniciar Combate</button>
+                <button type="button" id="pause-exit-btn" class="pause-menu-btn danger" role="menuitem">Salir al Menú</button>
+              </div>
+
+              <div id="pause-abandon-confirm" class="pause-confirm-box hidden">
+                <p>¿Seguro que deseas abandonar el Torneo Kengan actual? Perderás el progreso de esta llave.</p>
+                <div class="pause-confirm-actions">
+                  <button type="button" id="pause-confirm-abandon-yes" class="secondary-btn danger-btn">Sí, Abandonar Torneo</button>
+                  <button type="button" id="pause-confirm-abandon-no" class="secondary-btn">Cancelar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- View 2: Dynamic Move List -->
+            <div id="pause-view-movelist" class="pause-view hidden">
+              <div class="movelist-toolbar">
+                <div class="movelist-tabs" role="tablist">
+                  <button type="button" id="movelist-tab-p1" class="diff-btn active" role="tab">J1</button>
+                  <button type="button" id="movelist-tab-p2" class="diff-btn" role="tab">J2</button>
+                </div>
+                <button type="button" id="movelist-back-btn" class="secondary-btn">← Volver</button>
+              </div>
+              <div id="movelist-body" class="movelist-body"></div>
+            </div>
+
+            <!-- View 3: Audio & Controls -->
+            <div id="pause-view-audio" class="pause-view hidden">
+              <div class="pause-audio-panel">
+                <div class="pause-audio-row">
+                  <button type="button" id="pause-mute-btn" class="secondary-btn">🔊 Sonido: Activo</button>
+                  <div class="pause-slider-wrap">
+                    <label for="pause-volume-slider">Volumen</label>
+                    <input type="range" id="pause-volume-slider" class="audio-slider" min="0" max="100" value="88" />
+                    <span id="pause-volume-value">88%</span>
+                  </div>
+                </div>
+
+                <div class="pause-controls-grid">
+                  <div class="pause-controls-card">
+                    <h5>Controles J1</h5>
+                    <ul>
+                      <li><span>Mover / Saltar / Agachar</span><kbd>W A S D</kbd></li>
+                      <li><span>Dash Adelante / Atrás</span><kbd>Shift Izq</kbd></li>
+                      <li><span>Ligero / Pesado / Especial</span><kbd>F / G / H</kbd></li>
+                      <li><span>Barrida Baja</span><kbd>S + G</kbd></li>
+                      <li><span>Agarre / Súper / Estado</span><kbd>E / R / T</kbd></li>
+                      <li><span>Bloqueo / Parry</span><kbd>Atrás / Al impacto</kbd></li>
+                    </ul>
+                  </div>
+                  <div class="pause-controls-card">
+                    <h5>Controles J2</h5>
+                    <ul>
+                      <li><span>Mover / Saltar / Agachar</span><kbd>Flechas</kbd></li>
+                      <li><span>Dash Adelante / Atrás</span><kbd>Shift Der</kbd></li>
+                      <li><span>Ligero / Pesado / Especial</span><kbd>J / K / L</kbd></li>
+                      <li><span>Barrida Baja</span><kbd>↓ + K</kbd></li>
+                      <li><span>Agarre / Súper / Estado</span><kbd>O / U / I</kbd></li>
+                      <li><span>Pausa / Finisher (Training)</span><kbd>ESC o P / F7</kbd></li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="pause-subview-footer">
+                  <button type="button" id="pause-audio-back-btn" class="secondary-btn">← Volver</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- Match End Modal Overlay -->
         <div id="match-end-overlay" class="match-end-overlay hidden">

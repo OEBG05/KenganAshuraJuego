@@ -1083,18 +1083,22 @@ export class Renderer {
       ctx.fillText('CHROMA KEY #00FF00 ACTIVO', W * 0.5, GAME_CONFIG.CANVAS_HEIGHT - 19);
       ctx.restore();
     } else if (isTraining) {
+      const trainingHint = f1?.finisher
+        ? 'ENTRENAMIENTO · ESC: Pausa · R: Súper · T: Estado · F7: Probar Finisher'
+        : 'ENTRENAMIENTO · ESC: Pausa · R: Súper · T: Estado · Saco Regen';
+      const pillW = f1?.finisher ? 464 : 396;
       ctx.save();
       ctx.fillStyle = 'rgba(2, 132, 199, 0.18)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(W * 0.5 - 170, GAME_CONFIG.CANVAS_HEIGHT - 34, 340, 22, 999);
+      ctx.roundRect(W * 0.5 - pillW * 0.5, GAME_CONFIG.CANVAS_HEIGHT - 34, pillW, 22, 999);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#bae6fd';
       ctx.font = '700 11px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('ENTRENAMIENTO · ENERGÍA J1 100% · SACO REGEN', W * 0.5, GAME_CONFIG.CANVAS_HEIGHT - 19);
+      ctx.fillText(trainingHint, W * 0.5, GAME_CONFIG.CANVAS_HEIGHT - 19);
       ctx.restore();
     }
   }
@@ -1168,16 +1172,32 @@ export class Renderer {
   #drawMeterBar(ctx, x, y, w, h, fighter, isLeft) {
     const ratio = Math.max(0, Math.min(1, fighter.meter / fighter.maxMeter));
     const fillW = w * ratio;
+    const isFull = ratio >= 0.999 && !fighter.activeSpecialState;
+    const pulse = isFull ? 0.55 + 0.45 * Math.sin(this.uiTick * 0.18) : 0;
 
     ctx.save();
     ctx.fillStyle = '#0d1019';
-    ctx.strokeStyle = fighter.activeSpecialState ? fighter.activeSpecialState.visuals.auraColor : '#334155';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = fighter.activeSpecialState
+      ? fighter.activeSpecialState.visuals.auraColor
+      : isFull
+        ? `rgba(251, 191, 36, ${0.65 + pulse * 0.35})`
+        : '#334155';
+    ctx.lineWidth = isFull ? 2.5 : 2;
+    if (isFull) {
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 8 + pulse * 8;
+    }
     ctx.fillRect(x, y, w, h);
 
     const grad = ctx.createLinearGradient(x, y, x + w, y);
-    grad.addColorStop(0, '#0284c7');
-    grad.addColorStop(1, '#38bdf8');
+    if (isFull) {
+      grad.addColorStop(0, '#f59e0b');
+      grad.addColorStop(0.55, '#fde047');
+      grad.addColorStop(1, '#ef4444');
+    } else {
+      grad.addColorStop(0, '#0284c7');
+      grad.addColorStop(1, '#38bdf8');
+    }
     ctx.fillStyle = fighter.activeSpecialState
       ? fighter.activeSpecialState.visuals.auraColor
       : grad;
@@ -1188,14 +1208,17 @@ export class Renderer {
       ctx.fillRect(x + (w - fillW), y, fillW, h);
     }
     ctx.strokeRect(x, y, w, h);
+    ctx.shadowBlur = 0;
 
     ctx.font = '700 12px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#e5e7eb';
+    ctx.fillStyle = isFull ? '#fde68a' : '#e5e7eb';
     ctx.textAlign = isLeft ? 'left' : 'right';
     const labelX = isLeft ? x : x + w;
     const statusText = fighter.activeSpecialState
       ? `${fighter.activeSpecialState.name.toUpperCase()} (${fighter.activeSpecialState.remaining.toFixed(1)}s)`
-      : `ENERGÍA ${Math.floor(fighter.meter)}%`;
+      : isFull
+        ? 'ENERGÍA 100% · SÚPER LISTO'
+        : `ENERGÍA ${Math.floor(fighter.meter)}%`;
     ctx.fillText(statusText, labelX, y - 6);
     ctx.restore();
   }

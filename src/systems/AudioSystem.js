@@ -1,7 +1,11 @@
+const AUDIO_MUTED_STORAGE_KEY = 'kengan_audio_muted';
+const AUDIO_VOLUME_STORAGE_KEY = 'kengan_audio_volume';
+
 export class AudioSystem {
   constructor() {
     this.enabled = true;
     this.masterVolume = 0.88;
+    this.#loadPreferences();
     this.ctx = null;
     this.masterGain = null;
     this.compressor = null;
@@ -20,8 +24,46 @@ export class AudioSystem {
     this.#bindAutoUnlock();
   }
 
+  #loadPreferences() {
+    try {
+      const savedMuted = window.localStorage?.getItem(AUDIO_MUTED_STORAGE_KEY);
+      if (savedMuted === '1' || savedMuted === 'true') {
+        this.enabled = false;
+      } else if (savedMuted === '0' || savedMuted === 'false') {
+        this.enabled = true;
+      }
+      const savedVol = window.localStorage?.getItem(AUDIO_VOLUME_STORAGE_KEY);
+      if (savedVol !== null && savedVol !== '') {
+        const parsed = Number(savedVol);
+        if (Number.isFinite(parsed)) {
+          this.masterVolume = Math.max(0, Math.min(1, parsed));
+        }
+      }
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+  }
+
+  #savePreferences() {
+    try {
+      window.localStorage?.setItem(AUDIO_MUTED_STORAGE_KEY, this.enabled ? '0' : '1');
+      window.localStorage?.setItem(AUDIO_VOLUME_STORAGE_KEY, String(Number(this.masterVolume.toFixed(2))));
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+  }
+
+  isEnabled() {
+    return this.enabled;
+  }
+
+  getVolume() {
+    return this.masterVolume;
+  }
+
   setEnabled(enabled) {
     this.enabled = Boolean(enabled);
+    this.#savePreferences();
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setValueAtTime(
         this.enabled ? this.masterVolume : 0,
@@ -39,6 +81,7 @@ export class AudioSystem {
 
   setVolume(vol) {
     this.masterVolume = Math.max(0, Math.min(1, Number(vol ?? 0.88)));
+    this.#savePreferences();
     if (this.masterGain && this.ctx && this.enabled) {
       this.masterGain.gain.setValueAtTime(this.masterVolume, this.ctx.currentTime);
     }

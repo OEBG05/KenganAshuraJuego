@@ -3,6 +3,7 @@ import { SpriteProcessor } from './graphics/SpriteProcessor.js';
 import { GameEngine } from './engine/GameEngine.js';
 import { CharacterSelectUI } from './ui/CharacterSelectUI.js';
 import { TournamentUI } from './ui/TournamentUI.js';
+import { PauseUI } from './ui/PauseUI.js';
 import { AudioSystem } from './systems/AudioSystem.js';
 import { getAIDifficultyConfig } from './systems/AIController.js';
 import { TournamentManager } from './systems/TournamentManager.js';
@@ -17,13 +18,16 @@ async function bootstrap() {
   const battleModeLabel = document.getElementById('battle-mode-label');
 
   const backToSelectBtn = document.getElementById('back-to-select-btn');
+  const battlePauseBtn = document.getElementById('battle-pause-btn');
   const rematchBtn = document.getElementById('rematch-btn');
   const overlayRematchBtn = document.getElementById('overlay-rematch-btn');
   const overlaySelectBtn = document.getElementById('overlay-select-btn');
 
   const toggleHitboxes = document.getElementById('toggle-hitboxes');
   const toggleDemoChroma = document.getElementById('toggle-demo-chroma');
-  const toggleAudio = document.getElementById('toggle-audio');
+  const headerAudioMuteBtn = document.getElementById('header-audio-mute-btn');
+  const headerVolumeSlider = document.getElementById('header-volume-slider');
+  const headerVolumeLabel = document.getElementById('header-volume-label');
 
   const showBanner = (html) => {
     if (!bannerEl) return;
@@ -59,16 +63,59 @@ async function bootstrap() {
 
   const spriteProcessor = new SpriteProcessor();
   const audioSystem = new AudioSystem();
-  if (toggleAudio) {
-    audioSystem.setEnabled(toggleAudio.checked);
-  }
   audioSystem.preloadRoster(roster.fighters);
   const canvas = document.getElementById('game-canvas');
 
   let activeTournament = null;
   let tournamentMatchOutcome = null;
 
+  const syncHeaderAudioUI = () => {
+    const enabled = audioSystem.isEnabled();
+    const pct = Math.round(audioSystem.getVolume() * 100);
+    if (headerAudioMuteBtn) {
+      headerAudioMuteBtn.textContent = enabled ? '🔊' : '🔇';
+      headerAudioMuteBtn.classList.toggle('is-muted', !enabled);
+    }
+    if (headerVolumeSlider) {
+      headerVolumeSlider.value = String(pct);
+    }
+    if (headerVolumeLabel) {
+      headerVolumeLabel.textContent = enabled ? `${pct}%` : 'OFF';
+    }
+  };
+  syncHeaderAudioUI();
+
+  const closePauseOverlay = () => {
+    pauseUI.close();
+    engine.setPaused(false);
+  };
+
+  const openPauseOverlay = () => {
+    if (battleScreen?.classList.contains('hidden')) return;
+    if (!matchEndOverlay?.classList.contains('hidden')) return;
+    if (!engine.canPause()) return;
+    if (!engine.setPaused(true)) return;
+
+    audioSystem.playUiCue('ui_nav');
+    pauseUI.open({
+      f1Config: engine.fighters[0]?.config || null,
+      f2Config: engine.fighters[1]?.config || null,
+      isTournament: Boolean(activeTournament),
+      modeLabel: battleModeLabel?.textContent || ''
+    });
+  };
+
+  const togglePause = () => {
+    if (pauseUI.isOpen) {
+      audioSystem.playUiCue('ui_confirm');
+      closePauseOverlay();
+    } else {
+      openPauseOverlay();
+    }
+  };
+
   const showSelectScreen = () => {
+    pauseUI.close();
     engine.stop();
     activeTournament = null;
     tournamentMatchOutcome = null;
@@ -79,6 +126,7 @@ async function bootstrap() {
   };
 
   const showTournamentBracket = async () => {
+    pauseUI.close();
     if (!activeTournament) {
       showSelectScreen();
       return;
@@ -97,6 +145,7 @@ async function bootstrap() {
     const nextCfg = activeTournament.getNextMatchConfig();
     if (!nextCfg) return;
 
+    pauseUI.close();
     tournamentMatchOutcome = null;
     tournamentUI.hide();
     selectScreen?.classList.add('hidden');
@@ -121,6 +170,7 @@ async function bootstrap() {
     canvas,
     spriteProcessor,
     (result) => {
+      pauseUI.close();
       const { winner, isDraw, reason, roundWins } = result;
 
       if (isDraw || !winner) {
@@ -166,6 +216,18 @@ async function bootstrap() {
     audioSystem
   );
 
+  const pauseUI = new PauseUI(audioSystem, {
+    onResume: () => closePauseOverlay(),
+    onRestart: async () => {
+      if (activeTournament) return;
+      closePauseOverlay();
+      matchEndOverlay?.classList.add('hidden');
+      await engine.rematch();
+    },
+    onExit: () => showSelectScreen(),
+    onAudioChanged: () => syncHeaderAudioUI()
+  });
+
   const tournamentUI = new TournamentUI(
     spriteProcessor,
     {
@@ -198,6 +260,7 @@ async function bootstrap() {
         return;
       }
 
+      pauseUI.close();
       activeTournament = null;
       tournamentMatchOutcome = null;
       tournamentUI.hide();
@@ -233,8 +296,22 @@ async function bootstrap() {
     audioSystem
   );
 
-  toggleAudio?.addEventListener('change', (e) => {
-    audioSystem.setEnabled(e.target.checked);
+  headerAudioMuteBtn?.addEventListener('click', () => {
+    const next = !audioSystem.isEnabled();
+    audioSystem.setEnabled(next);
+    syncHeaderAudioUI();
+    pauseUI.syncAudioControls();
+    if (next) audioSystem.playUiCue('ui_nav');
+  });
+
+  headerVolumeSlider?.addEventListener('input', (e) => {
+    const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    audioSystem.setVolume(pct / 100);
+    if (pct > 0 && !audioSystem.isEnabled()) {
+      audioSystem.setEnabled(true);
+    }
+    syncHeaderAudioUI();
+    pauseUI.syncAudioControls();
   });
 
   toggleHitboxes?.addEventListener('change', (e) => {
@@ -251,7 +328,28 @@ async function bootstrap() {
     }
   });
 
+  window.addEventListener('keydown', (e) => {
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === 'INPUT' && document.activeElement?.type !== 'range') return;
+    if (activeTag === 'TEXTAREA') return;
+
+    if (pauseUI.isOpen) {
+      pauseUI.handleKeyDown(e);
+      return;
+    }
+
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (!battleScreen?.classList.contains('hidden') && matchEndOverlay?.classList.contains('hidden')) {
+        if (engine.canPause()) {
+          e.preventDefault();
+          openPauseOverlay();
+        }
+      }
+    }
+  });
+
   const handleBackFromBattle = async () => {
+    pauseUI.close();
     if (activeTournament && !tournamentMatchOutcome) {
       await showTournamentBracket();
       return;
@@ -260,6 +358,7 @@ async function bootstrap() {
   };
 
   const handleRematch = async () => {
+    pauseUI.close();
     matchEndOverlay?.classList.add('hidden');
     await engine.rematch();
   };
@@ -276,6 +375,7 @@ async function bootstrap() {
     await handleRematch();
   };
 
+  battlePauseBtn?.addEventListener('click', togglePause);
   backToSelectBtn?.addEventListener('click', handleBackFromBattle);
   overlaySelectBtn?.addEventListener('click', showSelectScreen);
   rematchBtn?.addEventListener('click', handleRematch);

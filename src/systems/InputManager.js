@@ -71,6 +71,12 @@ export class InputManager {
     window.removeEventListener('blur', this.#onBlur);
   }
 
+  clearTransientState() {
+    this.held.clear();
+    this.justPressed.clear();
+    this.doubleTapFlags.clear();
+  }
+
   clearCommandHistory(playerIndex = null) {
     if (playerIndex === 0 || playerIndex === 1) {
       this.inputHistory[playerIndex] = [];
