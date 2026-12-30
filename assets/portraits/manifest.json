@@ -1,8 +1,26 @@
 {
   "portraits": {
+    "adam": "adam.jpg",
+    "agito": "agito.jpg",
+    "akoya": "akoya.jpg",
+    "cosmo": "cosmo.jpg",
+    "gaolang": "gaolang.jpg",
+    "hanafusa": "hanafusa.jpg",
+    "hatsumi": "hatsumi.jpg",
+    "inaba": "inaba.jpg",
+    "jiujitae": "jiujitae.jpg",
+    "julius": "julius.jpg",
+    "kiryu": "kiryu.jpg",
+    "kuroki": "kuroki.jpg",
+    "meguro": "meguro.jpg",
+    "muteba": "muteba.jpg",
     "ohma": "ohma.jpg",
+    "okubo": "okubo.jpg",
     "raian": "raian.jpg",
     "rei": "rei.jpg",
+    "rihito": "rihito.jpg",
+    "sawpaing": "sawpaing.jpg",
+    "sekibayashi": "sekibayashi.jpg",
     "wakatsuki": "wakatsuki.jpg"
   }
 }
