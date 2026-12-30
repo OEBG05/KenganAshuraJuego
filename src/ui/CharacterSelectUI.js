@@ -1,5 +1,8 @@
 import { getArchetype } from '../config/archetypes.js';
 import { Fighter } from '../entities/Fighter.js';
+import { DEFAULT_AI_DIFFICULTY, normalizeAIDifficulty } from '../systems/AIController.js';
+
+const CPU_DIFFICULTY_STORAGE_KEY = 'kengan_cpu_difficulty';
 
 export class CharacterSelectUI {
   constructor(fighters, spriteProcessor, onStartMatch, audioSystem = null) {
@@ -11,6 +14,7 @@ export class CharacterSelectUI {
     this.activeSlot = 0; // 0 = J1, 1 = J2/CPU
     this.selected = [fighters[0] || null, fighters[1] || fighters[0] || null];
     this.mode = '1p-cpu';
+    this.cpuDifficulty = this.#loadSavedDifficulty();
     this.archetypeFilter = 'ALL';
     this.searchQuery = '';
     this.useDemoChroma = false;
@@ -22,8 +26,10 @@ export class CharacterSelectUI {
     this.p2LabelEl = document.getElementById('p2-player-label');
     this.slotP1Btn = document.getElementById('slot-p1-btn');
     this.slotP2Btn = document.getElementById('slot-p2-btn');
+    this.cpuDifficultyBar = document.getElementById('cpu-difficulty-bar');
 
     this.#bindEvents();
+    this.#syncDifficultyUI();
     this.render();
   }
 
@@ -62,7 +68,18 @@ export class CharacterSelectUI {
           this.startBtn.textContent =
             this.mode === 'training' ? 'INICIAR ENTRENAMIENTO' : 'INICIAR COMBATE KENGAN';
         }
+        this.#syncDifficultyUI();
         this.#renderGrid();
+      });
+    });
+
+    document.querySelectorAll('#cpu-difficulty-bar .diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextDiff = normalizeAIDifficulty(btn.dataset.difficulty);
+        this.cpuDifficulty = nextDiff;
+        this.#saveDifficulty(nextDiff);
+        this.audioSystem?.playUiCue('ui_nav');
+        this.#syncDifficultyUI();
       });
     });
 
@@ -89,8 +106,34 @@ export class CharacterSelectUI {
       this.onStartMatch({
         p1: this.selected[0],
         p2: this.selected[1],
-        mode: this.mode
+        mode: this.mode,
+        cpuDifficulty: this.cpuDifficulty
       });
+    });
+  }
+
+  #loadSavedDifficulty() {
+    try {
+      const saved = window.localStorage?.getItem(CPU_DIFFICULTY_STORAGE_KEY);
+      return saved ? normalizeAIDifficulty(saved) : DEFAULT_AI_DIFFICULTY;
+    } catch {
+      return DEFAULT_AI_DIFFICULTY;
+    }
+  }
+
+  #saveDifficulty(diff) {
+    try {
+      window.localStorage?.setItem(CPU_DIFFICULTY_STORAGE_KEY, diff);
+    } catch {
+      // Ignorar si localStorage no está disponible en el contexto actual
+    }
+  }
+
+  #syncDifficultyUI() {
+    const showCpuDifficulty = this.mode === '1p-cpu' || this.mode === 'cpu-cpu';
+    this.cpuDifficultyBar?.classList.toggle('hidden', !showCpuDifficulty);
+    document.querySelectorAll('#cpu-difficulty-bar .diff-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.difficulty === this.cpuDifficulty);
     });
   }
 

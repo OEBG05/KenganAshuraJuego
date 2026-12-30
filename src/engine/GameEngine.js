@@ -3,7 +3,7 @@ import { Fighter } from '../entities/Fighter.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { SpecialStateSystem } from '../systems/SpecialStateSystem.js';
 import { InputManager } from '../systems/InputManager.js';
-import { AIController } from '../systems/AIController.js';
+import { AIController, DEFAULT_AI_DIFFICULTY, normalizeAIDifficulty } from '../systems/AIController.js';
 import { Renderer } from '../graphics/Renderer.js';
 
 export class GameEngine {
@@ -17,7 +17,11 @@ export class GameEngine {
     this.combatSystem = new CombatSystem();
     this.specialStateSystem = new SpecialStateSystem();
     this.inputManager = new InputManager();
-    this.aiControllers = [new AIController(), new AIController()];
+    this.cpuDifficulty = DEFAULT_AI_DIFFICULTY;
+    this.aiControllers = [
+      new AIController(this.cpuDifficulty),
+      new AIController(this.cpuDifficulty)
+    ];
 
     this.fighters = [];
     this.mode = '1p-cpu';
@@ -57,7 +61,31 @@ export class GameEngine {
 
   async startMatch(p1Data, p2Data, mode = '1p-cpu', options = {}) {
     this.stop();
-    this.matchConfig = { p1Data, p2Data, mode };
+    const resolvedCpuDifficulty =
+      options.cpuDifficulty !== undefined
+        ? normalizeAIDifficulty(options.cpuDifficulty)
+        : this.cpuDifficulty;
+    const p1Difficulty =
+      options.p1Difficulty !== undefined
+        ? normalizeAIDifficulty(options.p1Difficulty)
+        : resolvedCpuDifficulty;
+    const p2Difficulty =
+      options.p2Difficulty !== undefined
+        ? normalizeAIDifficulty(options.p2Difficulty)
+        : resolvedCpuDifficulty;
+
+    this.cpuDifficulty = resolvedCpuDifficulty;
+    this.aiControllers[0].setDifficulty(p1Difficulty);
+    this.aiControllers[1].setDifficulty(p2Difficulty);
+
+    this.matchConfig = {
+      p1Data,
+      p2Data,
+      mode,
+      cpuDifficulty: resolvedCpuDifficulty,
+      p1Difficulty: options.p1Difficulty !== undefined ? p1Difficulty : undefined,
+      p2Difficulty: options.p2Difficulty !== undefined ? p2Difficulty : undefined
+    };
     this.mode = mode;
     if (options.showHitboxes !== undefined) this.showHitboxes = options.showHitboxes;
     if (options.useDemoChroma !== undefined) this.useDemoChroma = options.useDemoChroma;
@@ -87,8 +115,30 @@ export class GameEngine {
     if (!this.matchConfig) return;
     await this.startMatch(this.matchConfig.p1Data, this.matchConfig.p2Data, this.matchConfig.mode, {
       showHitboxes: this.showHitboxes,
-      useDemoChroma: this.useDemoChroma
+      useDemoChroma: this.useDemoChroma,
+      cpuDifficulty: this.matchConfig.cpuDifficulty ?? this.cpuDifficulty,
+      p1Difficulty: this.matchConfig.p1Difficulty,
+      p2Difficulty: this.matchConfig.p2Difficulty
     });
+  }
+
+  setCpuDifficulty(difficulty, slotIndex = null) {
+    const normalized = normalizeAIDifficulty(difficulty);
+    if (slotIndex === 0 || slotIndex === 1) {
+      this.aiControllers[slotIndex].setDifficulty(normalized);
+      return normalized;
+    }
+    this.cpuDifficulty = normalized;
+    this.aiControllers[0].setDifficulty(normalized);
+    this.aiControllers[1].setDifficulty(normalized);
+    return normalized;
+  }
+
+  getCpuDifficulty(slotIndex = null) {
+    if (slotIndex === 0 || slotIndex === 1) {
+      return this.aiControllers[slotIndex].getDifficulty();
+    }
+    return this.cpuDifficulty;
   }
 
   stop() {
@@ -117,6 +167,8 @@ export class GameEngine {
 
     this.renderer.reset();
     this.inputManager.clearCommandHistory();
+    this.aiControllers[0].reset();
+    this.aiControllers[1].reset();
     this.hitstopFrames = 0;
     this.impactFrame = null;
     this.pendingKoFinish = false;
@@ -685,6 +737,7 @@ export class GameEngine {
     loser.facing = -winner.facing;
 
     this.inputManager.clearCommandHistory(winnerIdx);
+    this.aiControllers[winnerIdx].finisherPlan = null;
     this.finisherWindow = {
       winnerIdx,
       loserIdx,
@@ -736,6 +789,7 @@ export class GameEngine {
     const canExec = this.#canFighterTriggerFinisher(winner);
 
     // 1. Comprobar secuencia ↓ ↓ → + R con prioridad absoluta ANTES de que Fighter.update vea R (Super)
+    let cpuFinisherInput = null;
     if (!winnerIsCpu) {
       const superCode = winnerIdx === 0 ? 'KeyR' : 'KeyU';
       const superJustPressed = this.inputManager.justPressed.has(superCode);
@@ -763,21 +817,27 @@ export class GameEngine {
         if (!canExec) reasons.push(`estado bloqueado (${winner.state}, grounded=${winner.isGrounded()})`);
         console.log(`[Finisher] bloqueado por: ${reasons.join(' | ')}`);
       }
-    } else if (this.mode === 'cpu-cpu') {
-      const elapsedWindow = this.finisherWindow.totalFrames - this.finisherWindow.framesLeft;
-      if (elapsedWindow >= 36 && inRange && canExec) {
+    } else {
+      const cpuAction = this.aiControllers[winnerIdx].getFinisherWindowAction(
+        winner,
+        loser,
+        this.finisherWindow,
+        canExec
+      );
+      if (cpuAction.triggerFinisher && inRange && canExec) {
         this.#startFinisherCinematic(winnerIdx, loserIdx);
         return;
       }
+      cpuFinisherInput = cpuAction.input;
     }
 
     // 2. Movimiento libre del ganador mientras corre la cuenta de ¡ACÁBALO!
     // Bloqueamos el Super normal (R/U) dentro de FINISHER_WINDOW para que un intento de Fatality
     // nunca lance el Super normal por accidente y cierre la ronda antes de tiempo.
     const rawWinInput = winnerIsCpu
-      ? { forward: dist > 150 }
+      ? cpuFinisherInput || {}
       : this.inputManager.getPlayerInput(winnerIdx, winner.facing);
-    const winInput = winnerIsCpu ? rawWinInput : { ...rawWinInput, super: false };
+    const winInput = { ...rawWinInput, super: false };
 
     winner.update(winInput, loser, this.specialStateSystem, dt);
     loser.update({}, winner, null, dt);

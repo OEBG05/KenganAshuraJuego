@@ -3,6 +3,7 @@ import { SpriteProcessor } from './graphics/SpriteProcessor.js';
 import { GameEngine } from './engine/GameEngine.js';
 import { CharacterSelectUI } from './ui/CharacterSelectUI.js';
 import { AudioSystem } from './systems/AudioSystem.js';
+import { getAIDifficultyConfig } from './systems/AIController.js';
 
 async function bootstrap() {
   const bannerEl = document.getElementById('system-banner');
@@ -73,7 +74,7 @@ async function bootstrap() {
     matchEndOverlay?.classList.remove('hidden');
   }, audioSystem);
 
-  const selectUI = new CharacterSelectUI(roster.fighters, spriteProcessor, async ({ p1, p2, mode }) => {
+  const selectUI = new CharacterSelectUI(roster.fighters, spriteProcessor, async ({ p1, p2, mode, cpuDifficulty }) => {
     selectScreen?.classList.add('hidden');
     battleScreen?.classList.remove('hidden');
     matchEndOverlay?.classList.add('hidden');
@@ -85,12 +86,19 @@ async function bootstrap() {
         'cpu-cpu': 'CPU vs CPU',
         'training': 'Entrenamiento'
       };
-      battleModeLabel.textContent = modeNames[mode] || mode;
+      const baseLabel = modeNames[mode] || mode;
+      if (mode === '1p-cpu' || mode === 'cpu-cpu') {
+        const diffLabel = getAIDifficultyConfig(cpuDifficulty).label;
+        battleModeLabel.textContent = `${baseLabel} · ${diffLabel}`;
+      } else {
+        battleModeLabel.textContent = baseLabel;
+      }
     }
 
     await engine.startMatch(p1, p2, mode, {
       showHitboxes: Boolean(toggleHitboxes?.checked),
-      useDemoChroma: Boolean(toggleDemoChroma?.checked)
+      useDemoChroma: Boolean(toggleDemoChroma?.checked),
+      cpuDifficulty
     });
   }, audioSystem);
 
