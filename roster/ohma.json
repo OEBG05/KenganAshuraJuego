@@ -1123,7 +1123,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/ohma2.jpg"
+        "sheetB": "./assets/sprites/ohma2.jpg",
+        "sheetC": "./assets/sprites/ohma_fatality.jpg"
       }
     }
   },
@@ -1505,5 +1506,36 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "Ejecución del Asura",
+    "description": "Advance + Change of Scenery + Earth Scraper + Flashing Steel: Smash",
+    "choreography": "ohma_asura",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.75,
+    "contactOffset": 62,
+    "hideOpponentFromStep": 0,
+    "rects": [
+      { "x": 17, "y": 144, "width": 182, "height": 186, "scale": 0.75, "anchorX": 0.39, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 207, "y": 115, "width": 249, "height": 213, "scale": 0.75, "anchorX": 0.36, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 456, "y": 126, "width": 207, "height": 216, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.94, "sheet": "sheetC" },
+      { "x": 672, "y": 123, "width": 215, "height": 213, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 893, "y": 137, "width": 220, "height": 194, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 1113, "y": 135, "width": 220, "height": 196, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 9, "y": 503, "width": 225, "height": 196, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 238, "y": 495, "width": 234, "height": 206, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 472, "y": 485, "width": 200, "height": 216, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 678, "y": 486, "width": 235, "height": 215, "scale": 0.75, "anchorX": 0.38, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 914, "y": 486, "width": 212, "height": 215, "scale": 0.75, "anchorX": 0.39, "anchorY": 0.99, "sheet": "sheetC" },
+      { "x": 1129, "y": 454, "width": 214, "height": 251, "scale": 0.75, "anchorX": 0.46, "anchorY": 0.99, "sheet": "sheetC" }
+    ]
+  }
 }

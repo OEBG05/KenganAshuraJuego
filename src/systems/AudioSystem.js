@@ -817,6 +817,41 @@ export class AudioSystem {
         return;
       }
 
+      case 'ohma_advance_burst': {
+        // Latido cardíaco acelerado + estallido carmesí del Espíritu Poseedor (Advance)
+        this.#synthTone(ctx, { type: 'sine', freqStart: 95, freqEnd: 42, startAt: now, duration: 0.11, gainPeak: 0.44 });
+        this.#synthTone(ctx, { type: 'sine', freqStart: 108, freqEnd: 46, startAt: now + 0.11, duration: 0.13, gainPeak: 0.48 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 150, freqEnd: 620, startAt: now + 0.08, duration: 0.28, gainPeak: 0.18 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 700, freqEnd: 2400, q: 1.5, startAt: now + 0.08, duration: 0.26, gainPeak: 0.24 });
+        return;
+      }
+
+      case 'ohma_slam': {
+        // Estruendo rocoso del azote de Change of Scenery contra la arena
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 140, freqEnd: 24, startAt: now, duration: 0.46, gainPeak: 0.56 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 185, freqEnd: 38, startAt: now, duration: 0.26, gainPeak: 0.24 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 980, freqEnd: 140, q: 0.9, startAt: now, duration: 0.42, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1900, freqEnd: 420, q: 1.1, startAt: now + 0.03, duration: 0.22, gainPeak: 0.3 });
+        return;
+      }
+
+      case 'ohma_earth_scraper': {
+        // Barrido seco al ras del suelo + impacto en tobillos (Earth Scraper)
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2200, freqEnd: 480, q: 1.8, startAt: now, duration: 0.14, gainPeak: 0.32 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 190, freqEnd: 54, startAt: now + 0.03, duration: 0.12, gainPeak: 0.38 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2400, freqEnd: 1100, q: 1.0, startAt: now + 0.03, duration: 0.06, gainPeak: 0.24 });
+        return;
+      }
+
+      case 'ohma_flashing_steel': {
+        // Explosión perforante grave atravesando el pecho (Flashing Steel: Smash)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 168, freqEnd: 20, startAt: now, duration: 0.68, gainPeak: 0.58 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 420, freqEnd: 32, startAt: now, duration: 0.44, gainPeak: 0.32 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 3000, freqEnd: 220, q: 0.75, startAt: now, duration: 0.5, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2600, freqEnd: 820, q: 1.0, startAt: now + 0.04, duration: 0.28, gainPeak: 0.34 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [

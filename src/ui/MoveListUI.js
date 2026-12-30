@@ -326,6 +326,11 @@ export class MoveListUI {
                   <span class="finisher-kicker">★ FINISHER EXCLUSIVO</span>
                   <strong>${escapeHtml(finisher.name)}</strong>
                 </div>
+                ${
+                  finisher.description
+                    ? `<p class="finisher-box-cond" style="color:#fde68a">${escapeHtml(finisher.description)}</p>`
+                    : ''
+                }
                 <div class="finisher-box-cmd">
                   <kbd class="move-key move-key-finisher">${escapeHtml(finisherSeq)}</kbd>
                   <span class="finisher-dir-note">(→ siempre apunta hacia el rival)</span>

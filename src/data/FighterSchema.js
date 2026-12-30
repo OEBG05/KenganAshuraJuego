@@ -376,6 +376,8 @@ function normalizeFinisher(rawFinisher) {
 
   return {
     name: String(rawFinisher.name || 'KENGAN FINISHER'),
+    description: rawFinisher.description ? String(rawFinisher.description) : '',
+    choreography: rawFinisher.choreography ? String(rawFinisher.choreography) : null,
     command:
       Array.isArray(rawFinisher.command) && rawFinisher.command.length > 0
         ? rawFinisher.command.map((c) => String(c))

@@ -9,6 +9,9 @@ export class Renderer {
     this.shakeMagnitude = 0;
     this.particles = [];
     this.bloodParticles = [];
+    this.dustParticles = [];
+    this.arenaCracks = [];
+    this.bloodPools = [];
     this.callouts = [];
     this.hpTrails = [1, 1];
     this.finisherZoom = 1;
@@ -71,6 +74,9 @@ export class Renderer {
     this.shakeMagnitude = 0;
     this.particles = [];
     this.bloodParticles = [];
+    this.dustParticles = [];
+    this.arenaCracks = [];
+    this.bloodPools = [];
     this.callouts = [];
     this.hpTrails = [1, 1];
     this.finisherZoom = 1;
@@ -136,6 +142,80 @@ export class Renderer {
     }
   }
 
+  spawnBackBloodExplosion(x, y, dir = 1, count = 58) {
+    const palette = ['#dc2626', '#b91c1c', '#ef4444', '#7f1d1d', '#991b1b'];
+    const baseAngle = dir >= 0 ? -0.18 : Math.PI + 0.18;
+    for (let i = 0; i < count; i += 1) {
+      const spread = (Math.random() - 0.5) * 0.95;
+      const angle = baseAngle + spread;
+      const speed = 6.5 + Math.random() * 14.5;
+      const size = 3 + Math.floor(Math.random() * 7);
+      this.bloodParticles.push({
+        x: x + dir * (4 + Math.random() * 16),
+        y: y + (Math.random() - 0.5) * 26,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.8,
+        life: 48 + Math.floor(Math.random() * 44),
+        maxLife: 92,
+        size,
+        color: palette[i % palette.length],
+        grounded: false
+      });
+    }
+  }
+
+  spawnCrater(x, y = GAME_CONFIG.GROUND_Y) {
+    this.arenaCracks.push({
+      x,
+      y,
+      radiusX: 74,
+      radiusY: 16
+    });
+  }
+
+  spawnBloodPool(x, y = GAME_CONFIG.GROUND_Y, radius = 64) {
+    this.bloodPools.push({
+      x,
+      y,
+      radiusX: radius,
+      radiusY: Math.max(10, radius * 0.24),
+      growth: 0.25
+    });
+  }
+
+  spawnDustBurst(x, y, count = 20, style = 'slam') {
+    for (let i = 0; i < count; i += 1) {
+      const isSteam = style === 'crimson_steam' || style === 'white_steam';
+      const isRock = style === 'slam' && i % 3 === 0;
+      const angle = isSteam
+        ? -Math.PI * 0.5 + (Math.random() - 0.5) * 1.3
+        : -Math.PI * 0.95 + Math.random() * Math.PI * 0.9;
+      const speed = isSteam ? 1.2 + Math.random() * 2.8 : 2.6 + Math.random() * 7.8;
+      const color =
+        style === 'crimson_steam'
+          ? i % 2 === 0
+            ? 'rgba(220, 38, 38, 0.72)'
+            : 'rgba(248, 113, 113, 0.58)'
+          : style === 'white_steam'
+            ? 'rgba(241, 245, 249, 0.65)'
+            : isRock
+              ? '#785a3c'
+              : '#d6b485';
+      this.dustParticles.push({
+        x: x + (Math.random() - 0.5) * (isSteam ? 42 : 34),
+        y: y + (Math.random() - 0.5) * (isSteam ? 32 : 10),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (isSteam ? 0.6 : 1.5),
+        gravity: isSteam ? -0.02 : isRock ? 0.42 : 0.08,
+        size: isRock ? 4 + Math.random() * 4 : isSteam ? 8 + Math.random() * 10 : 6 + Math.random() * 9,
+        life: isSteam ? 24 + Math.floor(Math.random() * 16) : 22 + Math.floor(Math.random() * 18),
+        maxLife: 40,
+        color,
+        isRock
+      });
+    }
+  }
+
   spawnCallout(x, y, text, color = '#fde68a') {
     this.callouts.push({
       x,
@@ -179,6 +259,27 @@ export class Renderer {
       }
       bp.life -= 1;
       if (bp.life <= 0) this.bloodParticles.splice(i, 1);
+    }
+
+    for (let i = this.dustParticles.length - 1; i >= 0; i -= 1) {
+      const dp = this.dustParticles[i];
+      dp.x += dp.vx;
+      dp.y += dp.vy;
+      dp.vx *= 0.95;
+      dp.vy += dp.gravity;
+      if (dp.isRock && dp.y >= GAME_CONFIG.GROUND_Y + 2) {
+        dp.y = GAME_CONFIG.GROUND_Y + 2;
+        dp.vx *= 0.4;
+        dp.vy = 0;
+      }
+      dp.life -= 1;
+      if (dp.life <= 0) this.dustParticles.splice(i, 1);
+    }
+
+    for (const pool of this.bloodPools) {
+      if (pool.growth < 1) {
+        pool.growth = Math.min(1, pool.growth + 0.06);
+      }
     }
 
     for (let i = this.callouts.length - 1; i >= 0; i -= 1) {
@@ -268,6 +369,7 @@ export class Renderer {
         this.#drawFinisherStageDim(ctx, execWinner?.x ?? rawFocusX, 0.68, '#e11d48');
       }
 
+      this.#drawArenaCracksAndPools(ctx);
       this.#drawShadows(ctx, fighters);
 
       for (const fighter of ordered) {
@@ -282,6 +384,7 @@ export class Renderer {
         }
       }
 
+      this.#drawDustParticles(ctx);
       this.#drawBloodParticles(ctx);
       this.#drawParticles(ctx);
       this.#drawCallouts(ctx);
@@ -311,11 +414,13 @@ export class Renderer {
       matchState.mode
     );
 
-    // 3. Banners retro de Finisher (¡ACÁBALO! / KENGAN FINISH) o banner central estándar
+    // 3. Banners retro de Finisher (¡ACÁBALO! / EJECUCIÓN DEL ASURA / KENGAN FINISH / FATALITY)
     if (finisherWindow) {
       this.#drawFinishHimBanner(ctx, finisherWindow);
     } else if (finisherCinematic?.showFinishBanner) {
       this.#drawKenganFinishBanner(ctx, finisherCinematic);
+    } else if (finisherCinematic?.introBannerFrames > 0 && finisherCinematic.introBannerText) {
+      this.#drawFinisherIntroBanner(ctx, finisherCinematic.introBannerText, finisherCinematic.introBannerFrames);
     } else if (bannerText) {
       this.#drawCenterBanner(ctx, bannerText);
     }
@@ -350,7 +455,9 @@ export class Renderer {
     let isWhiteBg = false;
     const koBlockSize = total >= 16 ? 4 : 3;
     const superWhiteThreshold = total >= 8 ? 3 : 2;
-    if (type === 'ko') {
+    if (type === 'ohma_smash') {
+      isWhiteBg = elapsed % 2 === 0;
+    } else if (type === 'ko') {
       isWhiteBg = Math.floor(elapsed / koBlockSize) % 2 === 0;
     } else if (type === 'super') {
       isWhiteBg = elapsed < superWhiteThreshold;
@@ -364,7 +471,7 @@ export class Renderer {
 
     // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
-      type === 'ko'
+      type === 'ko' || type === 'ohma_smash'
         ? 1.09
         : type === 'super'
           ? 1.07
@@ -372,7 +479,7 @@ export class Renderer {
             ? 1.05
             : 1.035;
     const tierScale =
-      type === 'ko'
+      type === 'ko' || type === 'ohma_smash'
         ? 1.38
         : type === 'super'
           ? 1.2
@@ -875,6 +982,80 @@ export class Renderer {
     }
   }
 
+  #drawArenaCracksAndPools(ctx) {
+    if (this.arenaCracks.length > 0) {
+      ctx.save();
+      for (const cr of this.arenaCracks) {
+        // Cráter oscuro en la arena
+        const grad = ctx.createRadialGradient(cr.x, cr.y + 2, 4, cr.x, cr.y + 2, cr.radiusX);
+        grad.addColorStop(0, 'rgba(18, 12, 8, 0.78)');
+        grad.addColorStop(0.55, 'rgba(38, 25, 16, 0.45)');
+        grad.addColorStop(1, 'rgba(38, 25, 16, 0)');
+        ctx.save();
+        ctx.translate(cr.x, cr.y + 2);
+        ctx.scale(1, cr.radiusY / cr.radiusX);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, cr.radiusX, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Grietas radiales nítidas
+        ctx.strokeStyle = 'rgba(20, 12, 8, 0.82)';
+        ctx.lineWidth = 2.2;
+        for (let i = 0; i < 8; i += 1) {
+          const ang = (Math.PI * 2 * i) / 8 + 0.2;
+          const len = 32 + (i % 3) * 18;
+          ctx.beginPath();
+          ctx.moveTo(cr.x, cr.y + 2);
+          ctx.lineTo(cr.x + Math.cos(ang) * len * 0.55, cr.y + 2 + Math.sin(ang) * len * 0.14);
+          ctx.lineTo(cr.x + Math.cos(ang + 0.18) * len, cr.y + 2 + Math.sin(ang + 0.18) * len * 0.22);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    if (this.bloodPools.length > 0) {
+      ctx.save();
+      for (const pool of this.bloodPools) {
+        const rx = pool.radiusX * pool.growth;
+        const ry = pool.radiusY * pool.growth;
+        ctx.save();
+        ctx.translate(pool.x, pool.y + 4);
+        ctx.scale(1, ry / Math.max(1, rx));
+        const grad = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+        grad.addColorStop(0, 'rgba(127, 15, 22, 0.88)');
+        grad.addColorStop(0.65, 'rgba(153, 27, 27, 0.72)');
+        grad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  #drawDustParticles(ctx) {
+    if (this.dustParticles.length === 0) return;
+    ctx.save();
+    for (const dp of this.dustParticles) {
+      const alpha = Math.max(0, dp.life / dp.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = dp.color;
+      if (dp.isRock) {
+        ctx.fillRect(Math.round(dp.x), Math.round(dp.y), Math.round(dp.size), Math.round(dp.size));
+      } else {
+        ctx.beginPath();
+        ctx.arc(dp.x, dp.y, dp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   #drawBloodParticles(ctx) {
     if (this.bloodParticles.length === 0) return;
     ctx.save();
@@ -987,24 +1168,24 @@ export class Renderer {
     ctx.save();
     // Franja arcade oscura con bordes carmesí/dorado
     ctx.fillStyle = 'rgba(7, 4, 12, 0.82)';
-    ctx.fillRect(W * 0.5 - 310, centerY - 46, 620, 102);
+    ctx.fillRect(W * 0.5 - 310, centerY - 46, 620, 114);
     ctx.strokeStyle = '#dc2626';
     ctx.lineWidth = 3;
-    ctx.strokeRect(W * 0.5 - 310, centerY - 46, 620, 102);
+    ctx.strokeRect(W * 0.5 - 310, centerY - 46, 620, 114);
 
     // Barra de tiempo restante de la ventana ¡ACÁBALO!
     ctx.fillStyle = '#1f2937';
-    ctx.fillRect(W * 0.5 - 240, centerY + 42, 480, 5);
+    ctx.fillRect(W * 0.5 - 240, centerY + 52, 480, 5);
     ctx.fillStyle = ratio > 0.3 ? '#ef4444' : '#fbbf24';
-    ctx.fillRect(W * 0.5 - 240, centerY + 42, 480 * ratio, 5);
+    ctx.fillRect(W * 0.5 - 240, centerY + 52, 480 * ratio, 5);
 
     // Título retro ¡ACÁBALO!
     ctx.save();
-    ctx.translate(W * 0.5, centerY - 6);
+    ctx.translate(W * 0.5, centerY - 12);
     ctx.scale(pulse, pulse);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 54px Impact, "Arial Black", "Segoe UI", sans-serif';
+    ctx.font = '900 52px Impact, "Arial Black", "Segoe UI", sans-serif';
 
     ctx.fillStyle = '#050505';
     ctx.fillText('¡ACÁBALO!', 5, 5);
@@ -1020,12 +1201,110 @@ export class Renderer {
     ctx.fillText('¡ACÁBALO!', 0, 0);
     ctx.restore();
 
-    // Comando discreto debajo
-    ctx.textAlign = 'center';
-    ctx.font = '800 14px Consolas, "Courier New", monospace';
-    ctx.fillStyle = '#fca5a5';
-    ctx.fillText(finisherWindow.commandHint || '↓ ↓ → + R', W * 0.5, centerY + 29);
+    // Teclas visuales del comando con progreso en tiempo real del buffer
+    const stepsCfg = finisherWindow.commandSteps;
+    if (stepsCfg && Array.isArray(stepsCfg.directionalLabels) && stepsCfg.directionalLabels.length > 0) {
+      const dirs = stepsCfg.directionalLabels;
+      const finalKey = stepsCfg.finalKeyLabel || 'R';
+      const completed = Math.max(0, Math.min(dirs.length, Number(finisherWindow.completedSteps) || 0));
+      const allDirsReady = completed >= dirs.length;
 
+      const boxW = 34;
+      const boxH = 26;
+      const gap = 8;
+      const plusW = 18;
+      const totalW = dirs.length * boxW + (dirs.length - 1) * gap + gap + plusW + gap + boxW + 6;
+      let cursorX = W * 0.5 - totalW * 0.5;
+      const rowY = centerY + 30;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 15px Consolas, "Courier New", monospace';
+
+      for (let i = 0; i < dirs.length; i += 1) {
+        const done = i < completed;
+        ctx.save();
+        if (done) {
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#ffffff';
+        } else {
+          ctx.fillStyle = 'rgba(15, 18, 30, 0.92)';
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+        }
+        ctx.lineWidth = done ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cursorX, rowY - boxH * 0.5, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = done ? '#111827' : '#fca5a5';
+        ctx.fillText(dirs[i], cursorX + boxW * 0.5, rowY + 0.5);
+        ctx.restore();
+        cursorX += boxW + gap;
+      }
+
+      // Signo "+"
+      ctx.fillStyle = allDirsReady ? '#fde047' : '#9ca3af';
+      ctx.font = '900 15px Consolas, "Courier New", monospace';
+      ctx.fillText('+', cursorX + plusW * 0.5, rowY + 0.5);
+      cursorX += plusW + gap;
+
+      // Botón final (R / U) — pulsa brillante cuando ya se completaron todas las direcciones
+      const finalW = boxW + 6;
+      const readyPulse = allDirsReady ? 0.65 + 0.35 * Math.sin(this.uiTick * 0.35) : 0;
+      ctx.save();
+      if (allDirsReady) {
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14 * readyPulse;
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#fde047';
+      } else {
+        ctx.fillStyle = 'rgba(30, 12, 18, 0.92)';
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+      }
+      ctx.lineWidth = allDirsReady ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cursorX, rowY - boxH * 0.5, finalW, boxH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = allDirsReady ? '#ffffff' : '#fde68a';
+      ctx.fillText(finalKey, cursorX + finalW * 0.5, rowY + 0.5);
+      ctx.restore();
+    } else {
+      ctx.textAlign = 'center';
+      ctx.font = '800 14px Consolas, "Courier New", monospace';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText(finisherWindow.commandHint || '↓  ↓  →  +  R', W * 0.5, centerY + 30);
+    }
+
+    ctx.restore();
+  }
+
+  #drawFinisherIntroBanner(ctx, text, framesLeft) {
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const alpha = Math.min(1, framesLeft / 12);
+    const y = 132;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(10, 3, 8, 0.82)';
+    ctx.fillRect(W * 0.5 - 260, y - 24, 520, 48);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(W * 0.5 - 260, y - 26, 520, 3);
+    ctx.fillRect(W * 0.5 - 260, y + 23, 520, 3);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 28px Impact, "Arial Black", "Segoe UI", sans-serif';
+    ctx.strokeStyle = '#050505';
+    ctx.lineWidth = 6;
+    ctx.strokeText(text, W * 0.5, y);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(text, W * 0.5, y);
     ctx.restore();
   }
 
@@ -1035,6 +1314,7 @@ export class Renderer {
     const slamT = Math.min(1, age / 9);
     const scale = 1.48 - 0.48 * (1 - (1 - slamT) * (1 - slamT));
     const centerY = 172;
+    const titleText = finisherCinematic.bannerTitle || 'KENGAN FINISH';
 
     ctx.save();
     ctx.fillStyle = 'rgba(5, 3, 10, 0.86)';
@@ -1052,10 +1332,10 @@ export class Renderer {
 
     // Sombra retro escalonada estilo arcade 90s
     ctx.fillStyle = '#450a0a';
-    ctx.fillText('KENGAN FINISH', 6, 6);
+    ctx.fillText(titleText, 6, 6);
     ctx.strokeStyle = '#050505';
     ctx.lineWidth = 9;
-    ctx.strokeText('KENGAN FINISH', 0, 0);
+    ctx.strokeText(titleText, 0, 0);
 
     const grad = ctx.createLinearGradient(0, -30, 0, 30);
     grad.addColorStop(0, '#fef9c3');
@@ -1063,7 +1343,7 @@ export class Renderer {
     grad.addColorStop(0.75, '#ef4444');
     grad.addColorStop(1, '#991b1b');
     ctx.fillStyle = grad;
-    ctx.fillText('KENGAN FINISH', 0, 0);
+    ctx.fillText(titleText, 0, 0);
     ctx.restore();
 
     if (finisherCinematic.finisherName) {

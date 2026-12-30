@@ -45,11 +45,11 @@ export class InputManager {
     this.lastTapTime = { p1Left: 0, p1Right: 0, p2Left: 0, p2Right: 0 };
     this.doubleTapFlags = new Set();
 
-    // Buffer generoso de comandos (últimos 65 frames / ~1.1 s por jugador) para secuencias como ↓, ↓, → + R
+    // Buffer permisivo de comandos con marcas de tiempo (últimos 2.0 s por jugador)
     this.frameCounter = 0;
-    this.historyMaxFrames = 65;
+    this.historyMaxMs = 2000;
     this.inputHistory = [[], []];
-    this.lastReleaseFrame = [{}, {}];
+    this.lastReleaseTimeMs = [{}, {}];
     this.#capturedThisFrame = false;
 
     this.#onKeyDown = this.#handleKeyDown.bind(this);
@@ -92,27 +92,29 @@ export class InputManager {
     return true;
   }
 
-  getRecentCommandSummary(playerIndex, windowFrames = 65) {
+  getRecentCommandSummary(playerIndex, windowMs = 2000) {
     if (playerIndex !== 0 && playerIndex !== 1) return [];
     this.#captureFrameHistory();
-    const minFrame = this.frameCounter - windowFrames;
+    const nowMs = performance.now();
+    const minMs = nowMs - windowMs;
     return this.inputHistory[playerIndex]
-      .filter((entry) => entry.frame >= minFrame)
-      .map((entry) => `${[...entry.actions].join('+')}@${this.frameCounter - entry.frame}f`);
+      .filter((entry) => entry.timeMs >= minMs)
+      .map((entry) => `${[...entry.actions].join('+')}@${Math.round(nowMs - entry.timeMs)}ms`);
   }
 
   #captureFrameHistory() {
     if (this.#capturedThisFrame) return;
     this.#capturedThisFrame = true;
 
-    const minFrame = this.frameCounter - this.historyMaxFrames;
+    const nowMs = performance.now();
+    const minMs = nowMs - this.historyMaxMs;
     const maps = [P1_KEYS, P2_KEYS];
 
     for (let p = 0; p < 2; p += 1) {
       const map = maps[p];
       const history = this.inputHistory[p];
 
-      while (history.length > 0 && history[0].frame < minFrame) {
+      while (history.length > 0 && history[0].timeMs < minMs) {
         history.shift();
       }
 
@@ -126,6 +128,7 @@ export class InputManager {
       if (actions.size > 0) {
         history.push({
           frame: this.frameCounter,
+          timeMs: nowMs,
           actions
         });
       }
@@ -138,7 +141,21 @@ export class InputManager {
     return token;
   }
 
-  checkCommandSequence(playerIndex, sequence, facing = 1, windowFrames = 65) {
+  #normalizeCommandTokens(sequence, facing, finalAction = 'super') {
+    const raw = sequence.map((t) => String(t).toLowerCase());
+    const last = raw[raw.length - 1];
+    const isDirectional = last === 'down' || last === 'up' || last === 'forward' || last === 'back' || last === 'left' || last === 'right';
+    const full = isDirectional ? [...raw, finalAction] : raw;
+    return full.map((t) => this.#translateSequenceToken(t, facing));
+  }
+
+  /**
+   * Evalúa si una secuencia de comando (ej. ['down', 'down', 'forward', 'super'])
+   * se completó en el buffer circular de 2.0 s usando búsqueda de subsecuencia
+   * permisiva con marcas de tiempo reales (tolera ~0.80 s entre pasos, diagonales,
+   * pausas en neutro y hasta ~0.45 s entre la última dirección y el botón final).
+   */
+  checkCommandSequence(playerIndex, sequence, facing = 1, options = {}) {
     if (!Array.isArray(sequence) || sequence.length === 0) return false;
     if (playerIndex !== 0 && playerIndex !== 1) return false;
 
@@ -147,96 +164,82 @@ export class InputManager {
     const history = this.inputHistory[playerIndex];
     if (history.length === 0) return false;
 
-    const map = playerIndex === 0 ? P1_KEYS : P2_KEYS;
-    const maxWindow = Math.max(15, Math.min(this.historyMaxFrames, Number(windowFrames) || 65));
-    const tokens = sequence.map((t) => this.#translateSequenceToken(String(t), facing));
+    const opts = typeof options === 'number' ? {} : options || {};
+    const totalWindowMs = Math.max(500, Math.min(this.historyMaxMs, Number(opts.totalWindowMs ?? 2000)));
+    const maxStepGapMs = Math.max(180, Number(opts.maxStepGapMs ?? 800));
+    const finalButtonGapMs = Math.max(120, Number(opts.finalButtonGapMs ?? 450));
+    const finalGraceFrames = Math.max(1, Number(opts.finalGraceFrames ?? 4));
 
-    // 1. El botón final (ej. "super" / R) debe haberse pulsado en este frame (o buffer de 3f)
+    const map = playerIndex === 0 ? P1_KEYS : P2_KEYS;
+    const tokens = this.#normalizeCommandTokens(sequence, facing, opts.finalAction || 'super');
+
+    // 1. Localizar pulsación reciente del botón final (ej. "super" / R / U)
     const lastToken = tokens[tokens.length - 1];
     let endIdx = -1;
     for (let i = history.length - 1; i >= 0; i -= 1) {
-      if (this.frameCounter - history[i].frame > 3) break;
+      if (this.frameCounter - history[i].frame > finalGraceFrames) break;
       if (history[i].actions.has(lastToken)) {
         endIdx = i;
         break;
       }
     }
     if (endIdx === -1) return false;
-
     if (tokens.length === 1) return true;
 
-    const endFrame = history[endIdx].frame;
-    const minFrame = endFrame - maxWindow;
-
-    // 2. Recorrer hacia adelante dentro de los últimos 65 frames ignorando neutros y teclas intermedias
+    const endTimeMs = history[endIdx].timeMs;
+    const minTimeMs = endTimeMs - totalWindowMs;
     const prefix = tokens.slice(0, -1);
-    const windowEntries = [];
-    for (let i = 0; i <= endIdx; i += 1) {
-      if (history[i].frame >= minFrame) {
-        windowEntries.push(history[i]);
-      }
-    }
 
-    let searchStart = 0;
-    let lastMatchedIdx = -1;
-    let lastMatchedToken = null;
+    // 2. Búsqueda hacia atrás (greedy desde el botón final) para evitar que toques viejos rompan una secuencia fresca
+    let anchorIdx = endIdx;
+    let anchorTimeMs = endTimeMs;
+    let nextToken = lastToken;
 
-    for (let s = 0; s < prefix.length; s += 1) {
+    for (let s = prefix.length - 1; s >= 0; s -= 1) {
       const needed = prefix[s];
       const isFinalDirection =
         s === prefix.length - 1 && (needed === 'left' || needed === 'right' || needed === 'up' || needed === 'down');
+      const allowedGapMs = isFinalDirection ? finalButtonGapMs : maxStepGapMs;
 
-      // Si es distinta tecla a la anterior, permitir coincidencia en el mismo frame (ej. S+D o D+R)
-      const startFrom =
-        lastMatchedIdx >= 0 && needed !== lastMatchedToken ? lastMatchedIdx : searchStart;
-
+      // Si es la misma tecla consecutiva (ej. ↓ seguido de ↓), exigir una pulsación anterior distinta
+      // Si es distinta (ej. ↓ + → diagonal o → + R simultáneo), permitir el mismo frame
+      const maxSearchIdx = needed === nextToken ? anchorIdx - 1 : anchorIdx;
       let matchedIdx = -1;
-      for (let j = startFrom; j < windowEntries.length; j += 1) {
-        if (windowEntries[j].actions.has(needed)) {
+
+      for (let j = maxSearchIdx; j >= 0; j -= 1) {
+        const entry = history[j];
+        if (entry.timeMs < minTimeMs) break;
+        if (anchorTimeMs - entry.timeMs > allowedGapMs) break;
+        if (entry.actions.has(needed)) {
           matchedIdx = j;
           break;
         }
       }
 
       if (matchedIdx !== -1) {
-        // Para la dirección previa al botón final (ej. D/A antes de R):
-        // válida si está mantenida ahora, se pulsó cerca de R, o se soltó hace <= 12 frames
-        if (isFinalDirection) {
-          const opp = needed === 'right' ? 'left' : needed === 'left' ? 'right' : null;
-          const heldNow = this.held.has(map[needed]) && (!opp || !this.held.has(map[opp]));
-          const releaseFrame = this.lastReleaseFrame[playerIndex][needed] ?? -9999;
-          const releasedRecently = endFrame - releaseFrame <= 12;
-          const pressedCloseToFinal = endFrame - windowEntries[matchedIdx].frame <= 20;
-          if (!heldNow && !releasedRecently && !pressedCloseToFinal) {
-            // Buscar si hubo una pulsación más reciente de esa dirección dentro de la ventana
-            let newerIdx = -1;
-            for (let j = windowEntries.length - 1; j > matchedIdx; j -= 1) {
-              if (windowEntries[j].actions.has(needed)) {
-                newerIdx = j;
-                break;
-              }
-            }
-            if (newerIdx === -1 || endFrame - windowEntries[newerIdx].frame > 20) {
-              return false;
-            }
-            matchedIdx = newerIdx;
-          }
-        }
-
-        lastMatchedIdx = matchedIdx;
-        lastMatchedToken = needed;
-        searchStart = matchedIdx + 1;
+        anchorIdx = matchedIdx;
+        anchorTimeMs = history[matchedIdx].timeMs;
+        nextToken = needed;
         continue;
       }
 
-      // Tolerancia arcade: si la dirección previa al botón final (ej. → en ↓, ↓, → + R) ya estaba
-      // mantenida al pulsar R (o se soltó <= 12f antes de R) tras completar los ↓ ↓, aceptarla
+      // Tolerancia adicional para la última dirección antes de R (ej. → mantenida o soltada hace <= 450 ms)
       if (isFinalDirection) {
         const opp = needed === 'right' ? 'left' : needed === 'left' ? 'right' : null;
         const heldNow = this.held.has(map[needed]) && (!opp || !this.held.has(map[opp]));
-        const releaseFrame = this.lastReleaseFrame[playerIndex][needed] ?? -9999;
-        const releasedRecently = endFrame - releaseFrame <= 12;
+        const releaseMs = this.lastReleaseTimeMs[playerIndex][needed] ?? -Infinity;
+        const releasedRecently = endTimeMs - releaseMs <= finalButtonGapMs;
         if (heldNow || releasedRecently) {
+          // Buscar cuándo se pulsó inicialmente esa dirección si existe en el buffer para encadenar el paso previo
+          for (let j = anchorIdx; j >= 0; j -= 1) {
+            if (history[j].timeMs < minTimeMs) break;
+            if (history[j].actions.has(needed)) {
+              anchorIdx = j;
+              anchorTimeMs = history[j].timeMs;
+              break;
+            }
+          }
+          nextToken = needed;
           continue;
         }
       }
@@ -245,6 +248,104 @@ export class InputManager {
     }
 
     return true;
+  }
+
+  /**
+   * Devuelve cuántos pasos direccionales de la secuencia ya están activos en el buffer
+   * para iluminar el progreso en tiempo real durante ¡ACÁBALO!.
+   */
+  getCommandSequenceProgress(playerIndex, sequence, facing = 1, options = {}) {
+    if (!Array.isArray(sequence) || sequence.length === 0) {
+      return { completedCount: 0, totalDirectional: 0 };
+    }
+    if (playerIndex !== 0 && playerIndex !== 1) {
+      return { completedCount: 0, totalDirectional: 0 };
+    }
+
+    this.#captureFrameHistory();
+
+    const tokens = this.#normalizeCommandTokens(sequence, facing, options.finalAction || 'super');
+    const prefix = tokens.slice(0, -1);
+    const totalDirectional = prefix.length;
+    if (totalDirectional === 0) {
+      return { completedCount: 0, totalDirectional: 0 };
+    }
+
+    const history = this.inputHistory[playerIndex];
+    if (history.length === 0) {
+      return { completedCount: 0, totalDirectional };
+    }
+
+    const nowMs = performance.now();
+    const totalWindowMs = Math.max(500, Math.min(this.historyMaxMs, Number(options.totalWindowMs ?? 2000)));
+    const maxStepGapMs = Math.max(180, Number(options.maxStepGapMs ?? 800));
+    const finalButtonGapMs = Math.max(120, Number(options.finalButtonGapMs ?? 450));
+    const map = playerIndex === 0 ? P1_KEYS : P2_KEYS;
+    const minTimeMs = nowMs - totalWindowMs;
+
+    // Probar desde el prefijo más largo completado (k = totalDirectional .. 1)
+    for (let k = totalDirectional; k >= 1; k -= 1) {
+      let anchorIdx = history.length - 1;
+      let anchorTimeMs = nowMs;
+      let nextToken = null;
+      let matchedAll = true;
+
+      for (let s = k - 1; s >= 0; s -= 1) {
+        const needed = prefix[s];
+        const isLatestStep = s === k - 1;
+        const allowedGapMs = isLatestStep
+          ? k === totalDirectional
+            ? finalButtonGapMs
+            : maxStepGapMs
+          : maxStepGapMs;
+
+        const maxSearchIdx = nextToken !== null && needed === nextToken ? anchorIdx - 1 : anchorIdx;
+        let matchedIdx = -1;
+
+        for (let j = maxSearchIdx; j >= 0; j -= 1) {
+          const entry = history[j];
+          if (entry.timeMs < minTimeMs) break;
+          if (anchorTimeMs - entry.timeMs > allowedGapMs) break;
+          if (entry.actions.has(needed)) {
+            matchedIdx = j;
+            break;
+          }
+        }
+
+        if (matchedIdx !== -1) {
+          anchorIdx = matchedIdx;
+          anchorTimeMs = history[matchedIdx].timeMs;
+          nextToken = needed;
+          continue;
+        }
+
+        // Si el último paso completo (ej. →) sigue mantenido, mantenerlo iluminado
+        if (isLatestStep && k === totalDirectional && (needed === 'left' || needed === 'right' || needed === 'up' || needed === 'down')) {
+          const opp = needed === 'right' ? 'left' : needed === 'left' ? 'right' : null;
+          if (this.held.has(map[needed]) && (!opp || !this.held.has(map[opp]))) {
+            for (let j = anchorIdx; j >= 0; j -= 1) {
+              if (history[j].timeMs < minTimeMs) break;
+              if (history[j].actions.has(needed)) {
+                anchorIdx = j;
+                anchorTimeMs = history[j].timeMs;
+                break;
+              }
+            }
+            nextToken = needed;
+            continue;
+          }
+        }
+
+        matchedAll = false;
+        break;
+      }
+
+      if (matchedAll) {
+        return { completedCount: k, totalDirectional };
+      }
+    }
+
+    return { completedCount: 0, totalDirectional };
   }
 
   #handleKeyDown(e) {
@@ -265,11 +366,12 @@ export class InputManager {
 
   #handleKeyUp(e) {
     this.held.delete(e.code);
+    const nowMs = performance.now();
     const maps = [P1_KEYS, P2_KEYS];
     for (let p = 0; p < 2; p += 1) {
       for (const [actionName, keyCode] of Object.entries(maps[p])) {
         if (keyCode === e.code) {
-          this.lastReleaseFrame[p][actionName] = this.frameCounter;
+          this.lastReleaseTimeMs[p][actionName] = nowMs;
         }
       }
     }
