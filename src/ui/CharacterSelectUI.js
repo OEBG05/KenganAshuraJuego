@@ -4,6 +4,8 @@ import { DEFAULT_AI_DIFFICULTY, normalizeAIDifficulty } from '../systems/AIContr
 import { DEFAULT_TOURNAMENT_SIZE } from '../systems/TournamentManager.js';
 
 const CPU_DIFFICULTY_STORAGE_KEY = 'kengan_cpu_difficulty';
+const PORTRAITS_BASE_PATH = './assets/portraits/';
+const PORTRAITS_MANIFEST_URL = './assets/portraits/manifest.json';
 
 export class CharacterSelectUI {
   constructor(fighters, spriteProcessor, onStartMatch, audioSystem = null) {
@@ -20,6 +22,8 @@ export class CharacterSelectUI {
     this.archetypeFilter = 'ALL';
     this.searchQuery = '';
     this.useDemoChroma = false;
+    this.portraitMap = new Map();
+    this.failedPortraitIds = new Set();
 
     this.gridEl = document.getElementById('roster-grid');
     this.searchInput = document.getElementById('roster-search');
@@ -34,6 +38,42 @@ export class CharacterSelectUI {
     this.#bindEvents();
     this.#syncModeUI();
     this.render();
+    this.#loadPortraitManifest();
+  }
+
+  async #loadPortraitManifest() {
+    try {
+      const res = await fetch(PORTRAITS_MANIFEST_URL, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const map = new Map();
+
+      if (data && typeof data.portraits === 'object' && !Array.isArray(data.portraits)) {
+        for (const [id, file] of Object.entries(data.portraits)) {
+          if (id && file) {
+            map.set(String(id).toLowerCase(), String(file).toLowerCase());
+          }
+        }
+      } else if (Array.isArray(data?.portraits)) {
+        for (const file of data.portraits) {
+          const clean = String(file || '').toLowerCase();
+          const id = clean.replace(/\.(jpg|jpeg|png|webp)$/i, '');
+          if (id && clean) map.set(id, clean);
+        }
+      }
+
+      this.portraitMap = map;
+      this.render();
+    } catch {
+      // Fallback silencioso a iniciales/sprites si no existe el manifiesto
+    }
+  }
+
+  #getPortraitUrl(fighterId) {
+    const key = String(fighterId || '').toLowerCase();
+    if (!key || this.failedPortraitIds.has(key)) return null;
+    const file = this.portraitMap.get(key);
+    return file ? `${PORTRAITS_BASE_PATH}${file}` : null;
   }
 
   setUseDemoChroma(enabled) {
@@ -246,12 +286,31 @@ export class CharacterSelectUI {
       const avatar = document.createElement('div');
       avatar.className = 'tile-avatar';
       avatar.style.background = `linear-gradient(135deg, ${fighter.render.colors.primary}, ${fighter.render.colors.secondary})`;
-      avatar.textContent = fighter.name
+      const initials = fighter.name
         .split(' ')
         .map((w) => w[0])
         .slice(0, 2)
         .join('')
         .toUpperCase();
+
+      const portraitUrl = this.#getPortraitUrl(fighter.id);
+      if (portraitUrl) {
+        avatar.classList.add('has-portrait');
+        const img = document.createElement('img');
+        img.className = 'tile-avatar-img';
+        img.src = portraitUrl;
+        img.alt = fighter.name;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          this.failedPortraitIds.add(String(fighter.id).toLowerCase());
+          avatar.classList.remove('has-portrait');
+          img.remove();
+          avatar.textContent = initials;
+        };
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initials;
+      }
 
       const name = document.createElement('div');
       name.className = 'tile-name';
@@ -381,17 +440,21 @@ export class CharacterSelectUI {
     }
 
     if (canvas) {
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Piso de referencia en preview
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.35)';
-      ctx.fillRect(28, 184, 164, 3);
-
-      const previewFighter = new Fighter(data, slotIndex, 110, slotIndex === 0 ? 1 : -1, this.spriteProcessor);
-      previewFighter.y = 184;
-      await previewFighter.initSprites(this.useDemoChroma);
-      previewFighter.render(ctx, { showHitboxes: false, useDemoChroma: this.useDemoChroma });
+      await this.#renderPreviewCanvas(canvas, data, slotIndex);
     }
+  }
+
+  async #renderPreviewCanvas(canvas, data, slotIndex) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Piso de referencia en preview
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.35)';
+    ctx.fillRect(28, 184, 164, 3);
+
+    const previewFighter = new Fighter(data, slotIndex, 110, slotIndex === 0 ? 1 : -1, this.spriteProcessor);
+    previewFighter.y = 184;
+    await previewFighter.initSprites(this.useDemoChroma);
+    previewFighter.render(ctx, { showHitboxes: false, useDemoChroma: this.useDemoChroma });
   }
 }
