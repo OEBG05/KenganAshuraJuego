@@ -1008,7 +1008,7 @@ export class GameEngine {
     winner.currentAttack = null;
     winner.currentAttackKey = null;
     winner.afterimages = [];
-    winner.state = FIGHTER_STATES.FINISHER;
+    winner.state = FIGHTER_STATES.IDLE;
     winner.stateFrame = 0;
     winner.finisherFrameIndex = 0;
 
@@ -1027,12 +1027,18 @@ export class GameEngine {
       bannerTitle: 'KENGAN FINISH',
       introBannerText: null,
       introBannerFrames: 0,
+      shadowIntro: {
+        frame: 0,
+        totalFrames: 20
+      },
+      shadowMorphProgress: 0,
+      loserShadowAlpha: 0,
       steps,
       stepIndex: 0,
       stepFrame: 0,
       startX: winner.x,
       contactX,
-      targetZoom: steps[0].zoom || 1.14,
+      targetZoom: 1.04,
       focusX: (winner.x + loser.x) * 0.5,
       focusY: GAME_CONFIG.GROUND_Y - 102,
       darkFlashFrames: 0,
@@ -1045,7 +1051,7 @@ export class GameEngine {
       trainingPostVictoryFrames: 0
     };
 
-    this.#applyFinisherStepEffects(steps[0]);
+    this.audioSystem?.playSystemCue('finisher_shadow_morph');
   }
 
   #applyFinisherStepEffects(step) {
@@ -1119,7 +1125,9 @@ export class GameEngine {
       this.renderer.spawnCrater(impactPointX, GAME_CONFIG.GROUND_Y);
     }
 
-    if (step.spawnBloodPool) {
+    if (step.spawnBloodPoolAtCenter) {
+      this.renderer.spawnBloodPool(winner.x, GAME_CONFIG.GROUND_Y, 64);
+    } else if (step.spawnBloodPool) {
       this.renderer.spawnBloodPool(winner.x + winner.facing * 42, GAME_CONFIG.GROUND_Y, 64);
     }
 
@@ -1127,6 +1135,8 @@ export class GameEngine {
       this.renderer.spawnDustBurst(impactPointX, GAME_CONFIG.GROUND_Y, 26, 'slam');
     } else if (step.dustBurst === 'sweep') {
       this.renderer.spawnDustBurst(winner.x + winner.facing * 72, GAME_CONFIG.GROUND_Y, 16, 'sweep');
+    } else if (step.dustBurst === 'rei_skid') {
+      this.renderer.spawnDustBurst(winner.x + winner.facing * 95, GAME_CONFIG.GROUND_Y, 18, 'sweep');
     }
 
     if (step.steamBurst === 'crimson') {
@@ -1142,6 +1152,10 @@ export class GameEngine {
       this.renderer.spawnBloodSplatter(winner.x + 56, winner.y - 108, 22, 0.9);
     } else if (step.bloodBurst === 'slam') {
       this.renderer.spawnBloodSplatter(impactPointX, GAME_CONFIG.GROUND_Y - 14, 34, 1.15);
+    } else if (step.bloodBurst === 'rei_hit') {
+      this.renderer.spawnBloodSplatter(winner.x, GAME_CONFIG.GROUND_Y - 104, 24, 1.0);
+    } else if (step.bloodBurst === 'rei_fountain') {
+      this.renderer.spawnBloodFountain(winner.x, GAME_CONFIG.GROUND_Y - 114, -winner.facing, 46);
     } else if (step.bloodBurst === 'pierce_back') {
       this.renderer.spawnBackBloodExplosion(
         winner.x + winner.facing * 82,
@@ -1196,6 +1210,39 @@ export class GameEngine {
     if (cin.introBannerFrames > 0) cin.introBannerFrames -= 1;
     if (cin.showFinishBanner) cin.finishBannerAge += 1;
 
+    // Fase global previa "Shadow Morph" (~20 frames / ~0.33s) antes de arrancar F0
+    if (cin.shadowIntro) {
+      const si = cin.shadowIntro;
+      const t = Math.min(1, (si.frame + 1) / Math.max(1, si.totalFrames));
+      const eased = 1 - (1 - t) * (1 - t);
+
+      cin.shadowMorphProgress = t;
+      cin.loserShadowAlpha = Math.min(1, t * 1.15);
+      cin.targetZoom = 1.0 + 0.13 * eased;
+      cin.focusX = (winner.x + loser.x) * 0.5;
+
+      // En los últimos 5 frames: humo/tinta oscura envolviendo al rival y breve destello de corte (2f)
+      if (si.frame === si.totalFrames - 5) {
+        this.renderer.spawnDustBurst(loser.x, GAME_CONFIG.GROUND_Y - 72, 22, 'dark_ink');
+      }
+      if (si.frame === si.totalFrames - 2) {
+        cin.darkFlashFrames = 2;
+        cin.maxDarkFlashFrames = 2;
+      }
+
+      si.frame += 1;
+      if (si.frame >= si.totalFrames) {
+        cin.shadowIntro = null;
+        cin.shadowMorphProgress = 1;
+        cin.loserShadowAlpha = 1;
+        winner.state = FIGHTER_STATES.FINISHER;
+        winner.stateFrame = 0;
+        winner.finisherFrameIndex = 0;
+        this.#applyFinisherStepEffects(cin.steps[0]);
+      }
+      return;
+    }
+
     const step = cin.steps[cin.stepIndex];
     if (!step) return;
 
@@ -1231,6 +1278,9 @@ export class GameEngine {
         this.renderer.spawnBloodSplatter(winner.x - 58, winner.y - 106, 16, 0.85);
         this.renderer.spawnBloodSplatter(winner.x + 58, winner.y - 106, 16, 0.85);
         this.audioSystem?.playSystemCue('finisher_splat');
+      } else if (step.bloodBurst === 'rei_fountain') {
+        this.renderer.spawnBloodFountain(winner.x, GAME_CONFIG.GROUND_Y - 112, -winner.facing, 26);
+        this.renderer.triggerShake(7, 5);
       } else if (step.bloodBurst === 'pierce_back') {
         this.renderer.spawnBackBloodExplosion(
           winner.x + winner.facing * 84,

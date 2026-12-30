@@ -1284,7 +1284,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/rei2.jpg"
+        "sheetB": "./assets/sprites/rei2.jpg",
+        "sheetC": "./assets/sprites/rei_fatality.png"
       }
     }
   },
@@ -1684,5 +1685,184 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "Lightning Flash",
+    "description": "Sunfire + Thunderclap + El Destello del Relámpago más veloz (Decapitación retardada)",
+    "choreography": "rei_lightning_flash",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.86,
+    "contactOffset": 0,
+    "hideOpponentFromStep": 0,
+    "rects": [
+      {
+        "x": 47,
+        "y": 40,
+        "width": 249,
+        "height": 171,
+        "scale": 0.86,
+        "anchorX": 0.827,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 397,
+        "y": 41,
+        "width": 238,
+        "height": 169,
+        "scale": 0.86,
+        "anchorX": 0.857,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 751,
+        "y": 38,
+        "width": 217,
+        "height": 175,
+        "scale": 0.86,
+        "anchorX": 0.843,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1078,
+        "y": 43,
+        "width": 251,
+        "height": 165,
+        "scale": 0.86,
+        "anchorX": 0.753,
+        "anchorY": 0.97,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 64,
+        "y": 291,
+        "width": 215,
+        "height": 174,
+        "scale": 0.86,
+        "anchorX": 0.828,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 396,
+        "y": 296,
+        "width": 240,
+        "height": 164,
+        "scale": 0.86,
+        "anchorX": 0.833,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 728,
+        "y": 295,
+        "width": 264,
+        "height": 165,
+        "scale": 0.86,
+        "anchorX": 0.856,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1072,
+        "y": 285,
+        "width": 263,
+        "height": 185,
+        "scale": 0.86,
+        "anchorX": 0.852,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 39,
+        "y": 536,
+        "width": 265,
+        "height": 187,
+        "scale": 0.86,
+        "anchorX": 0.868,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 372,
+        "y": 539,
+        "width": 288,
+        "height": 182,
+        "scale": 0.86,
+        "anchorX": 0.691,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 736,
+        "y": 548,
+        "width": 248,
+        "height": 164,
+        "scale": 0.86,
+        "anchorX": 0.145,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1096,
+        "y": 548,
+        "width": 216,
+        "height": 164,
+        "scale": 0.86,
+        "anchorX": 0.185,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 62,
+        "y": 784,
+        "width": 220,
+        "height": 196,
+        "scale": 0.86,
+        "anchorX": 0.232,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 393,
+        "y": 795,
+        "width": 245,
+        "height": 174,
+        "scale": 0.86,
+        "anchorX": 0.273,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 737,
+        "y": 792,
+        "width": 246,
+        "height": 179,
+        "scale": 0.86,
+        "anchorX": 0.297,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1079,
+        "y": 789,
+        "width": 250,
+        "height": 186,
+        "scale": 0.86,
+        "anchorX": 0.296,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      }
+    ]
+  }
 }

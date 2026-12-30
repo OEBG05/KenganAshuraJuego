@@ -876,6 +876,57 @@ export class AudioSystem {
         return;
       }
 
+      case 'rei_sunfire': {
+        // Ráfaga ultrarrápida de impactos secos en cascada (Sunfire)
+        [0, 0.055, 0.11, 0.165].forEach((offset, idx) => {
+          const f = 210 + idx * 35;
+          this.#synthTone(ctx, { type: 'triangle', freqStart: f, freqEnd: 58, startAt: now + offset, duration: 0.055, gainPeak: 0.34 });
+          this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 1900 + idx * 250, freqEnd: 850, q: 1.0, startAt: now + offset, duration: 0.04, gainPeak: 0.24 });
+        });
+        return;
+      }
+
+      case 'rei_charge': {
+        // Estática eléctrica y silbido agudo creciente (postura sprinter)
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 320, freqEnd: 1480, startAt: now, duration: 0.36, gainPeak: 0.16 });
+        this.#synthTone(ctx, { type: 'sine', freqStart: 640, freqEnd: 2200, startAt: now + 0.04, duration: 0.32, gainPeak: 0.14 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2400, freqEnd: 5200, q: 2.8, startAt: now, duration: 0.34, gainPeak: 0.2 });
+        return;
+      }
+
+      case 'rei_lightning_flash': {
+        // Estampido sónico + trueno eléctrico cortante
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 190, freqEnd: 22, startAt: now, duration: 0.56, gainPeak: 0.56 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 1850, freqEnd: 140, startAt: now, duration: 0.24, gainPeak: 0.26 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2800, freqEnd: 700, q: 0.9, startAt: now, duration: 0.38, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1100, freqEnd: 120, q: 0.8, startAt: now + 0.03, duration: 0.48, gainPeak: 0.42 });
+        return;
+      }
+
+      case 'rei_delay_slash': {
+        // Destello metálico agudo tipo katana al aparecer la línea roja en el cuello
+        this.#synthTone(ctx, { type: 'sine', freqStart: 2480, freqEnd: 1760, startAt: now, duration: 0.28, gainPeak: 0.24 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 3720, freqEnd: 2640, startAt: now + 0.015, duration: 0.22, gainPeak: 0.16 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 4200, freqEnd: 1800, q: 3.0, startAt: now, duration: 0.12, gainPeak: 0.2 });
+        return;
+      }
+
+      case 'rei_blood_burst': {
+        // Chorro visceral a presión de la decapitación retardada
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 145, freqEnd: 32, startAt: now, duration: 0.34, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1850, freqEnd: 320, q: 0.9, startAt: now, duration: 0.38, gainPeak: 0.4 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2400, freqEnd: 900, q: 1.0, startAt: now + 0.06, duration: 0.22, gainPeak: 0.26 });
+        return;
+      }
+
+      case 'finisher_shadow_morph': {
+        // Apagón / golpe de tambor tenso al iniciar la transición Shadow Morph previa a cualquier Fatality
+        this.#synthTone(ctx, { type: 'sine', freqStart: 112, freqEnd: 34, startAt: now, duration: 0.34, gainPeak: 0.42 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 78, freqEnd: 28, startAt: now + 0.02, duration: 0.32, gainPeak: 0.28 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 420, freqEnd: 95, q: 1.1, startAt: now, duration: 0.3, gainPeak: 0.24 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [

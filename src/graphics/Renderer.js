@@ -164,6 +164,26 @@ export class Renderer {
     }
   }
 
+  spawnBloodFountain(x, y, dir = -1, count = 44) {
+    const palette = ['#dc2626', '#b91c1c', '#ef4444', '#7f1d1d', '#991b1b'];
+    for (let i = 0; i < count; i += 1) {
+      const angle = -Math.PI * 0.5 + dir * (0.12 + Math.random() * 0.65) + (Math.random() - 0.5) * 0.35;
+      const speed = 5.5 + Math.random() * 11.5;
+      const size = 3 + Math.floor(Math.random() * 6);
+      this.bloodParticles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 12,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.2,
+        life: 44 + Math.floor(Math.random() * 40),
+        maxLife: 84,
+        size,
+        color: palette[i % palette.length],
+        grounded: false
+      });
+    }
+  }
+
   spawnCrater(x, y = GAME_CONFIG.GROUND_Y) {
     this.arenaCracks.push({
       x,
@@ -185,14 +205,20 @@ export class Renderer {
 
   spawnDustBurst(x, y, count = 20, style = 'slam') {
     for (let i = 0; i < count; i += 1) {
-      const isSteam = style === 'crimson_steam' || style === 'white_steam';
+      const isDarkInk = style === 'dark_ink';
+      const isSteam = style === 'crimson_steam' || style === 'white_steam' || isDarkInk;
       const isRock = style === 'slam' && i % 3 === 0;
-      const angle = isSteam
-        ? -Math.PI * 0.5 + (Math.random() - 0.5) * 1.3
-        : -Math.PI * 0.95 + Math.random() * Math.PI * 0.9;
-      const speed = isSteam ? 1.2 + Math.random() * 2.8 : 2.6 + Math.random() * 7.8;
-      const color =
-        style === 'crimson_steam'
+      const angle = isDarkInk
+        ? Math.random() * Math.PI * 2
+        : isSteam
+          ? -Math.PI * 0.5 + (Math.random() - 0.5) * 1.3
+          : -Math.PI * 0.95 + Math.random() * Math.PI * 0.9;
+      const speed = isDarkInk ? 1.4 + Math.random() * 3.8 : isSteam ? 1.2 + Math.random() * 2.8 : 2.6 + Math.random() * 7.8;
+      const color = isDarkInk
+        ? i % 3 === 0
+          ? 'rgba(30, 34, 46, 0.84)'
+          : 'rgba(6, 7, 12, 0.88)'
+        : style === 'crimson_steam'
           ? i % 2 === 0
             ? 'rgba(220, 38, 38, 0.72)'
             : 'rgba(248, 113, 113, 0.58)'
@@ -202,14 +228,14 @@ export class Renderer {
               ? '#785a3c'
               : '#d6b485';
       this.dustParticles.push({
-        x: x + (Math.random() - 0.5) * (isSteam ? 42 : 34),
-        y: y + (Math.random() - 0.5) * (isSteam ? 32 : 10),
+        x: x + (Math.random() - 0.5) * (isDarkInk ? 56 : isSteam ? 42 : 34),
+        y: y + (Math.random() - 0.5) * (isDarkInk ? 92 : isSteam ? 32 : 10),
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (isSteam ? 0.6 : 1.5),
+        vy: Math.sin(angle) * speed - (isSteam ? 0.5 : 1.5),
         gravity: isSteam ? -0.02 : isRock ? 0.42 : 0.08,
-        size: isRock ? 4 + Math.random() * 4 : isSteam ? 8 + Math.random() * 10 : 6 + Math.random() * 9,
-        life: isSteam ? 24 + Math.floor(Math.random() * 16) : 22 + Math.floor(Math.random() * 18),
-        maxLife: 40,
+        size: isRock ? 4 + Math.random() * 4 : isDarkInk ? 10 + Math.random() * 14 : isSteam ? 8 + Math.random() * 10 : 6 + Math.random() * 9,
+        life: isDarkInk ? 16 + Math.floor(Math.random() * 12) : isSteam ? 24 + Math.floor(Math.random() * 16) : 22 + Math.floor(Math.random() * 18),
+        maxLife: isDarkInk ? 28 : 40,
         color,
         isRock
       });
@@ -366,15 +392,38 @@ export class Renderer {
         this.#drawFinisherStageDim(ctx, dizzyLoser?.x ?? rawFocusX, 0.45, '#dc2626');
       } else if (finisherCinematic) {
         const execWinner = fighters[finisherCinematic.winnerIdx];
-        this.#drawFinisherStageDim(ctx, execWinner?.x ?? rawFocusX, 0.68, '#e11d48');
+        const dimAlpha = finisherCinematic.shadowIntro
+          ? 0.14 + 0.54 * (finisherCinematic.shadowMorphProgress || 0)
+          : 0.68;
+        this.#drawFinisherStageDim(ctx, execWinner?.x ?? rawFocusX, dimAlpha, '#e11d48');
       }
 
       this.#drawArenaCracksAndPools(ctx);
       this.#drawShadows(ctx, fighters);
 
+      const shadowLoser =
+        finisherCinematic && (finisherCinematic.loserShadowAlpha || 0) > 0.02
+          ? fighters[finisherCinematic.loserIdx]
+          : null;
+      const shadowAlpha = finisherCinematic?.loserShadowAlpha || 0;
+
       for (const fighter of ordered) {
         if (fighter.hiddenByFinisher) continue;
-        fighter.render(ctx, { showHitboxes, useDemoChroma });
+        if (shadowLoser && fighter === shadowLoser) {
+          if (shadowAlpha < 0.98) {
+            fighter.render(ctx, { showHitboxes, useDemoChroma });
+          }
+          // Transición progresiva a silueta negra con ligero borde gris (Shadow Morph)
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, shadowAlpha);
+          ctx.filter = 'brightness(0) contrast(1.15)';
+          ctx.shadowColor = 'rgba(180, 192, 208, 0.55)';
+          ctx.shadowBlur = 4;
+          fighter.render(ctx, { showHitboxes: false, useDemoChroma });
+          ctx.restore();
+        } else {
+          fighter.render(ctx, { showHitboxes, useDemoChroma });
+        }
       }
 
       if (finisherWindow) {
@@ -455,7 +504,7 @@ export class Renderer {
     let isWhiteBg = false;
     const koBlockSize = total >= 16 ? 4 : 3;
     const superWhiteThreshold = total >= 8 ? 3 : 2;
-    if (type === 'ohma_smash' || type === 'wakatsuki_blast_core') {
+    if (type === 'ohma_smash' || type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash') {
       isWhiteBg = elapsed % 2 === 0;
     } else if (type === 'ko') {
       isWhiteBg = Math.floor(elapsed / koBlockSize) % 2 === 0;
@@ -471,7 +520,7 @@ export class Renderer {
 
     // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
-      type === 'wakatsuki_blast_core'
+      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash'
         ? 1.1
         : type === 'ko' || type === 'ohma_smash'
           ? 1.09
@@ -481,7 +530,7 @@ export class Renderer {
               ? 1.05
               : 1.035;
     const tierScale =
-      type === 'wakatsuki_blast_core'
+      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash'
         ? 1.44
         : type === 'ko' || type === 'ohma_smash'
           ? 1.38
@@ -503,6 +552,16 @@ export class Renderer {
     // 1. Fondo manga sólido (blanco puro o negro tinta, ocultando al 100% el escenario)
     ctx.fillStyle = isWhiteBg ? '#ffffff' : '#050505';
     ctx.fillRect(0, 0, W, H);
+
+    // Haz eléctrico horizontal cortante exclusivo para Lightning Flash de Rei
+    if (type === 'rei_lightning_flash') {
+      ctx.save();
+      ctx.fillStyle = isWhiteBg ? '#38bdf8' : '#e0f2fe';
+      ctx.fillRect(0, sy - 14, W, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, sy - 5, W, 10);
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.translate(sx, sy);

@@ -407,13 +407,192 @@ export function buildWakatsukiFinisherSteps(finCfg) {
   return steps;
 }
 
+export function buildReiFinisherSteps(finCfg) {
+  // Coreografía integrada de 16 frames (4x4, ~6.55s con contraste velocidad extrema vs. pausas dramáticas):
+  // Fila 1 (F0..F3): Setup legible + Dash + Sunfire + Ráfaga a puntos vitales (muy rápidos)
+  // Fila 2 (F4..F7): Thunderclap + Salto atrás + Carga sprinter tensa + Ignición anillos sónicos
+  // Fila 3 (F8..F11): Haz relámpago ultra breve + Impacto cuello (Impact 3f + hitstop 16f) + Derrape detrás + Pausa anime línea roja
+  // Fila 4 (F12..F15): Fuente sangre + Cabeza disparada/cayendo + Giro sobre charco + Pose serena FATALITY
+  const steps = [
+    // Fila 1: Setup & Sunfire
+    {
+      frame: 0,
+      duration: 22,
+      zoom: 1.14,
+      hideOpponent: true,
+      snapToContact: true,
+      introBanner: 'LIGHTNING FLASH',
+      darkFlash: 4,
+      spark: [-82, -14, '#e0f2fe'],
+      sfx: 'rei_charge'
+    },
+    {
+      frame: 1,
+      duration: 11,
+      zoom: 1.17,
+      hideOpponent: true,
+      dustBurst: 'sweep',
+      sfx: 'dash'
+    },
+    {
+      frame: 2,
+      duration: 14,
+      zoom: 1.21,
+      hideOpponent: true,
+      shake: [8, 7],
+      spark: [0, -104, '#e0f2fe'],
+      sfx: 'rei_sunfire'
+    },
+    {
+      frame: 3,
+      duration: 15,
+      zoom: 1.23,
+      hideOpponent: true,
+      shake: [10, 8],
+      bloodBurst: 'rei_hit',
+      sfx: 'finisher_hit'
+    },
+
+    // Fila 2: Thunderclap & Carga Sprinter
+    {
+      frame: 4,
+      duration: 16,
+      zoom: 1.24,
+      hideOpponent: true,
+      hitFlash: [3, '#e0f2fe'],
+      shake: [11, 8],
+      spark: [0, -118, '#fde047'],
+      sfx: 'hit_heavy'
+    },
+    {
+      frame: 5,
+      duration: 12,
+      zoom: 1.17,
+      hideOpponent: true,
+      sfx: 'jump'
+    },
+    {
+      frame: 6,
+      duration: 36,
+      zoom: 1.24,
+      zoomEnd: 1.33,
+      hideOpponent: true,
+      progressiveTremor: [1.6, 5.2],
+      spark: [-110, -24, '#38bdf8'],
+      sfx: 'rei_charge'
+    },
+    {
+      frame: 7,
+      duration: 14,
+      zoom: 1.26,
+      hideOpponent: true,
+      hitFlash: [3, '#ffffff'],
+      shake: [12, 8],
+      steamBurst: 'white',
+      sfx: 'dash'
+    },
+
+    // Fila 3: The Fastest Lightning Flash & Pausa Anime
+    {
+      frame: 8,
+      duration: 5,
+      zoom: 1.28,
+      hideOpponent: true,
+      shake: [8, 5]
+    },
+    {
+      frame: 9,
+      duration: 24,
+      zoom: 1.34,
+      hideOpponent: true,
+      hitstop: 16,
+      hitFlash: [5, '#e0f2fe'],
+      shake: [26, 20],
+      spark: [0, -116, '#38bdf8'],
+      sfx: 'rei_lightning_flash',
+      impact: {
+        type: 'rei_lightning_flash',
+        totalFrames: 3,
+        accentColor: '#38bdf8',
+        offsetX: 0,
+        offsetY: -116
+      }
+    },
+    {
+      frame: 10,
+      duration: 27,
+      zoom: 1.22,
+      hideOpponent: true,
+      dustBurst: 'rei_skid',
+      sfx: 'dash'
+    },
+    {
+      frame: 11,
+      duration: 52,
+      zoom: 1.26,
+      hideOpponent: true,
+      hitFlash: [2, '#ef4444'],
+      sfx: 'rei_delay_slash'
+    },
+
+    // Fila 4: Decapitación Retardada & Victoria
+    {
+      frame: 12,
+      duration: 26,
+      zoom: 1.24,
+      hideOpponent: true,
+      shake: [18, 14],
+      bloodBurst: 'rei_fountain',
+      extraBloodFrames: [6, 13, 20],
+      sfx: 'rei_blood_burst'
+    },
+    {
+      frame: 13,
+      duration: 25,
+      zoom: 1.2,
+      hideOpponent: true,
+      shake: [10, 8],
+      bloodBurst: 'rei_fountain',
+      sfx: 'finisher_splat'
+    },
+    {
+      frame: 14,
+      duration: 24,
+      zoom: 1.17,
+      hideOpponent: true,
+      spawnBloodPoolAtCenter: true,
+      shake: [8, 6],
+      sfx: 'hit_heavy'
+    },
+    {
+      frame: 15,
+      duration: 70,
+      zoom: 1.15,
+      hideOpponent: true,
+      showFinishBanner: true,
+      bannerTitle: 'FATALITY',
+      sfx: 'finisher_chord'
+    }
+  ];
+
+  if (Array.isArray(finCfg?.stepDurations)) {
+    for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+      steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+    }
+  }
+
+  return steps;
+}
+
 const CHOREOGRAPHY_REGISTRY = Object.freeze({
   raian: buildRaianFinisherSteps,
   raian_kure: buildRaianFinisherSteps,
   ohma: buildOhmaFinisherSteps,
   ohma_asura: buildOhmaFinisherSteps,
   wakatsuki: buildWakatsukiFinisherSteps,
-  wakatsuki_blast_core: buildWakatsukiFinisherSteps
+  wakatsuki_blast_core: buildWakatsukiFinisherSteps,
+  rei: buildReiFinisherSteps,
+  rei_lightning_flash: buildReiFinisherSteps
 });
 
 export function buildModularFinisherSteps(winnerConfig, finCfg) {
