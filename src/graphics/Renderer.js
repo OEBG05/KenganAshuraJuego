@@ -14,6 +14,23 @@ export class Renderer {
     this.finisherZoom = 1;
     this.uiTick = 0;
 
+    // Pre-carga segura del escenario principal con fallback procedural
+    this.stageBgImage = null;
+    this.stageBgReady = false;
+    if (typeof Image !== 'undefined') {
+      const bgImg = new Image();
+      bgImg.onload = () => {
+        if (bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
+          this.stageBgReady = true;
+        }
+      };
+      bgImg.onerror = () => {
+        this.stageBgReady = false;
+      };
+      bgImg.src = './assets/stages/kengan_arena.jpg';
+      this.stageBgImage = bgImg;
+    }
+
     // Canvas temporal reutilizable para siluetas manga de alto contraste (0 asignaciones por frame)
     this.silhouetteCanvas = null;
     this.silhouetteCtx = null;
@@ -58,6 +75,23 @@ export class Renderer {
     this.hpTrails = [1, 1];
     this.finisherZoom = 1;
     this.uiTick = 0;
+
+    // Pre-carga segura del escenario principal con fallback procedural
+    this.stageBgImage = null;
+    this.stageBgReady = false;
+    if (typeof Image !== 'undefined') {
+      const bgImg = new Image();
+      bgImg.onload = () => {
+        if (bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
+          this.stageBgReady = true;
+        }
+      };
+      bgImg.onerror = () => {
+        this.stageBgReady = false;
+      };
+      bgImg.src = './assets/stages/kengan_arena.jpg';
+      this.stageBgImage = bgImg;
+    }
   }
 
   triggerShake(magnitude = 8, frames = 10) {
@@ -191,8 +225,9 @@ export class Renderer {
 
     const shakeX = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
     const shakeY = this.shakeFrames > 0 ? (Math.random() - 0.5) * 2 * this.shakeMagnitude : 0;
+    const worldOffsetY = this.stageBgReady ? 46 : 0;
     const camOffsetX = W * 0.5 - this.cameraX + shakeX;
-    const camOffsetY = shakeY;
+    const camOffsetY = shakeY + worldOffsetY;
 
     // Ordenar para que quien ataca o ejecuta el Finisher se dibuje encima
     const p1OnTop =
@@ -223,7 +258,7 @@ export class Renderer {
       }
 
       ctx.translate(camOffsetX, camOffsetY);
-      this.#drawArena(ctx);
+      this.#drawArena(ctx, worldOffsetY);
 
       if (finisherWindow) {
         const dizzyLoser = fighters[finisherWindow.loserIdx];
@@ -693,7 +728,52 @@ export class Renderer {
     ctx.restore();
   }
 
-  #drawArena(ctx) {
+  #drawArena(ctx, worldOffsetY = 0) {
+    if (this.stageBgReady && this.stageBgImage) {
+      this.#drawStageBackgroundImage(ctx, worldOffsetY);
+      return;
+    }
+    this.#drawProceduralArena(ctx);
+  }
+
+  #drawStageBackgroundImage(ctx, worldOffsetY = 0) {
+    const img = this.stageBgImage;
+    const W = GAME_CONFIG.CANVAS_WIDTH;
+    const H = GAME_CONFIG.CANVAS_HEIGHT;
+    const SW = GAME_CONFIG.STAGE_WIDTH;
+
+    // Escala cover con ~11% extra para profundidad de arena, parallax y screen shake sin bordes negros
+    const extraScale = 1.11;
+    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * extraScale;
+    const drawW = img.naturalWidth * scale;
+    const drawH = img.naturalHeight * scale;
+
+    // Parallax horizontal sutil ligado a la cámara (0.35 de la traslación total)
+    const camDelta = this.cameraX - SW * 0.5;
+    const parallaxWorldCenterX = this.cameraX - camDelta * 0.35;
+    const drawX = Math.round(parallaxWorldCenterX - drawW * 0.5);
+
+    // Anclar cerca del borde inferior (+18px de margen para shake) para ganar profundidad de arena
+    // manteniendo el kanji del jumbotron visible debajo del reloj superior
+    const screenDrawY = H - drawH + 18;
+    const drawY = Math.round(screenDrawY - worldOffsetY);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, drawX, drawY, Math.round(drawW), Math.round(drawH));
+
+    // Degradado oscuro sutil en la franja superior para legibilidad del HUD contra las luces del domo
+    const shadeTop = -worldOffsetY - 40;
+    const hudShade = ctx.createLinearGradient(0, shadeTop, 0, -worldOffsetY + 114);
+    hudShade.addColorStop(0, 'rgba(6, 7, 12, 0.72)');
+    hudShade.addColorStop(0.65, 'rgba(6, 7, 12, 0.34)');
+    hudShade.addColorStop(1, 'rgba(6, 7, 12, 0)');
+    ctx.fillStyle = hudShade;
+    ctx.fillRect(drawX - 40, shadeTop, drawW + 80, 158);
+    ctx.restore();
+  }
+
+  #drawProceduralArena(ctx) {
     const SW = GAME_CONFIG.STAGE_WIDTH;
     const GY = GAME_CONFIG.GROUND_Y;
 
@@ -773,11 +853,23 @@ export class Renderer {
     for (const f of fighters) {
       if (f.hiddenByFinisher) continue;
       const heightOff = Math.max(0, GAME_CONFIG.GROUND_Y - f.y);
-      const scale = Math.max(0.45, 1 - heightOff / 260);
+      const isDown = f.state === FIGHTER_STATES.KNOCKDOWN || f.state === FIGHTER_STATES.KO;
+      const scale = Math.max(0.35, 1 - heightOff / 240);
+      const alphaScale = Math.max(0.18, 1 - heightOff / 220);
+      const rx = (isDown ? 56 : 44) * scale;
+      const ry = (isDown ? 7.5 : 7.0) * scale;
+      const baseAlpha = 0.38 * alphaScale;
+
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      ctx.translate(f.x, GAME_CONFIG.GROUND_Y);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+      grad.addColorStop(0, `rgba(32, 20, 10, ${baseAlpha.toFixed(3)})`);
+      grad.addColorStop(0.55, `rgba(32, 20, 10, ${(baseAlpha * 0.45).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(32, 20, 10, 0)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(f.x, GAME_CONFIG.GROUND_Y + 4, 38 * scale, 10 * scale, 0, 0, Math.PI * 2);
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -807,7 +899,7 @@ export class Renderer {
 
     ctx.save();
     ctx.fillStyle = `rgba(4, 3, 10, ${dimAlpha})`;
-    ctx.fillRect(-120, -80, SW + 240, H + 160);
+    ctx.fillRect(-220, -140, SW + 440, H + 280);
 
     // Foco dramático cenital sobre la víctima / ejecutor
     const cone = ctx.createRadialGradient(spotWorldX, GY - 95, 24, spotWorldX, GY - 80, 290);
@@ -1055,6 +1147,17 @@ export class Renderer {
     // Barras de vida J1 (izq -> centro) y J2 (der -> centro)
     this.#drawHealthBar(ctx, 44, topY, barW, barH, r1, this.hpTrails[0], true, f1, roundWins[0], !isTraining);
     this.#drawHealthBar(ctx, W - 44 - barW, topY, barW, barH, r2, this.hpTrails[1], false, f2, roundWins[1], !isTraining);
+
+    // Degradado cálido/oscuro muy discreto en el borde inferior para nitidez de barras de energía
+    const H = GAME_CONFIG.CANVAS_HEIGHT;
+    ctx.save();
+    const bottomShade = ctx.createLinearGradient(0, H - 74, 0, H);
+    bottomShade.addColorStop(0, 'rgba(12, 8, 5, 0)');
+    bottomShade.addColorStop(0.55, 'rgba(12, 8, 5, 0.36)');
+    bottomShade.addColorStop(1, 'rgba(8, 6, 4, 0.64)');
+    ctx.fillStyle = bottomShade;
+    ctx.fillRect(0, H - 74, W, 74);
+    ctx.restore();
 
     // Barras de medidor inferior (Súper / Transformación)
     this.#drawMeterBar(ctx, 44, GAME_CONFIG.CANVAS_HEIGHT - 36, 360, 14, f1, true);
