@@ -269,11 +269,151 @@ export function buildOhmaFinisherSteps(finCfg) {
   return steps;
 }
 
+export function buildWakatsukiFinisherSteps(finCfg) {
+  // Coreografía integrada de 12 frames (2 filas x 6 columnas, ~4.85s):
+  // Fila 1 (F0..F5): Tanqueo + Agarre muñeca + Sujeción cuello + Postura karate + Compresión máxima + BLAST CORE
+  // Fila 2 (F6..F11): Perforación + Vuelo + Impacto muerto en suelo + Vapor + Sacude sangre + Pose FATALITY
+  const steps = [
+    // Fila 1: Tanqueo, Agarre, Compresión y Estallido
+    {
+      frame: 0,
+      duration: 20,
+      zoom: 1.14,
+      hideOpponent: true,
+      snapToContact: true,
+      introBanner: 'BLAST CORE',
+      darkFlash: 4,
+      shake: [6, 5],
+      spark: [18, -106, '#fde047'],
+      sfx: 'wakatsuki_tank'
+    },
+    {
+      frame: 1,
+      duration: 18,
+      zoom: 1.17,
+      hideOpponent: true,
+      sfx: 'finisher_grab'
+    },
+    {
+      frame: 2,
+      duration: 18,
+      zoom: 1.2,
+      hideOpponent: true,
+      shake: [5, 5],
+      sfx: 'hit_light'
+    },
+    {
+      frame: 3,
+      duration: 18,
+      zoom: 1.24,
+      hideOpponent: true
+    },
+    {
+      frame: 4,
+      duration: 30,
+      zoom: 1.26,
+      zoomEnd: 1.35,
+      hideOpponent: true,
+      progressiveTremor: [2.2, 6.8],
+      steamBurst: 'white',
+      sfx: 'wakatsuki_charge'
+    },
+    {
+      frame: 5,
+      duration: 26,
+      zoom: 1.35,
+      hideOpponent: true,
+      hitstop: 16,
+      hitFlash: [6, '#fde047'],
+      shake: [30, 24],
+      spawnCraterAtWinner: true,
+      dustBurst: 'slam',
+      spark: [74, -98, '#fde047'],
+      sfx: 'wakatsuki_blast_core',
+      impact: {
+        type: 'wakatsuki_blast_core',
+        totalFrames: 3,
+        accentColor: '#fbbf24',
+        offsetX: 74,
+        offsetY: -98
+      }
+    },
+
+    // Fila 2: Perforación, Vuelo y Victoria
+    {
+      frame: 6,
+      duration: 22,
+      zoom: 1.28,
+      hideOpponent: true,
+      shake: [16, 12],
+      bloodBurst: 'pierce_back',
+      extraBloodFrames: [7, 14],
+      sfx: 'finisher_splat'
+    },
+    {
+      frame: 7,
+      duration: 22,
+      zoom: 1.23,
+      hideOpponent: true,
+      shake: [8, 7],
+      dustBurst: 'sweep',
+      bloodBurst: 'pierce_back'
+    },
+    {
+      frame: 8,
+      duration: 22,
+      zoom: 1.2,
+      hideOpponent: true,
+      shake: [12, 9],
+      spawnBloodPool: true,
+      dustBurst: 'slam',
+      sfx: 'hit_heavy'
+    },
+    {
+      frame: 9,
+      duration: 20,
+      zoom: 1.18,
+      hideOpponent: true,
+      steamBurst: 'white',
+      bloodDrip: 'ohma_arm'
+    },
+    {
+      frame: 10,
+      duration: 20,
+      zoom: 1.16,
+      hideOpponent: true,
+      steamBurst: 'white',
+      bloodDrip: 'ohma_fists'
+    },
+    {
+      frame: 11,
+      duration: 56,
+      zoom: 1.15,
+      hideOpponent: true,
+      steamBurst: 'white',
+      bloodDrip: 'ohma_fists',
+      showFinishBanner: true,
+      bannerTitle: 'FATALITY',
+      sfx: 'finisher_chord'
+    }
+  ];
+
+  if (Array.isArray(finCfg?.stepDurations)) {
+    for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+      steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+    }
+  }
+
+  return steps;
+}
+
 const CHOREOGRAPHY_REGISTRY = Object.freeze({
   raian: buildRaianFinisherSteps,
   raian_kure: buildRaianFinisherSteps,
   ohma: buildOhmaFinisherSteps,
-  ohma_asura: buildOhmaFinisherSteps
+  ohma_asura: buildOhmaFinisherSteps,
+  wakatsuki: buildWakatsukiFinisherSteps,
+  wakatsuki_blast_core: buildWakatsukiFinisherSteps
 });
 
 export function buildModularFinisherSteps(winnerConfig, finCfg) {

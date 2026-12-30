@@ -1113,7 +1113,9 @@ export class GameEngine {
     }
 
     const impactPointX = winner.x + winner.facing * 56;
-    if (step.spawnCrater) {
+    if (step.spawnCraterAtWinner) {
+      this.renderer.spawnCrater(winner.x, GAME_CONFIG.GROUND_Y);
+    } else if (step.spawnCrater) {
       this.renderer.spawnCrater(impactPointX, GAME_CONFIG.GROUND_Y);
     }
 

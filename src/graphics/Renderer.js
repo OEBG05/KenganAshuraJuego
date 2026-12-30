@@ -455,7 +455,7 @@ export class Renderer {
     let isWhiteBg = false;
     const koBlockSize = total >= 16 ? 4 : 3;
     const superWhiteThreshold = total >= 8 ? 3 : 2;
-    if (type === 'ohma_smash') {
+    if (type === 'ohma_smash' || type === 'wakatsuki_blast_core') {
       isWhiteBg = elapsed % 2 === 0;
     } else if (type === 'ko') {
       isWhiteBg = Math.floor(elapsed / koBlockSize) % 2 === 0;
@@ -471,21 +471,25 @@ export class Renderer {
 
     // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
-      type === 'ko' || type === 'ohma_smash'
-        ? 1.09
-        : type === 'super'
-          ? 1.07
-          : type === 'special_t'
-            ? 1.05
-            : 1.035;
+      type === 'wakatsuki_blast_core'
+        ? 1.1
+        : type === 'ko' || type === 'ohma_smash'
+          ? 1.09
+          : type === 'super'
+            ? 1.07
+            : type === 'special_t'
+              ? 1.05
+              : 1.035;
     const tierScale =
-      type === 'ko' || type === 'ohma_smash'
-        ? 1.38
-        : type === 'super'
-          ? 1.2
-          : type === 'special_t'
-            ? 1.06
-            : 0.92;
+      type === 'wakatsuki_blast_core'
+        ? 1.44
+        : type === 'ko' || type === 'ohma_smash'
+          ? 1.38
+          : type === 'super'
+            ? 1.2
+            : type === 'special_t'
+              ? 1.06
+              : 0.92;
     const progressRatio = left / total;
     const baseZoom = matchState.finisherCinematic ? Math.max(1, this.finisherZoom) : 1;
     const zoom = baseZoom * (1 + (peakZoom - 1) * (0.68 + 0.32 * progressRatio));

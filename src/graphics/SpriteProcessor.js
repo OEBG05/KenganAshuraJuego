@@ -141,22 +141,37 @@ export class SpriteProcessor {
         data[i + 1] = maxRB;
         data[i + 3] = Math.round(a * Math.max(0, 1 - greenExcess / 42));
       } else if (dist <= featherMax && greenDominant) {
-        const factor = Math.max(0.05, Math.min(1, (dist - tolerance) / (featherMax - tolerance)));
+        const rawFactor = Math.max(0, Math.min(1, (dist - tolerance) / (featherMax - tolerance)));
+        const factor = rawFactor * rawFactor;
         data[i + 3] = Math.round(a * factor);
         if (despill && isGreenChroma) {
-          const inv = 1 - factor;
-          const rOut = Math.min(255, Math.round((r - inv * keyRgb.r) / factor));
-          const bOut = Math.min(255, Math.round((b - inv * keyRgb.b) / factor));
-          const gUnmixed = Math.round((g - inv * keyRgb.g) / factor);
-          data[i] = Math.max(0, rOut);
-          data[i + 1] = Math.max(0, Math.min(Math.max(rOut, bOut), gUnmixed));
-          data[i + 2] = Math.max(0, bOut);
+          const avgRB = Math.round((r + b) * 0.5);
+          const minRB = Math.min(r, b);
+          const neutralMix = (1 - rawFactor) * 0.4;
+          const rOut = Math.round(r + (avgRB - r) * neutralMix);
+          const bOut = Math.round(b + (avgRB - b) * neutralMix);
+          data[i] = rOut;
+          data[i + 1] = Math.max(minRB, Math.min(g, avgRB));
+          data[i + 2] = bOut;
         } else if (despill) {
           data[i + 1] = Math.min(g, Math.max(r, b));
         }
-      } else if (despill && isGreenChroma && g > Math.max(r, b) + 14 && dist < featherMax * 1.55) {
+      } else if (despill && isGreenChroma) {
         const maxRB = Math.max(r, b);
-        data[i + 1] = Math.min(g, Math.round(maxRB * 0.85 + g * 0.15));
+        const greenExcess = g - maxRB;
+        if (greenExcess > 0) {
+          const avgRB = Math.round((r + b) * 0.5);
+          const minRB = Math.min(r, b);
+          // Neutralizar verde hacia el promedio R/B sin bajar de min(r, b) para evitar halos magenta
+          data[i + 1] = Math.max(minRB, Math.min(g, avgRB));
+          if (greenExcess > 14) {
+            const spillAlpha = Math.max(0, Math.min(1, 1 - (greenExcess - 14) / 52));
+            const neutralMix = (1 - spillAlpha) * 0.35;
+            data[i] = Math.round(r + (avgRB - r) * neutralMix);
+            data[i + 2] = Math.round(b + (avgRB - b) * neutralMix);
+            data[i + 3] = Math.round(a * spillAlpha);
+          }
+        }
       }
     }
 

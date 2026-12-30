@@ -852,6 +852,30 @@ export class AudioSystem {
         return;
       }
 
+      case 'wakatsuki_tank': {
+        // Golpe seco y sordo contra un muro de músculo indestructible
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 120, freqEnd: 38, startAt: now, duration: 0.14, gainPeak: 0.42 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 560, freqEnd: 160, q: 1.0, startAt: now, duration: 0.1, gainPeak: 0.28 });
+        return;
+      }
+
+      case 'wakatsuki_charge': {
+        // Tensión muscular sub-grave creciente (compresión Blast Core)
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 52, freqEnd: 145, startAt: now, duration: 0.48, gainPeak: 0.28 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 78, freqEnd: 210, startAt: now, duration: 0.48, gainPeak: 0.26 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 420, freqEnd: 1600, q: 2.0, startAt: now + 0.06, duration: 0.4, gainPeak: 0.22 });
+        return;
+      }
+
+      case 'wakatsuki_blast_core': {
+        // Cañonazo sub-grave explosivo + onda de choque masiva del Blast Core
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 155, freqEnd: 18, startAt: now, duration: 0.78, gainPeak: 0.62 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 360, freqEnd: 28, startAt: now, duration: 0.5, gainPeak: 0.34 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1400, freqEnd: 110, q: 0.8, startAt: now, duration: 0.62, gainPeak: 0.48 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2800, freqEnd: 320, q: 0.8, startAt: now, duration: 0.42, gainPeak: 0.38 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [
