@@ -66,6 +66,7 @@
               <button type="button" class="mode-btn" data-mode="2p-local">2P Local</button>
               <button type="button" class="mode-btn" data-mode="cpu-cpu">CPU vs CPU</button>
               <button type="button" class="mode-btn" data-mode="training">Entrenamiento</button>
+              <button type="button" class="mode-btn mode-btn-tournament" data-mode="tournament">Torneo Kengan</button>
             </div>
 
             <div class="slot-selector">
@@ -83,6 +84,14 @@
               <button type="button" class="diff-btn active" data-difficulty="normal">Normal</button>
               <button type="button" class="diff-btn" data-difficulty="hard">Difícil</button>
               <button type="button" class="diff-btn" data-difficulty="kengan">Kengan</button>
+            </div>
+          </div>
+
+          <div id="tournament-size-bar" class="cpu-difficulty-bar tournament-size-bar hidden" role="group" aria-label="Formato del Torneo Kengan">
+            <span class="difficulty-label">Formato Torneo:</span>
+            <div class="difficulty-selector">
+              <button type="button" class="size-btn active" data-size="8">8 Luchadores</button>
+              <button type="button" class="size-btn" data-size="16">16 Luchadores</button>
             </div>
           </div>
 
@@ -136,6 +145,61 @@
         <div><strong>J1:</strong> <code>W A S D</code> Mover/Saltar/Agachar · <code>Shift Izq</code> Dash · <code>F</code> Débil · <code>G</code> Fuerte · <code>H</code> Especial · <code>E</code> Agarre · <code>R</code> Súper · <code>T</code> Estado Especial</div>
         <div><strong>J2:</strong> <code>Flechas</code> Mover · <code>Shift Der</code> Dash · <code>J</code> Débil · <code>K</code> Fuerte · <code>L</code> Especial · <code>O</code> Agarre · <code>U</code> Súper · <code>I</code> Estado Especial</div>
       </footer>
+    </main>
+
+    <!-- TOURNAMENT BRACKET SCREEN -->
+    <main id="screen-tournament" class="screen-tournament hidden">
+      <div class="tournament-topbar">
+        <div class="tournament-title-group">
+          <span class="tournament-kicker">ASOCIACIÓN KENGAN · ELIMINACIÓN DIRECTA</span>
+          <h2>TORNEO DE ANIQUILACIÓN KENGAN</h2>
+        </div>
+        <div class="battle-meta">
+          <span id="tournament-round-badge" class="count-badge">CUARTOS · NORMAL</span>
+          <span id="tournament-titles-badge" class="count-badge tournament-titles-badge">Títulos Kengan: 0</span>
+          <button type="button" id="tournament-abandon-btn" class="secondary-btn">Abandonar Torneo</button>
+        </div>
+      </div>
+
+      <!-- Next Match Spotlight -->
+      <section id="tournament-next-card" class="tournament-next-card">
+        <div class="tournament-next-header">
+          <span id="tournament-next-round-tag" class="next-round-tag" data-difficulty="normal">CUARTOS · DIFICULTAD NORMAL</span>
+        </div>
+        <div class="tournament-versus-row">
+          <div class="versus-fighter versus-p1">
+            <canvas id="tournament-player-canvas" width="150" height="140"></canvas>
+            <div>
+              <span class="player-tag p1-tag">TÚ · J1</span>
+              <h3 id="tournament-player-name">—</h3>
+              <p id="tournament-player-epithet" class="epithet">—</p>
+            </div>
+          </div>
+
+          <div class="versus-center">
+            <span class="versus-emblem">VS</span>
+            <button type="button" id="tournament-fight-btn" class="start-btn">PELEAR SIGUIENTE COMBATE</button>
+          </div>
+
+          <div class="versus-fighter versus-p2">
+            <div>
+              <span class="player-tag p2-tag">RIVAL CPU</span>
+              <h3 id="tournament-rival-name">—</h3>
+              <p id="tournament-rival-epithet" class="epithet">—</p>
+              <p id="tournament-rival-meta" class="substyle">—</p>
+            </div>
+            <canvas id="tournament-rival-canvas" width="150" height="140"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Eliminated / Champion Outcome Card -->
+      <section id="tournament-outcome-card" class="tournament-outcome-card hidden"></section>
+
+      <!-- Bracket Tree -->
+      <section class="tournament-bracket-wrap">
+        <div id="tournament-bracket" class="tournament-bracket" aria-label="Llaves del Torneo Kengan"></div>
+      </section>
     </main>
 
     <!-- BATTLE SCREEN -->

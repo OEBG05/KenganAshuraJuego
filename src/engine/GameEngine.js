@@ -1382,6 +1382,8 @@ export class GameEngine {
             winner: null,
             isDraw: true,
             reason: this.lastRoundOutcome?.reason || 'Igualdad total',
+            outcomeType: this.lastRoundOutcome?.type || 'draw',
+            finisherCompleted: Boolean(this.finisherCompleted),
             roundWins: [...this.roundWins]
           });
         }
@@ -1397,6 +1399,8 @@ export class GameEngine {
           winner: winner.config,
           isDraw: false,
           reason: this.lastRoundOutcome?.reason || null,
+          outcomeType: this.lastRoundOutcome?.type || 'ko',
+          finisherCompleted: Boolean(this.finisherCompleted),
           roundWins: [...this.roundWins]
         });
       }

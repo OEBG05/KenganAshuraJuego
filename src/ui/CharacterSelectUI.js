@@ -1,6 +1,7 @@
 import { getArchetype } from '../config/archetypes.js';
 import { Fighter } from '../entities/Fighter.js';
 import { DEFAULT_AI_DIFFICULTY, normalizeAIDifficulty } from '../systems/AIController.js';
+import { DEFAULT_TOURNAMENT_SIZE } from '../systems/TournamentManager.js';
 
 const CPU_DIFFICULTY_STORAGE_KEY = 'kengan_cpu_difficulty';
 
@@ -15,6 +16,7 @@ export class CharacterSelectUI {
     this.selected = [fighters[0] || null, fighters[1] || fighters[0] || null];
     this.mode = '1p-cpu';
     this.cpuDifficulty = this.#loadSavedDifficulty();
+    this.tournamentSize = DEFAULT_TOURNAMENT_SIZE;
     this.archetypeFilter = 'ALL';
     this.searchQuery = '';
     this.useDemoChroma = false;
@@ -27,9 +29,10 @@ export class CharacterSelectUI {
     this.slotP1Btn = document.getElementById('slot-p1-btn');
     this.slotP2Btn = document.getElementById('slot-p2-btn');
     this.cpuDifficultyBar = document.getElementById('cpu-difficulty-bar');
+    this.tournamentSizeBar = document.getElementById('tournament-size-bar');
 
     this.#bindEvents();
-    this.#syncDifficultyUI();
+    this.#syncModeUI();
     this.render();
   }
 
@@ -61,15 +64,11 @@ export class CharacterSelectUI {
         btn.classList.add('active');
         this.mode = btn.dataset.mode || '1p-cpu';
         this.audioSystem?.playUiCue('ui_nav');
-        if (this.p2LabelEl) {
-          this.p2LabelEl.textContent = this.#getP2RoleLabel();
+        if (this.mode === 'tournament') {
+          this.#setActiveSlot(0);
         }
-        if (this.startBtn) {
-          this.startBtn.textContent =
-            this.mode === 'training' ? 'INICIAR ENTRENAMIENTO' : 'INICIAR COMBATE KENGAN';
-        }
-        this.#syncDifficultyUI();
-        this.#renderGrid();
+        this.#syncModeUI();
+        this.render();
       });
     });
 
@@ -79,7 +78,15 @@ export class CharacterSelectUI {
         this.cpuDifficulty = nextDiff;
         this.#saveDifficulty(nextDiff);
         this.audioSystem?.playUiCue('ui_nav');
-        this.#syncDifficultyUI();
+        this.#syncModeUI();
+      });
+    });
+
+    document.querySelectorAll('#tournament-size-bar .size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.tournamentSize = Number(btn.dataset.size) === 16 ? 16 : 8;
+        this.audioSystem?.playUiCue('ui_nav');
+        this.#syncModeUI();
       });
     });
 
@@ -101,13 +108,15 @@ export class CharacterSelectUI {
     });
 
     this.startBtn?.addEventListener('click', () => {
-      if (!this.selected[0] || !this.selected[1]) return;
+      if (!this.selected[0]) return;
+      if (this.mode !== 'tournament' && !this.selected[1]) return;
       this.audioSystem?.playUiCue('ui_confirm');
       this.onStartMatch({
         p1: this.selected[0],
         p2: this.selected[1],
         mode: this.mode,
-        cpuDifficulty: this.cpuDifficulty
+        cpuDifficulty: this.cpuDifficulty,
+        tournamentSize: this.tournamentSize
       });
     });
   }
@@ -129,17 +138,40 @@ export class CharacterSelectUI {
     }
   }
 
-  #syncDifficultyUI() {
+  #syncModeUI() {
+    const isTournament = this.mode === 'tournament';
     const showCpuDifficulty = this.mode === '1p-cpu' || this.mode === 'cpu-cpu';
+
     this.cpuDifficultyBar?.classList.toggle('hidden', !showCpuDifficulty);
+    this.tournamentSizeBar?.classList.toggle('hidden', !isTournament);
+    this.slotP2Btn?.classList.toggle('hidden', isTournament);
+
+    if (this.p2LabelEl) {
+      this.p2LabelEl.textContent = this.#getP2RoleLabel();
+    }
+
+    if (this.startBtn) {
+      if (isTournament) {
+        this.startBtn.textContent = `INICIAR TORNEO (${this.tournamentSize})`;
+      } else if (this.mode === 'training') {
+        this.startBtn.textContent = 'INICIAR ENTRENAMIENTO';
+      } else {
+        this.startBtn.textContent = 'INICIAR COMBATE KENGAN';
+      }
+    }
+
     document.querySelectorAll('#cpu-difficulty-bar .diff-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.difficulty === this.cpuDifficulty);
+    });
+    document.querySelectorAll('#tournament-size-bar .size-btn').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.size) === this.tournamentSize);
     });
   }
 
   #getP2RoleLabel() {
     if (this.mode === '2p-local') return 'J2';
     if (this.mode === 'training') return 'SACO';
+    if (this.mode === 'tournament') return 'TORNEO';
     return 'CPU';
   }
 
@@ -188,7 +220,7 @@ export class CharacterSelectUI {
     for (const fighter of list) {
       const arch = getArchetype(fighter.archetype);
       const isP1 = this.selected[0]?.id === fighter.id;
-      const isP2 = this.selected[1]?.id === fighter.id;
+      const isP2 = this.mode !== 'tournament' && this.selected[1]?.id === fighter.id;
 
       const tile = document.createElement('button');
       tile.type = 'button';
@@ -236,7 +268,7 @@ export class CharacterSelectUI {
       tile.addEventListener('click', () => {
         this.selected[this.activeSlot] = fighter;
         this.audioSystem?.playFighterCue(fighter, 'select');
-        if (this.activeSlot === 0) {
+        if (this.activeSlot === 0 && this.mode !== 'tournament') {
           this.#setActiveSlot(1);
         }
         this.render();
@@ -257,6 +289,41 @@ export class CharacterSelectUI {
     const specialEl = document.getElementById(`${prefix}-special`);
     const movesEl = document.getElementById(`${prefix}-moves`);
     const canvas = document.getElementById(`${prefix}-preview-canvas`);
+
+    if (slotIndex === 1 && this.mode === 'tournament') {
+      if (nameEl) nameEl.textContent = 'Rivales del Torneo';
+      if (epithetEl) epithetEl.textContent = `Llave de ${this.tournamentSize} luchadores`;
+      if (subEl) subEl.textContent = 'Cuartos → Semifinal → Gran Final (escalado automático)';
+      if (badgeEl) {
+        badgeEl.textContent = 'Normal → Difícil → Kengan';
+        badgeEl.style.color = '#fde68a';
+        badgeEl.style.background = 'rgba(245, 158, 11, 0.16)';
+        badgeEl.style.borderColor = '#f59e0b';
+      }
+      if (statsEl) {
+        statsEl.innerHTML =
+          '<p class="substyle" style="line-height:1.45">El bracket sortea rivales únicos del roster y coloca un cabeza de serie icónico en el lado opuesto de la llave.</p>';
+      }
+      if (specialEl) {
+        specialEl.innerHTML =
+          '<strong>Escalado IA:</strong> Ronda 1 Normal · Semifinal Difícil · Gran Final Kengan.';
+      }
+      if (movesEl) movesEl.innerHTML = '';
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+        ctx.beginPath();
+        ctx.arc(canvas.width * 0.5, canvas.height * 0.48, 54, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 44px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('拳', canvas.width * 0.5, canvas.height * 0.48);
+      }
+      return;
+    }
 
     if (!data) return;
     const arch = getArchetype(data.archetype);
