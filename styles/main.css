@@ -522,6 +522,63 @@ body {
   gap: 6px;
 }
 
+/* Custom Dark Arcade Scrollbars */
+.roster-grid,
+.movelist-body,
+.pause-view,
+.tournament-bracket-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) rgba(11, 15, 25, 0.25);
+}
+
+.roster-grid::-webkit-scrollbar,
+.movelist-body::-webkit-scrollbar,
+.pause-view::-webkit-scrollbar,
+.tournament-bracket-wrap::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.roster-grid::-webkit-scrollbar-track,
+.movelist-body::-webkit-scrollbar-track,
+.pause-view::-webkit-scrollbar-track,
+.tournament-bracket-wrap::-webkit-scrollbar-track {
+  background: rgba(11, 15, 25, 0.35);
+  border-radius: 999px;
+}
+
+.roster-grid::-webkit-scrollbar-thumb,
+.movelist-body::-webkit-scrollbar-thumb,
+.pause-view::-webkit-scrollbar-thumb,
+.tournament-bracket-wrap::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.42);
+  border-radius: 999px;
+  border: 1px solid rgba(11, 15, 25, 0.55);
+}
+
+.roster-grid::-webkit-scrollbar-thumb:hover,
+.movelist-body::-webkit-scrollbar-thumb:hover,
+.pause-view::-webkit-scrollbar-thumb:hover,
+.tournament-bracket-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--crimson);
+}
+
+.roster-grid::-webkit-scrollbar-button,
+.movelist-body::-webkit-scrollbar-button,
+.pause-view::-webkit-scrollbar-button,
+.tournament-bracket-wrap::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.roster-grid::-webkit-scrollbar-corner,
+.movelist-body::-webkit-scrollbar-corner,
+.pause-view::-webkit-scrollbar-corner,
+.tournament-bracket-wrap::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Scalable Grid for 30+ Fighters */
 .roster-grid {
   display: grid;
@@ -529,8 +586,9 @@ body {
   gap: 10px;
   align-content: start;
   overflow-y: auto;
-  max-height: 410px;
-  padding: 4px;
+  scrollbar-gutter: stable;
+  max-height: clamp(320px, calc(100vh - 385px), 620px);
+  padding: 6px 10px 16px 4px;
   flex: 1;
 }
 
@@ -1689,9 +1747,12 @@ body {
   }
   .roster-center {
     min-height: 0;
+    padding: 10px 12px;
+    gap: 8px;
   }
   .roster-grid {
-    max-height: 270px;
+    max-height: clamp(240px, calc(100vh - 375px), 420px);
+    padding: 4px 10px 14px 4px;
   }
   .canvas-stage-wrap {
     max-width: min(1280px, calc((100vh - 150px) * 16 / 9));
