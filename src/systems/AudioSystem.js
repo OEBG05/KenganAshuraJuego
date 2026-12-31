@@ -981,6 +981,47 @@ export class AudioSystem {
         return;
       }
 
+      case 'gaolang_flash': {
+        // Ráfaga rapidísima de jabs Flash (4 impactos secos)
+        [0, 0.045, 0.09, 0.135].forEach((offset, idx) => {
+          this.#synthTone(ctx, { type: 'triangle', freqStart: 220 + idx * 25, freqEnd: 62, startAt: now + offset, duration: 0.048, gainPeak: 0.34 });
+          this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2100 + idx * 200, freqEnd: 900, q: 1.0, startAt: now + offset, duration: 0.035, gainPeak: 0.24 });
+        });
+        return;
+      }
+
+      case 'gaolang_muay_thai': {
+        // Impacto seco de Muay Thai (patada / rodillazo explosivo)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 165, freqEnd: 38, startAt: now, duration: 0.18, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1600, freqEnd: 420, q: 1.0, startAt: now, duration: 0.14, gainPeak: 0.34 });
+        return;
+      }
+
+      case 'gaolang_god_charge': {
+        // Resonancia dorada creciente cargando el puño derecho (God Glow)
+        this.#synthTone(ctx, { type: 'sine', freqStart: 220, freqEnd: 880, startAt: now, duration: 0.46, gainPeak: 0.22 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 330, freqEnd: 1320, startAt: now + 0.05, duration: 0.42, gainPeak: 0.18 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1400, freqEnd: 3600, q: 2.2, startAt: now, duration: 0.44, gainPeak: 0.18 });
+        return;
+      }
+
+      case 'gaolang_god_glow': {
+        // Cañonazo directo dorado del God Glow
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 185, freqEnd: 20, startAt: now, duration: 0.68, gainPeak: 0.6 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 440, freqEnd: 36, startAt: now, duration: 0.44, gainPeak: 0.32 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1600, freqEnd: 120, q: 0.85, startAt: now, duration: 0.54, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2600, freqEnd: 780, q: 0.9, startAt: now, duration: 0.28, gainPeak: 0.34 });
+        return;
+      }
+
+      case 'gaolang_head_burst': {
+        // Estallido visceral de cabeza
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 150, freqEnd: 30, startAt: now, duration: 0.38, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1950, freqEnd: 290, q: 0.85, startAt: now, duration: 0.42, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2500, freqEnd: 850, q: 1.0, startAt: now + 0.05, duration: 0.24, gainPeak: 0.28 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [

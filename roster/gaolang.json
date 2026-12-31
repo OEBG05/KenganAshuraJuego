@@ -1320,7 +1320,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/gaolang2.jpg"
+        "sheetB": "./assets/sprites/gaolang2.jpg",
+        "sheetC": "./assets/sprites/gaolang_fatality.png"
       }
     }
   },
@@ -1721,5 +1722,184 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "God Glow",
+    "description": "Hitman Flash + Muay Thai + God Glow",
+    "choreography": "gaolang_god_glow",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.9,
+    "contactOffset": 68,
+    "hideOpponentFromStep": 0,
+    "rects": [
+      {
+        "x": 51,
+        "y": 39,
+        "width": 213,
+        "height": 165,
+        "scale": 0.9,
+        "anchorX": 0.209,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 375,
+        "y": 42,
+        "width": 195,
+        "height": 160,
+        "scale": 0.9,
+        "anchorX": 0.264,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 691,
+        "y": 39,
+        "width": 192,
+        "height": 165,
+        "scale": 0.9,
+        "anchorX": 0.242,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 998,
+        "y": 37,
+        "width": 208,
+        "height": 170,
+        "scale": 0.9,
+        "anchorX": 0.236,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 61,
+        "y": 282,
+        "width": 192,
+        "height": 167,
+        "scale": 0.9,
+        "anchorX": 0.164,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 366,
+        "y": 283,
+        "width": 212,
+        "height": 166,
+        "scale": 0.9,
+        "anchorX": 0.241,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 704,
+        "y": 286,
+        "width": 167,
+        "height": 159,
+        "scale": 0.9,
+        "anchorX": 0.266,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1037,
+        "y": 285,
+        "width": 130,
+        "height": 161,
+        "scale": 0.9,
+        "anchorX": 0.204,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 61,
+        "y": 524,
+        "width": 192,
+        "height": 172,
+        "scale": 0.9,
+        "anchorX": 0.318,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 354,
+        "y": 522,
+        "width": 236,
+        "height": 176,
+        "scale": 0.9,
+        "anchorX": 0.286,
+        "anchorY": 0.977,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 659,
+        "y": 516,
+        "width": 257,
+        "height": 188,
+        "scale": 0.9,
+        "anchorX": 0.204,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 979,
+        "y": 532,
+        "width": 246,
+        "height": 156,
+        "scale": 0.9,
+        "anchorX": 0.201,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 31,
+        "y": 770,
+        "width": 253,
+        "height": 168,
+        "scale": 0.9,
+        "anchorX": 0.271,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 343,
+        "y": 771,
+        "width": 259,
+        "height": 166,
+        "scale": 0.9,
+        "anchorX": 0.193,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 668,
+        "y": 765,
+        "width": 238,
+        "height": 178,
+        "scale": 0.9,
+        "anchorX": 0.122,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 977,
+        "y": 764,
+        "width": 251,
+        "height": 179,
+        "scale": 0.9,
+        "anchorX": 0.175,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      }
+    ]
+  }
 }

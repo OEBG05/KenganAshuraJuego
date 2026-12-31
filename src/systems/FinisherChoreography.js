@@ -761,6 +761,184 @@ export function buildKanohFinisherSteps(finCfg) {
   return steps;
 }
 
+export function buildGaolangFinisherSteps(finCfg) {
+  // Coreografía integrada de 16 frames (4x4, ~6.4s):
+  // Fila 1 (F0..F3): Banner GOD GLOW + Hitman + Esquive + Ráfaga Flash
+  // Fila 2 (F4..F7): Combinación boxeo/Muay Thai + Patada circular + Clinch + Rodillazo explosivo
+  // Fila 3 (F8..F11): Carga dorada + Impacto GOD GLOW (Impact 3f + cráter) + Explosión de cabeza + Lanzamiento
+  // Fila 4 (F12..F15): Caída sobre charco + Retracción con vapor + Giro sereno + Pose FATALITY
+  const steps = [
+    // Fila 1: Hitman & Flash
+    {
+      frame: 0,
+      duration: 22,
+      zoom: 1.14,
+      hideOpponent: true,
+      snapToContact: true,
+      introBanner: 'GOD GLOW',
+      darkFlash: 4
+    },
+    {
+      frame: 1,
+      duration: 14,
+      zoom: 1.17,
+      hideOpponent: true,
+      sfx: 'dash'
+    },
+    {
+      frame: 2,
+      duration: 15,
+      zoom: 1.21,
+      hideOpponent: true,
+      shake: [8, 6],
+      spark: [62, -110, '#fde047'],
+      sfx: 'gaolang_flash'
+    },
+    {
+      frame: 3,
+      duration: 16,
+      zoom: 1.23,
+      hideOpponent: true,
+      shake: [10, 8],
+      bloodBurst: 'slam',
+      sfx: 'finisher_hit'
+    },
+
+    // Fila 2: Boxeo / Muay Thai
+    {
+      frame: 4,
+      duration: 16,
+      zoom: 1.23,
+      hideOpponent: true,
+      shake: [9, 7],
+      spark: [56, -112, '#fde047'],
+      sfx: 'gaolang_muay_thai'
+    },
+    {
+      frame: 5,
+      duration: 18,
+      zoom: 1.25,
+      hideOpponent: true,
+      hitFlash: [3, '#ffffff'],
+      shake: [13, 10],
+      spark: [64, -96, '#ffffff'],
+      sfx: 'hit_heavy'
+    },
+    {
+      frame: 6,
+      duration: 15,
+      zoom: 1.27,
+      hideOpponent: true,
+      sfx: 'finisher_grab'
+    },
+    {
+      frame: 7,
+      duration: 18,
+      zoom: 1.29,
+      hideOpponent: true,
+      hitFlash: [3, '#ff2442'],
+      shake: [14, 10],
+      spark: [44, -108, '#fde047'],
+      sfx: 'gaolang_muay_thai'
+    },
+
+    // Fila 3: Carga Dorada & God Glow
+    {
+      frame: 8,
+      duration: 34,
+      zoom: 1.26,
+      zoomEnd: 1.35,
+      hideOpponent: true,
+      progressiveTremor: [1.6, 5.2],
+      spark: [-24, -122, '#facc15'],
+      sfx: 'gaolang_god_charge'
+    },
+    {
+      frame: 9,
+      duration: 25,
+      zoom: 1.36,
+      hideOpponent: true,
+      hitstop: 16,
+      hitFlash: [6, '#facc15'],
+      shake: [30, 24],
+      spawnCraterAtWinner: true,
+      dustBurst: 'slam',
+      spark: [68, -116, '#facc15'],
+      sfx: 'gaolang_god_glow',
+      impact: {
+        type: 'gaolang_god_glow',
+        totalFrames: 3,
+        accentColor: '#facc15',
+        offsetX: 68,
+        offsetY: -116
+      }
+    },
+    {
+      frame: 10,
+      duration: 24,
+      zoom: 1.27,
+      hideOpponent: true,
+      shake: [18, 14],
+      bloodBurst: 'kanoh_head_fountain',
+      extraBloodFrames: [5, 11, 17],
+      sfx: 'gaolang_head_burst'
+    },
+    {
+      frame: 11,
+      duration: 21,
+      zoom: 1.22,
+      hideOpponent: true,
+      shake: [10, 8],
+      bloodBurst: 'pierce_back',
+      sfx: 'finisher_splat'
+    },
+
+    // Fila 4: Caída & Pose Final
+    {
+      frame: 12,
+      duration: 23,
+      zoom: 1.19,
+      hideOpponent: true,
+      spawnBloodPool: true,
+      dustBurst: 'slam',
+      shake: [11, 8],
+      sfx: 'hit_heavy'
+    },
+    {
+      frame: 13,
+      duration: 26,
+      zoom: 1.18,
+      hideOpponent: true,
+      steamBurst: 'white',
+      sfx: 'kanoh_steam_hiss'
+    },
+    {
+      frame: 14,
+      duration: 23,
+      zoom: 1.16,
+      hideOpponent: true
+    },
+    {
+      frame: 15,
+      duration: 68,
+      zoom: 1.15,
+      hideOpponent: true,
+      steamBurst: 'white',
+      showFinishBanner: true,
+      bannerTitle: 'FATALITY',
+      sfx: 'finisher_chord'
+    }
+  ];
+
+  if (Array.isArray(finCfg?.stepDurations)) {
+    for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+      steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+    }
+  }
+
+  return steps;
+}
+
 const CHOREOGRAPHY_REGISTRY = Object.freeze({
   raian: buildRaianFinisherSteps,
   raian_kure: buildRaianFinisherSteps,
@@ -772,7 +950,9 @@ const CHOREOGRAPHY_REGISTRY = Object.freeze({
   rei_lightning_flash: buildReiFinisherSteps,
   agito: buildKanohFinisherSteps,
   kanoh: buildKanohFinisherSteps,
-  kanoh_dragon_shot: buildKanohFinisherSteps
+  kanoh_dragon_shot: buildKanohFinisherSteps,
+  gaolang: buildGaolangFinisherSteps,
+  gaolang_god_glow: buildGaolangFinisherSteps
 });
 
 export function buildModularFinisherSteps(winnerConfig, finCfg) {

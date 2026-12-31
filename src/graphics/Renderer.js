@@ -508,7 +508,8 @@ export class Renderer {
       type === 'ohma_smash' ||
       type === 'wakatsuki_blast_core' ||
       type === 'rei_lightning_flash' ||
-      type === 'kanoh_dragon_shot'
+      type === 'kanoh_dragon_shot' ||
+      type === 'gaolang_god_glow'
     ) {
       isWhiteBg = elapsed % 2 === 0;
     } else if (type === 'ko') {
@@ -525,7 +526,10 @@ export class Renderer {
 
     // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
-      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash' || type === 'kanoh_dragon_shot'
+      type === 'wakatsuki_blast_core' ||
+      type === 'rei_lightning_flash' ||
+      type === 'kanoh_dragon_shot' ||
+      type === 'gaolang_god_glow'
         ? 1.11
         : type === 'ko' || type === 'ohma_smash'
           ? 1.09
@@ -535,7 +539,10 @@ export class Renderer {
               ? 1.05
               : 1.035;
     const tierScale =
-      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash' || type === 'kanoh_dragon_shot'
+      type === 'wakatsuki_blast_core' ||
+      type === 'rei_lightning_flash' ||
+      type === 'kanoh_dragon_shot' ||
+      type === 'gaolang_god_glow'
         ? 1.46
         : type === 'ko' || type === 'ohma_smash'
           ? 1.38
@@ -573,6 +580,14 @@ export class Renderer {
       ctx.fillRect(sx - 24, 0, 48, H);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(sx - 9, 0, 18, H);
+      ctx.restore();
+    } else if (type === 'gaolang_god_glow') {
+      // Destello horizontal dorado-blanco exclusivo del God Glow de Gaolang
+      ctx.save();
+      ctx.fillStyle = isWhiteBg ? '#facc15' : '#fde047';
+      ctx.fillRect(0, sy - 20, W, 40);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, sy - 7, W, 14);
       ctx.restore();
     }
 
