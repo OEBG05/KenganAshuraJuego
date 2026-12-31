@@ -509,7 +509,8 @@ export class Renderer {
       type === 'wakatsuki_blast_core' ||
       type === 'rei_lightning_flash' ||
       type === 'kanoh_dragon_shot' ||
-      type === 'gaolang_god_glow'
+      type === 'gaolang_god_glow' ||
+      type === 'meguro_crush'
     ) {
       isWhiteBg = elapsed % 2 === 0;
     } else if (type === 'ko') {
@@ -529,7 +530,8 @@ export class Renderer {
       type === 'wakatsuki_blast_core' ||
       type === 'rei_lightning_flash' ||
       type === 'kanoh_dragon_shot' ||
-      type === 'gaolang_god_glow'
+      type === 'gaolang_god_glow' ||
+      type === 'meguro_crush'
         ? 1.11
         : type === 'ko' || type === 'ohma_smash'
           ? 1.09
@@ -542,7 +544,8 @@ export class Renderer {
       type === 'wakatsuki_blast_core' ||
       type === 'rei_lightning_flash' ||
       type === 'kanoh_dragon_shot' ||
-      type === 'gaolang_god_glow'
+      type === 'gaolang_god_glow' ||
+      type === 'meguro_crush'
         ? 1.46
         : type === 'ko' || type === 'ohma_smash'
           ? 1.38
@@ -588,6 +591,16 @@ export class Renderer {
       ctx.fillRect(0, sy - 20, W, 40);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, sy - 7, W, 14);
+      ctx.restore();
+    } else if (type === 'meguro_crush') {
+      // Destello radial carmesí-blanco brutal para el aplastamiento de cráneo de Meguro
+      ctx.save();
+      const crushGrad = ctx.createRadialGradient(sx, sy, 12, sx, sy, Math.max(W, H) * 0.55);
+      crushGrad.addColorStop(0, '#ffffff');
+      crushGrad.addColorStop(0.28, '#b91c1c');
+      crushGrad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+      ctx.fillStyle = crushGrad;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
 

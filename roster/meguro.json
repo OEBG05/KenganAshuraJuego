@@ -1446,7 +1446,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/meguro2.jpg"
+        "sheetB": "./assets/sprites/meguro2.jpg",
+        "sheetC": "./assets/sprites/meguro_fatality.png"
       }
     }
   },
@@ -1870,5 +1871,184 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "The Crying Man",
+    "description": "Lanzamiento de Judo, montada salvaje y ground-and-pound hasta destrozar el cráneo",
+    "choreography": "meguro_crying_man",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.9,
+    "contactOffset": 64,
+    "hideOpponentFromStep": 0,
+    "rects": [
+      {
+        "x": 38,
+        "y": 39,
+        "width": 239,
+        "height": 172,
+        "scale": 0.9,
+        "anchorX": 0.243,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 359,
+        "y": 39,
+        "width": 230,
+        "height": 171,
+        "scale": 0.9,
+        "anchorX": 0.25,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 667,
+        "y": 40,
+        "width": 245,
+        "height": 169,
+        "scale": 0.9,
+        "anchorX": 0.159,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1006,
+        "y": 39,
+        "width": 200,
+        "height": 172,
+        "scale": 0.9,
+        "anchorX": 0.245,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 54,
+        "y": 278,
+        "width": 207,
+        "height": 194,
+        "scale": 0.9,
+        "anchorX": 0.278,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 344,
+        "y": 288,
+        "width": 260,
+        "height": 174,
+        "scale": 0.9,
+        "anchorX": 0.288,
+        "anchorY": 0.93,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 703,
+        "y": 301,
+        "width": 173,
+        "height": 148,
+        "scale": 0.9,
+        "anchorX": 0.275,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 1019,
+        "y": 300,
+        "width": 173,
+        "height": 150,
+        "scale": 0.9,
+        "anchorX": 0.275,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 71,
+        "y": 534,
+        "width": 173,
+        "height": 182,
+        "scale": 0.9,
+        "anchorX": 0.277,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 348,
+        "y": 543,
+        "width": 251,
+        "height": 163,
+        "scale": 0.9,
+        "anchorX": 0.295,
+        "anchorY": 0.94,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 704,
+        "y": 534,
+        "width": 172,
+        "height": 182,
+        "scale": 0.9,
+        "anchorX": 0.276,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 984,
+        "y": 544,
+        "width": 243,
+        "height": 161,
+        "scale": 0.9,
+        "anchorX": 0.29,
+        "anchorY": 0.94,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 44,
+        "y": 795,
+        "width": 227,
+        "height": 160,
+        "scale": 0.9,
+        "anchorX": 0.33,
+        "anchorY": 0.95,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 354,
+        "y": 798,
+        "width": 240,
+        "height": 154,
+        "scale": 0.9,
+        "anchorX": 0.225,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 669,
+        "y": 792,
+        "width": 241,
+        "height": 166,
+        "scale": 0.9,
+        "anchorX": 0.218,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 981,
+        "y": 782,
+        "width": 249,
+        "height": 186,
+        "scale": 0.9,
+        "anchorX": 0.237,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      }
+    ]
+  }
 }

@@ -1022,6 +1022,47 @@ export class AudioSystem {
         return;
       }
 
+      case 'meguro_laugh': {
+        // Risa demente con siseo respiratorio psicótico
+        [0, 0.08, 0.16, 0.24].forEach((offset, idx) => {
+          const base = 310 + (idx % 2) * 85;
+          this.#synthTone(ctx, { type: 'sawtooth', freqStart: base, freqEnd: base * 0.72, startAt: now + offset, duration: 0.065, gainPeak: 0.16 });
+          this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1900 + idx * 180, freqEnd: 950, q: 2.2, startAt: now + offset, duration: 0.06, gainPeak: 0.14 });
+        });
+        return;
+      }
+
+      case 'meguro_throw': {
+        // Vuelo y ráfaga violenta de proyección de Judo
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1800, freqEnd: 360, q: 1.3, startAt: now, duration: 0.24, gainPeak: 0.34 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 240, freqEnd: 85, startAt: now, duration: 0.2, gainPeak: 0.22 });
+        return;
+      }
+
+      case 'meguro_slam': {
+        // Azote pesado de piedra agrietando la arena
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 145, freqEnd: 22, startAt: now, duration: 0.48, gainPeak: 0.58 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1100, freqEnd: 130, q: 0.85, startAt: now, duration: 0.44, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2100, freqEnd: 460, q: 1.1, startAt: now + 0.03, duration: 0.2, gainPeak: 0.3 });
+        return;
+      }
+
+      case 'meguro_smash': {
+        // Impacto sordo y pesado de ground-and-pound
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 135, freqEnd: 28, startAt: now, duration: 0.28, gainPeak: 0.52 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 880, freqEnd: 160, q: 0.9, startAt: now, duration: 0.22, gainPeak: 0.38 });
+        return;
+      }
+
+      case 'meguro_crush': {
+        // Estallido visceral y crujido definitivo del cráneo
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 160, freqEnd: 18, startAt: now, duration: 0.66, gainPeak: 0.62 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 320, freqEnd: 26, startAt: now, duration: 0.4, gainPeak: 0.32 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2400, freqEnd: 260, q: 0.8, startAt: now, duration: 0.5, gainPeak: 0.48 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2800, freqEnd: 950, q: 1.2, startAt: now + 0.02, duration: 0.22, gainPeak: 0.36 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [

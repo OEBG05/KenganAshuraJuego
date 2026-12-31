@@ -939,6 +939,180 @@ export function buildGaolangFinisherSteps(finCfg) {
   return steps;
 }
 
+export function buildMeguroFinisherSteps(finCfg) {
+  // Coreografía integrada de 16 frames (4x4, ~6.3s):
+  // Fila 1 (F0..F3): Banner THE CRYING MAN + Guardia feral + Absorción en éxtasis + Embestida + Agarre
+  // Fila 2 (F4..F7): Proyección de Judo + Azote agrietando el piso + Montada + Estrangulación psicótica
+  // Fila 3 (F8..F11): Puño alzado + Primer smash + Puño ensangrentado + Estallido de cráneo (Impact 3f + cráter + fuente)
+  // Fila 4 (F12..F15): Jadeo sobre cráter + Desmonte + Incorporación feral + Pose llorando sangre FATALITY
+  const steps = [
+    // Fila 1: Guardia feral, dolor en éxtasis y agarre
+    {
+      frame: 0,
+      duration: 22,
+      zoom: 1.14,
+      hideOpponent: true,
+      snapToContact: true,
+      introBanner: 'THE CRYING MAN',
+      darkFlash: 4,
+      sfx: 'meguro_laugh'
+    },
+    {
+      frame: 1,
+      duration: 18,
+      zoom: 1.17,
+      hideOpponent: true,
+      shake: [6, 5],
+      spark: [12, -110, '#fde047'],
+      sfx: 'hit_light'
+    },
+    {
+      frame: 2,
+      duration: 14,
+      zoom: 1.2,
+      hideOpponent: true,
+      sfx: 'dash'
+    },
+    {
+      frame: 3,
+      duration: 16,
+      zoom: 1.22,
+      hideOpponent: true,
+      shake: [7, 5],
+      sfx: 'finisher_grab'
+    },
+
+    // Fila 2: Proyección de Judo, azote y montada
+    {
+      frame: 4,
+      duration: 18,
+      zoom: 1.24,
+      hideOpponent: true,
+      shake: [8, 6],
+      sfx: 'meguro_throw'
+    },
+    {
+      frame: 5,
+      duration: 24,
+      zoom: 1.26,
+      hideOpponent: true,
+      hitstop: 8,
+      hitFlash: [4, '#ff2442'],
+      shake: [22, 16],
+      spawnCrater: true,
+      dustBurst: 'slam',
+      bloodBurst: 'slam',
+      sfx: 'meguro_slam'
+    },
+    {
+      frame: 6,
+      duration: 18,
+      zoom: 1.27,
+      hideOpponent: true,
+      shake: [7, 5],
+      sfx: 'hit_light'
+    },
+    {
+      frame: 7,
+      duration: 20,
+      zoom: 1.29,
+      hideOpponent: true,
+      progressiveTremor: [1.5, 4.0],
+      sfx: 'meguro_laugh'
+    },
+
+    // Fila 3: Ground-and-Pound y estallido de cráneo
+    {
+      frame: 8,
+      duration: 18,
+      zoom: 1.3,
+      hideOpponent: true
+    },
+    {
+      frame: 9,
+      duration: 22,
+      zoom: 1.32,
+      hideOpponent: true,
+      hitstop: 9,
+      hitFlash: [4, '#ef4444'],
+      shake: [20, 15],
+      bloodBurst: 'slam',
+      dustBurst: 'slam',
+      sfx: 'meguro_smash'
+    },
+    {
+      frame: 10,
+      duration: 20,
+      zoom: 1.33,
+      hideOpponent: true,
+      bloodDrip: 'ohma_arm',
+      sfx: 'meguro_laugh'
+    },
+    {
+      frame: 11,
+      duration: 26,
+      zoom: 1.36,
+      hideOpponent: true,
+      hitstop: 16,
+      hitFlash: [6, '#b91c1c'],
+      shake: [30, 24],
+      spawnCraterAtWinner: true,
+      dustBurst: 'slam',
+      bloodBurst: 'kanoh_head_fountain',
+      extraBloodFrames: [5, 11, 17],
+      sfx: 'meguro_crush',
+      impact: {
+        type: 'meguro_crush',
+        totalFrames: 3,
+        accentColor: '#b91c1c',
+        offsetX: 64,
+        offsetY: -28
+      }
+    },
+
+    // Fila 4: Jadeo y pose final llorando sangre
+    {
+      frame: 12,
+      duration: 24,
+      zoom: 1.24,
+      hideOpponent: true,
+      spawnBloodPool: true,
+      bloodDrip: 'ohma_fists'
+    },
+    {
+      frame: 13,
+      duration: 20,
+      zoom: 1.2,
+      hideOpponent: true
+    },
+    {
+      frame: 14,
+      duration: 22,
+      zoom: 1.18,
+      hideOpponent: true,
+      sfx: 'meguro_laugh'
+    },
+    {
+      frame: 15,
+      duration: 68,
+      zoom: 1.15,
+      hideOpponent: true,
+      bloodDrip: 'ohma_fists',
+      showFinishBanner: true,
+      bannerTitle: 'FATALITY',
+      sfx: 'finisher_chord'
+    }
+  ];
+
+  if (Array.isArray(finCfg?.stepDurations)) {
+    for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+      steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+    }
+  }
+
+  return steps;
+}
+
 const CHOREOGRAPHY_REGISTRY = Object.freeze({
   raian: buildRaianFinisherSteps,
   raian_kure: buildRaianFinisherSteps,
@@ -952,7 +1126,9 @@ const CHOREOGRAPHY_REGISTRY = Object.freeze({
   kanoh: buildKanohFinisherSteps,
   kanoh_dragon_shot: buildKanohFinisherSteps,
   gaolang: buildGaolangFinisherSteps,
-  gaolang_god_glow: buildGaolangFinisherSteps
+  gaolang_god_glow: buildGaolangFinisherSteps,
+  meguro: buildMeguroFinisherSteps,
+  meguro_crying_man: buildMeguroFinisherSteps
 });
 
 export function buildModularFinisherSteps(winnerConfig, finCfg) {
