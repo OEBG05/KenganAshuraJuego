@@ -1401,7 +1401,8 @@
         }
       },
       "extraSheets": {
-        "sheetB": "./assets/sprites/agito2.jpg"
+        "sheetB": "./assets/sprites/agito2.jpg",
+        "sheetC": "./assets/sprites/kanoh_fatality.png"
       }
     }
   },
@@ -1794,5 +1795,184 @@
         }
       }
     }
-  ]
+  ],
+  "finisher": {
+    "name": "Dragon Shot",
+    "description": "Formless + Cambio a Artes Marciales + Doble Dragon Shot a una pulgada",
+    "choreography": "kanoh_dragon_shot",
+    "command": [
+      "down",
+      "down",
+      "forward",
+      "super"
+    ],
+    "commandLabel": "↓ ↓ → + R",
+    "maxRange": 340,
+    "sheet": "sheetC",
+    "scale": 0.92,
+    "contactOffset": 68,
+    "hideOpponentFromStep": 0,
+    "rects": [
+      {
+        "x": 36,
+        "y": 49,
+        "width": 234,
+        "height": 162,
+        "scale": 0.92,
+        "anchorX": 0.222,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 353,
+        "y": 52,
+        "width": 212,
+        "height": 155,
+        "scale": 0.92,
+        "anchorX": 0.271,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 648,
+        "y": 39,
+        "width": 233,
+        "height": 181,
+        "scale": 0.92,
+        "anchorX": 0.268,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 950,
+        "y": 47,
+        "width": 241,
+        "height": 166,
+        "scale": 0.92,
+        "anchorX": 0.239,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 57,
+        "y": 307,
+        "width": 192,
+        "height": 166,
+        "scale": 0.92,
+        "anchorX": 0.279,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 373,
+        "y": 304,
+        "width": 172,
+        "height": 172,
+        "scale": 0.92,
+        "anchorX": 0.279,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 644,
+        "y": 304,
+        "width": 241,
+        "height": 171,
+        "scale": 0.92,
+        "anchorX": 0.239,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 972,
+        "y": 305,
+        "width": 197,
+        "height": 170,
+        "scale": 0.92,
+        "anchorX": 0.266,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 55,
+        "y": 568,
+        "width": 196,
+        "height": 163,
+        "scale": 0.92,
+        "anchorX": 0.268,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 374,
+        "y": 550,
+        "width": 170,
+        "height": 200,
+        "scale": 0.92,
+        "anchorX": 0.279,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 677,
+        "y": 548,
+        "width": 176,
+        "height": 204,
+        "scale": 0.92,
+        "anchorX": 0.278,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 953,
+        "y": 558,
+        "width": 236,
+        "height": 184,
+        "scale": 0.92,
+        "anchorX": 0.225,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 30,
+        "y": 841,
+        "width": 245,
+        "height": 138,
+        "scale": 0.92,
+        "anchorX": 0.178,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 336,
+        "y": 837,
+        "width": 245,
+        "height": 146,
+        "scale": 0.92,
+        "anchorX": 0.188,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 644,
+        "y": 817,
+        "width": 241,
+        "height": 185,
+        "scale": 0.92,
+        "anchorX": 0.16,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      },
+      {
+        "x": 946,
+        "y": 815,
+        "width": 250,
+        "height": 189,
+        "scale": 0.92,
+        "anchorX": 0.182,
+        "anchorY": 0.99,
+        "sheet": "sheetC"
+      }
+    ]
+  }
 }

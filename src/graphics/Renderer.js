@@ -504,7 +504,12 @@ export class Renderer {
     let isWhiteBg = false;
     const koBlockSize = total >= 16 ? 4 : 3;
     const superWhiteThreshold = total >= 8 ? 3 : 2;
-    if (type === 'ohma_smash' || type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash') {
+    if (
+      type === 'ohma_smash' ||
+      type === 'wakatsuki_blast_core' ||
+      type === 'rei_lightning_flash' ||
+      type === 'kanoh_dragon_shot'
+    ) {
       isWhiteBg = elapsed % 2 === 0;
     } else if (type === 'ko') {
       isWhiteBg = Math.floor(elapsed / koBlockSize) % 2 === 0;
@@ -520,8 +525,8 @@ export class Renderer {
 
     // Micro-zoom calibrado por nivel (respetando el zoom cinematográfico si estamos en un Finisher)
     const peakZoom =
-      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash'
-        ? 1.1
+      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash' || type === 'kanoh_dragon_shot'
+        ? 1.11
         : type === 'ko' || type === 'ohma_smash'
           ? 1.09
           : type === 'super'
@@ -530,8 +535,8 @@ export class Renderer {
               ? 1.05
               : 1.035;
     const tierScale =
-      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash'
-        ? 1.44
+      type === 'wakatsuki_blast_core' || type === 'rei_lightning_flash' || type === 'kanoh_dragon_shot'
+        ? 1.46
         : type === 'ko' || type === 'ohma_smash'
           ? 1.38
           : type === 'super'
@@ -560,6 +565,14 @@ export class Renderer {
       ctx.fillRect(0, sy - 14, W, 28);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, sy - 5, W, 10);
+      ctx.restore();
+    } else if (type === 'kanoh_dragon_shot') {
+      // Estallido vertical blanco-carmesí ascendente exclusivo del Dragon Shot de Kanoh
+      ctx.save();
+      ctx.fillStyle = isWhiteBg ? '#ef4444' : '#dc2626';
+      ctx.fillRect(sx - 24, 0, 48, H);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx - 9, 0, 18, H);
       ctx.restore();
     }
 

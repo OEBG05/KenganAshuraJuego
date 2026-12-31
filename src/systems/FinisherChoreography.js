@@ -584,6 +584,183 @@ export function buildReiFinisherSteps(finCfg) {
   return steps;
 }
 
+export function buildKanohFinisherSteps(finCfg) {
+  // Coreografía integrada de 16 frames (4x4, ~6.7s):
+  // Fila 1 (F0..F3): Formless (aura, esquive líquido, ráfaga látigo, golpe curvo)
+  // Fila 2 (F4..F7): Cambio frío a Artes Marciales + Primer Dragon Shot (abdomen)
+  // Fila 3 (F8..F11): Pausa de una pulgada + Ascending Dragon Shot (Impact 3f + cráter) + Explosión de cabeza
+  // Fila 4 (F12..F15): Caída sobre charco + Pose icónica agachado con puño humeante + Pose FATALITY
+  const steps = [
+    // Fila 1: Formless (fluido y salvaje)
+    {
+      frame: 0,
+      duration: 24,
+      zoom: 1.14,
+      hideOpponent: true,
+      snapToContact: true,
+      introBanner: 'DRAGON SHOT',
+      darkFlash: 4,
+      steamBurst: 'white',
+      sfx: 'kanoh_formless_aura'
+    },
+    {
+      frame: 1,
+      duration: 14,
+      zoom: 1.17,
+      hideOpponent: true,
+      sfx: 'dash'
+    },
+    {
+      frame: 2,
+      duration: 17,
+      zoom: 1.21,
+      hideOpponent: true,
+      shake: [9, 7],
+      spark: [66, -104, '#fde047'],
+      sfx: 'kanoh_formless_whip'
+    },
+    {
+      frame: 3,
+      duration: 17,
+      zoom: 1.23,
+      hideOpponent: true,
+      shake: [12, 9],
+      bloodBurst: 'slam',
+      sfx: 'finisher_hit'
+    },
+
+    // Fila 2: Cambio a Artes Marciales & Primer Dragon Shot (abdomen)
+    {
+      frame: 4,
+      duration: 19,
+      zoom: 1.25,
+      hideOpponent: true,
+      hitFlash: [2, '#ffffff'],
+      sfx: 'kanoh_switch_cold'
+    },
+    {
+      frame: 5,
+      duration: 20,
+      zoom: 1.28,
+      hideOpponent: true
+    },
+    {
+      frame: 6,
+      duration: 23,
+      zoom: 1.3,
+      hideOpponent: true,
+      hitstop: 10,
+      hitFlash: [4, '#ffffff'],
+      shake: [20, 15],
+      bloodBurst: 'pierce_back',
+      spark: [64, -90, '#ffffff'],
+      sfx: 'kanoh_dragon_shot_gut'
+    },
+    {
+      frame: 7,
+      duration: 20,
+      zoom: 1.24,
+      hideOpponent: true,
+      bloodDrip: 'ohma_arm'
+    },
+
+    // Fila 3: Pausa de Una Pulgada & Ascending Dragon Shot
+    {
+      frame: 8,
+      duration: 35,
+      zoom: 1.28,
+      zoomEnd: 1.35,
+      hideOpponent: true,
+      progressiveTremor: [1.4, 4.4],
+      sfx: 'kanoh_switch_cold'
+    },
+    {
+      frame: 9,
+      duration: 25,
+      zoom: 1.36,
+      hideOpponent: true,
+      hitstop: 16,
+      hitFlash: [6, '#ffffff'],
+      shake: [30, 24],
+      spawnCraterAtWinner: true,
+      dustBurst: 'slam',
+      spark: [54, -124, '#ffffff'],
+      sfx: 'kanoh_dragon_shot_ascend',
+      impact: {
+        type: 'kanoh_dragon_shot',
+        totalFrames: 3,
+        accentColor: '#ef4444',
+        offsetX: 54,
+        offsetY: -124
+      }
+    },
+    {
+      frame: 10,
+      duration: 24,
+      zoom: 1.27,
+      hideOpponent: true,
+      shake: [18, 14],
+      bloodBurst: 'kanoh_head_fountain',
+      extraBloodFrames: [5, 11, 17],
+      sfx: 'kanoh_head_burst'
+    },
+    {
+      frame: 11,
+      duration: 22,
+      zoom: 1.22,
+      hideOpponent: true,
+      shake: [10, 8],
+      bloodBurst: 'pierce_back',
+      sfx: 'finisher_splat'
+    },
+
+    // Fila 4: Caída & Pose Icónica del Puño Humeante
+    {
+      frame: 12,
+      duration: 24,
+      zoom: 1.19,
+      hideOpponent: true,
+      spawnBloodPool: true,
+      dustBurst: 'slam',
+      shake: [12, 9],
+      steamBurst: 'white',
+      sfx: 'kanoh_steam_hiss'
+    },
+    {
+      frame: 13,
+      duration: 37,
+      zoom: 1.21,
+      hideOpponent: true,
+      steamBurst: 'white'
+    },
+    {
+      frame: 14,
+      duration: 23,
+      zoom: 1.17,
+      hideOpponent: true,
+      steamBurst: 'white'
+    },
+    {
+      frame: 15,
+      duration: 69,
+      zoom: 1.15,
+      hideOpponent: true,
+      steamBurst: 'white',
+      showFinishBanner: true,
+      bannerTitle: 'FATALITY',
+      sfx: 'finisher_chord'
+    }
+  ];
+
+  if (Array.isArray(finCfg?.stepDurations)) {
+    for (let i = 0; i < steps.length && i < finCfg.stepDurations.length; i += 1) {
+      steps[i].duration = Math.max(1, Math.round(Number(finCfg.stepDurations[i]) || steps[i].duration));
+    }
+  }
+
+  return steps;
+}
+
 const CHOREOGRAPHY_REGISTRY = Object.freeze({
   raian: buildRaianFinisherSteps,
   raian_kure: buildRaianFinisherSteps,
@@ -592,7 +769,10 @@ const CHOREOGRAPHY_REGISTRY = Object.freeze({
   wakatsuki: buildWakatsukiFinisherSteps,
   wakatsuki_blast_core: buildWakatsukiFinisherSteps,
   rei: buildReiFinisherSteps,
-  rei_lightning_flash: buildReiFinisherSteps
+  rei_lightning_flash: buildReiFinisherSteps,
+  agito: buildKanohFinisherSteps,
+  kanoh: buildKanohFinisherSteps,
+  kanoh_dragon_shot: buildKanohFinisherSteps
 });
 
 export function buildModularFinisherSteps(winnerConfig, finCfg) {

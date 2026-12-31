@@ -1156,6 +1156,8 @@ export class GameEngine {
       this.renderer.spawnBloodSplatter(winner.x, GAME_CONFIG.GROUND_Y - 104, 24, 1.0);
     } else if (step.bloodBurst === 'rei_fountain') {
       this.renderer.spawnBloodFountain(winner.x, GAME_CONFIG.GROUND_Y - 114, -winner.facing, 46);
+    } else if (step.bloodBurst === 'kanoh_head_fountain') {
+      this.renderer.spawnBloodFountain(winner.x + winner.facing * 64, GAME_CONFIG.GROUND_Y - 122, winner.facing * 0.25, 56);
     } else if (step.bloodBurst === 'pierce_back') {
       this.renderer.spawnBackBloodExplosion(
         winner.x + winner.facing * 82,
@@ -1281,6 +1283,9 @@ export class GameEngine {
       } else if (step.bloodBurst === 'rei_fountain') {
         this.renderer.spawnBloodFountain(winner.x, GAME_CONFIG.GROUND_Y - 112, -winner.facing, 26);
         this.renderer.triggerShake(7, 5);
+      } else if (step.bloodBurst === 'kanoh_head_fountain') {
+        this.renderer.spawnBloodFountain(winner.x + winner.facing * 64, GAME_CONFIG.GROUND_Y - 122, winner.facing * 0.25, 28);
+        this.renderer.triggerShake(8, 5);
       } else if (step.bloodBurst === 'pierce_back') {
         this.renderer.spawnBackBloodExplosion(
           winner.x + winner.facing * 84,

@@ -927,6 +927,60 @@ export class AudioSystem {
         return;
       }
 
+      case 'kanoh_formless_aura': {
+        // Aura oscura fluida y siniestra de Formless
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 92, freqEnd: 148, startAt: now, duration: 0.34, gainPeak: 0.18 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 380, freqEnd: 1150, q: 1.6, startAt: now, duration: 0.34, gainPeak: 0.22 });
+        return;
+      }
+
+      case 'kanoh_formless_whip': {
+        // Latigazos rápidos e impactos múltiples de Formless
+        [0, 0.065, 0.13].forEach((offset, idx) => {
+          this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2200 + idx * 250, freqEnd: 520, q: 1.6, startAt: now + offset, duration: 0.075, gainPeak: 0.28 });
+          this.#synthTone(ctx, { type: 'triangle', freqStart: 180 + idx * 20, freqEnd: 52, startAt: now + offset + 0.02, duration: 0.065, gainPeak: 0.34 });
+        });
+        return;
+      }
+
+      case 'kanoh_switch_cold': {
+        // Corte seco grave y frío que marca el cambio a Artes Marciales / pausa de una pulgada
+        this.#synthTone(ctx, { type: 'sine', freqStart: 138, freqEnd: 46, startAt: now, duration: 0.16, gainPeak: 0.38 });
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 540, freqEnd: 220, startAt: now, duration: 0.08, gainPeak: 0.16 });
+        return;
+      }
+
+      case 'kanoh_dragon_shot_gut': {
+        // Detonación seca a quemarropa en el abdomen (Primer Dragon Shot)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 155, freqEnd: 26, startAt: now, duration: 0.34, gainPeak: 0.52 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1200, freqEnd: 160, q: 0.9, startAt: now, duration: 0.26, gainPeak: 0.38 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2200, freqEnd: 900, q: 1.0, startAt: now, duration: 0.08, gainPeak: 0.26 });
+        return;
+      }
+
+      case 'kanoh_dragon_shot_ascend': {
+        // Cañonazo ascendente grave con crujido de suelo (Ascending Dragon Shot)
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 175, freqEnd: 18, startAt: now, duration: 0.72, gainPeak: 0.6 });
+        this.#synthTone(ctx, { type: 'sawtooth', freqStart: 390, freqEnd: 28, startAt: now, duration: 0.46, gainPeak: 0.34 });
+        this.#synthNoise(ctx, { filterType: 'lowpass', freqStart: 1500, freqEnd: 110, q: 0.85, startAt: now, duration: 0.58, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 2900, freqEnd: 360, q: 0.8, startAt: now, duration: 0.36, gainPeak: 0.36 });
+        return;
+      }
+
+      case 'kanoh_head_burst': {
+        // Estallido visceral vertical
+        this.#synthTone(ctx, { type: 'triangle', freqStart: 150, freqEnd: 30, startAt: now, duration: 0.38, gainPeak: 0.46 });
+        this.#synthNoise(ctx, { filterType: 'bandpass', freqStart: 1950, freqEnd: 290, q: 0.85, startAt: now, duration: 0.42, gainPeak: 0.44 });
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 2500, freqEnd: 850, q: 1.0, startAt: now + 0.05, duration: 0.24, gainPeak: 0.28 });
+        return;
+      }
+
+      case 'kanoh_steam_hiss': {
+        // Siseo de vapor caliente saliendo del puño
+        this.#synthNoise(ctx, { filterType: 'highpass', freqStart: 3200, freqEnd: 1400, q: 1.2, startAt: now, duration: 0.48, gainPeak: 0.22 });
+        return;
+      }
+
       case 'finisher_chord': {
         // Acorde oscuro retro arcade sostenido para KENGAN FINISH (F12: 95 frames ~1.58s)
         const chord = [
